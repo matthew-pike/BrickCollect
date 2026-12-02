@@ -1,0 +1,35 @@
+# Go live: puts everything on preview onto the live site (brickcollect.app), without git.
+# GitHub → Actions → Release → Run workflow. Only fast-forwards main to preview: if main has a change that preview
+# doesn't (e.g. a fix pushed straight to main), it stops and says so instead of overwriting anything.
+# Pushes made with the job's token don't start other workflows by themselves, so it starts Firebase and Data on main.
+name: Release
+on:
+  workflow_dispatch:
+concurrency: release
+permissions:
+  contents: write
+  actions: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main, fetch-depth: 0 }
+      - name: Fast-forward main to preview
+        id: ff
+        run: |
+          git fetch -q origin preview
+          before=$(git rev-parse HEAD); after=$(git rev-parse origin/preview)
+          if [ "$before" = "$after" ]; then echo "::notice title=Release::Nothing to release: live already matches preview"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if ! git merge-base --is-ancestor HEAD origin/preview; then
+            echo "::error title=Release::main has changes that preview doesn't. Merge main into preview first (then check preview), and run Release again."; exit 1; fi
+          echo "Releasing $(git rev-list --count HEAD..origin/preview) commits:"; git log --oneline HEAD..origin/preview
+          git push -q origin origin/preview:main
+          echo "::notice title=Release::Live now = preview ($(git rev-parse --short origin/preview)). The site publishes in about 4 minutes."
+          echo "go=yes" >> "$GITHUB_OUTPUT"
+      - name: Publish the live site and run the data jobs
+        if: steps.ff.outputs.go == 'yes'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh workflow run firebase.yml --ref main
+          gh workflow run data.yml --ref main
