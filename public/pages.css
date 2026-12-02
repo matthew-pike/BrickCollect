@@ -351,6 +351,8 @@ img.nopic{object-fit:contain;background:#f3f5f9}
 .deal .dwhen{font-size:13px;color:var(--muted)}
 .deal .tcards{margin-bottom:10px}
 .deal .dnote{margin:0 0 10px;color:var(--muted);font-size:14px}
+.deal .dpost{margin:4px 0 12px;max-width:80ch;line-height:1.55}.deal .dpost p{margin:0 0 8px}
+.post-more-text{color:var(--muted)}
 .deal .row{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:640px){.deal{padding:14px}.deal h2{font-size:16px}}
 

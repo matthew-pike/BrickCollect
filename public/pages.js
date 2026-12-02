@@ -228,6 +228,8 @@
          Live deals link to their place on /deals; a deal past its end date stays as a record ("Ended …") until the
          daily tidy-up drops it (60 days). Taken-down deals (ended before their end date) don't show. */
       const pct = s => s.was > s.price ? Math.round((1 - s.price / s.was) * 100) : 0;
+      // Matt's own words for a deal (Admin → Deals → Post text): a blank line starts a new paragraph.
+      const postParas = t => String(t || '').split(/\n\s*\n/).map(x => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
       const dealPosts = (feed, live, every, today) => {
         const ended = every.filter(d => d.status === 'ended' && d.publishedAt && d.ends && d.ends < today && (d.sets || []).length);
         const posts = [...live, ...ended].sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
@@ -245,9 +247,10 @@
           const body = el('div', 'post-body'), date = el('p', 'post-date', `${longDay(day)} · `);
           date.append(el('span', 'post-kicker', `Deals · ${d.store}`));
           const h = el('h2'), ha = el('a', '', d.title); ha.href = href; h.append(ha);
-          const intro = el('p', 'post-intro');
-          intro.append(`${n === 1 ? `One set ${over ? 'was' : 'is'}` : `${n} sets ${over ? 'were' : 'are'}`} on special at ${d.store}${d.ends ? ` until ${dealDay(d.ends)}` : ''}${top ? `, ${n > 1 ? 'up to ' : ''}${top}% off` : ''}. The biggest saving ${over ? 'was' : 'is'} `);
-          const la = el('a', '', lead.name || lead.n); la.href = lead.path || href; intro.append(la, `: ${A(lead.price)}${lead.was > lead.price ? `, usually ${A(lead.was)}` : ''}.`);
+          const intro = el('p', 'post-intro'), own = postParas(d.post);
+          if (own.length) { intro.append(own[0]); if (own.length > 1) intro.append(el('span', 'post-more-text', ' …')); }
+          else { intro.append(`${n === 1 ? `One set ${over ? 'was' : 'is'}` : `${n} sets ${over ? 'were' : 'are'}`} on special at ${d.store}${d.ends ? ` until ${dealDay(d.ends)}` : ''}${top ? `, ${n > 1 ? 'up to ' : ''}${top}% off` : ''}. The biggest saving ${over ? 'was' : 'is'} `);
+          const la = el('a', '', lead.name || lead.n); la.href = lead.path || href; intro.append(la, `: ${A(lead.price)}${lead.was > lead.price ? `, usually ${A(lead.was)}` : ''}.`); }
           if (over) intro.append(el('span', 'post-ended', ` Ended ${dealDay(d.ends)}.`));
           const tags = el('p', 'post-tags'), tg = el('a', 'tag', 'Deals'); tg.href = '/deals'; tags.append(tg, el('span', 'tag plain', d.store));
           body.append(date, h, intro, tags);
@@ -279,7 +282,7 @@
               t.append(el('p', 'dkick', d.store), el('h2', '', d.title));
               head.append(t, el('span', 'dwhen', [d.ends ? `Until ${dealDay(d.ends)}` : '', d.found ? `checked ${dealDay(d.found)}` : ''].filter(Boolean).join(' · ')));
               const cards = el('div', 'tcards'); d.sets.forEach(s => cards.append(setCard(s, d, false)));
-              box.append(head, cards);
+              { const own = postParas(d.post); if (own.length) { const w = el('div', 'dpost'); own.forEach(x => w.append(el('p', '', x))); box.append(head, w, cards); } else box.append(head, cards); }
               if (d.note) box.append(el('p', 'dnote', d.note));
               if (d.url) { const row = el('div', 'row'), a = el('a', 'btn primary', `See it at ${d.store} ↗`); a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cta = 'deal'; row.append(a); box.append(row); }
               all.append(box);

@@ -150,6 +150,8 @@ tr.owner td{color:var(--muted)}
 .dform label.w{grid-column:1/-1}
 .dform input,.dform textarea{background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:7px;padding:6px 8px;font:13px var(--font)}
 .dform textarea{min-height:64px;font-family:var(--mono);font-size:12.5px}
+.dform textarea.prose{min-height:110px;font:13.5px/1.5 var(--font)}
+.deal .post{font-size:13px;line-height:1.5;margin:0 0 8px;border-left:3px solid var(--line-2);padding-left:10px}.deal .post p{margin:0 0 6px}
 @media (max-width:520px){.dform{grid-template-columns:1fr}.deal li img{width:44px;height:33px}}
 @media (max-width:820px){.grid2{grid-template-columns:1fr}}
 @media (max-width:520px){
@@ -510,6 +512,7 @@ tr.owner td{color:var(--muted)}
     const off = s.was && s.price ? Math.round((1 - s.price / s.was) * 100) : 0;
     return `<li>${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<img alt="">'}<span class="nm"><a href="${esc(s.path || '#')}" target="_blank">${esc(s.name || s.n)}</a><small>${esc(s.n.replace(/-1$/, ''))}${s.pieces ? ` · ${fmt(s.pieces)} pcs` : ''}</small></span><span class="pr">${s.was ? `<s>${aud(s.was)}</s>` : ''}${aud(s.price)}${off > 0 ? `<b>${off}% off</b>` : ''}</span></li>`;
   }
+  const postParas = t => String(t || '').split(/\n\s*\n/).map(x => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
   function dealForm(d) {
     const lines = (d.sets || []).map(s => `${s.n.replace(/-1$/, '')} ${s.price ?? ''}${s.was ? ' ' + s.was : ''}`).join('\n');
     return `<div class="dform">
@@ -520,6 +523,7 @@ tr.owner td{color:var(--muted)}
 <label>Ends<input name="ends" type="date" value="${esc(d.ends || '')}"></label>
 <label class="w">Sets: one per line, set number, special price, normal price (e.g. 75367 99 149.99)<textarea name="sets">${esc(lines)}</textarea></label>
 <label class="w">Note (shown on Deals)<input name="note" value="${esc(d.note || '')}" placeholder="Online and in store, while stocks last"></label>
+<label class="w">Post text (optional, your own words; a blank line starts a new paragraph). Shown in the Blog post instead of the automatic intro, and on Deals<textarea name="post" class="prose" placeholder="Leave empty for the automatic intro: “N sets are on special at … up to X% off.”">${esc(d.post || '')}</textarea></label>
 </div>`;
   }
   function paintDeals() {
@@ -538,7 +542,7 @@ tr.owner td{color:var(--muted)}
         : d.st === 'live' ? `<button class="dbtn" data-a="edit">Edit</button><button class="dbtn no" data-a="down">Take down</button>`
         : `<button class="dbtn" data-a="redraft">Back to To approve</button>`;
       html += `<div class="deal" data-id="${esc(d.id)}"><h3>${esc(d.title)}</h3><p class="meta"><b>${esc(d.store)}</b>${when ? ' · ' + when : ''}</p>
-${editing ? dealForm(d) : `<ul>${(d.sets || []).map(setLine).join('')}</ul>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}`}
+${editing ? dealForm(d) : `<ul>${(d.sets || []).map(setLine).join('')}</ul>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}${d.post ? `<div class="post">${postParas(d.post).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}`}
 <div class="acts">${editing ? `<button class="dbtn go" data-a="save">Save${d.st === 'live' ? ' (updates the set pages)' : ''}</button><button class="dbtn" data-a="cancel">Cancel</button>` : acts}${d.url ? `<a class="dbtn" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.store)} ↗</a>` : ''}${d.source && d.source.url ? `<a class="dbtn" href="${esc(d.source.url)}" target="_blank" rel="noopener" title="${esc(d.source.title || '')}">Where it was found ↗</a>` : ''}<span class="fine${/^Couldn/.test(m) ? ' warnc' : ''}" data-m>${esc(m)}</span></div></div>`;
     }
     box.innerHTML = html;
@@ -561,7 +565,7 @@ ${editing ? dealForm(d) : `<ul>${(d.sets || []).map(setLine).join('')}</ul>${d.n
     }
     if (bad.length) throw new Error(`check these lines (set number not found, or price missing): ${bad.join(' | ')}`);
     if (!sets.length) throw new Error('add at least one set');
-    const d = { title: v('title'), store: v('store'), url: v('url'), starts: v('starts'), ends: v('ends'), note: v('note'), sets };
+    const d = { title: v('title'), store: v('store'), url: v('url'), starts: v('starts'), ends: v('ends'), note: v('note'), post: v('post').replace(/\r/g, '').slice(0, 3000), sets };
     if (!d.title || !d.store) throw new Error('headline and store are needed');
     if (d.url && !/^https:\/\//.test(d.url)) throw new Error('the link must start with https://');
     if (!d.ends) throw new Error('add an end date (deals come off the site after it)');
