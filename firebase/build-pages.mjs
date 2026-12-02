@@ -196,6 +196,28 @@ const byNewest = (a, b) => (b.year || 0) - (a.year || 0) || String(a.n).localeCo
 const byGroup = new Map();
 for (const x of sets) { const k = `${x.brand}|${x.theme}|${x.sub}`; if (!byGroup.has(k)) byGroup.set(k, []); byGroup.get(k).push(x); }
 for (const a of byGroup.values()) a.sort(byNewest);
+// Similar sets: same brand and theme, sharing distinctive name words (e.g. "Star Destroyer", "Privet Drive").
+// Words are weighted by rarity within the theme, so common ones ("battle", "pack") count for little.
+const STOP = new Set('the of and a an in at on to for with set pack kit edition mini microfighter battle collection bundle'.split(' '));
+const words = x => [...new Set(String(x.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w)))];
+const simIdx = new Map(); // brand|theme -> { df: Map(word -> count), list: [[x, words]] }
+for (const x of sets) { const k = `${x.brand}|${x.theme}`; if (!simIdx.has(k)) simIdx.set(k, { df: new Map(), list: [] }); const g = simIdx.get(k), w = words(x); g.list.push([x, w]); for (const t of w) g.df.set(t, (g.df.get(t) || 0) + 1); }
+function similarSets(x, max = 8) {
+  const g = simIdx.get(`${x.brand}|${x.theme}`); if (!g) return [];
+  const mine = words(x); if (!mine.length) return [];
+  const n = g.list.length, idf = t => Math.log(n / (g.df.get(t) || 1));
+  const total = mine.reduce((s, t) => s + idf(t), 0) || 1;
+  const out = [];
+  for (const [y, w] of g.list) {
+    if (y === x) continue;
+    const shared = w.filter(t => mine.includes(t)); if (!shared.length) continue;
+    const score = shared.reduce((s, t) => s + idf(t), 0);
+    // Need two shared words, a rare-ish one (in under 3% of the theme), or most of this name's weight matched.
+    if (shared.length < 2 && !shared.some(t => (g.df.get(t) || 0) <= Math.max(3, n * 0.03)) && score / total < 0.6) continue;
+    out.push([score, y]);
+  }
+  return out.sort((p, q) => q[0] - p[0] || (q[1].year || 0) - (p[1].year || 0)).slice(0, max).map(p => p[1]);
+}
 
 // Price on the set page, in AUD as of this build (pages.js updates it from Firestore and converts it to
 // the visitor's currency, the same way My collection does). LEGO: BrickLink's average of recent sales,
@@ -278,7 +300,8 @@ for (const x of sets) {
     statusTxt ? ['Status', `<span class="pill${ret.s === 'S' ? ' soon' : ''}">${esc(statusTxt)}</span>`] : null,
   ].filter(Boolean);
   const app = `/collection?set=${encodeURIComponent(x.n)}`;
-  const related = (byGroup.get(`${x.brand}|${x.theme}|${x.sub}`) || []).filter(y => y !== x);
+  const versions = similarSets(x);
+  const related = (byGroup.get(`${x.brand}|${x.theme}|${x.sub}`) || []).filter(y => y !== x && !versions.includes(y));
   const i = Math.max(0, related.findIndex(y => (y.year || 0) <= (x.year || 0)));
   const near = related.slice(Math.max(0, i - 4), Math.max(0, i - 4) + 8);
   const links = [
@@ -303,6 +326,8 @@ ${figs.length ? `<h2 id="minifigures">Minifigures in this set (${figCount(figs)}
 ${figTotal(figs)}
 <div class="figs" id="figVals">${figs.map(f => `<button type="button" class="fig" data-n="${esc(f.n)}"${f.q > 1 ? ` data-q="${f.q}"` : ''}${(shared.get(f.n) || {}).bl || bl.figs[f.n] ? ` data-bl="${esc((shared.get(f.n) || {}).bl || bl.figs[f.n])}"` : ''} data-zoom="${esc(figImg(f))}" data-cap="${esc(f.name)}" data-meta="${esc(bl.figs[f.n] || f.n)}" title="See a larger picture">${f.q > 1 ? `<span class="fq" title="${f.q} of this minifigure in the set">×${f.q}</span>` : ''}<img src="${esc(figImg(f))}" alt="" loading="lazy" width="160" height="160"><span class="cn">${esc(f.name)}</span><span class="cm">${esc(bl.figs[f.n] || f.n)}</span>${figVal(f)}</button>`).join('')}</div>` : ''}
 <dialog class="dlg zoomdlg" id="zoomDlg" aria-label="Larger picture"><div class="dhead"><div><b id="zoomCap"></b><span id="zoomMeta" class="cm"></span></div><button type="button" class="icon-btn" data-close aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="zoombody"><img id="zoomImg" alt=""></div></dialog>
+${versions.length ? `<section class="hsec" id="similar"><div class="hhead"><h2>Similar sets</h2></div>
+<div class="cards">${versions.map(card).join('')}</div></section>` : ''}
 ${near.length ? `<section class="hsec"><div class="hhead"><h2>More ${esc(x.sub || x.theme)} sets</h2><a href="${esc(groupPath(x))}">All ${esc(groupName(x))} sets${ARR}</a></div>
 <div class="cards">${near.map(card).join('')}</div></section>` : ''}`;
   write(`.${x.path}.html`, shell({
