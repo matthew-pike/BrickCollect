@@ -281,7 +281,7 @@ function figTotal(figs) {
   // Counts each copy: a set with two Stormtroopers adds the Stormtrooper's price twice.
   const sum = fld => ps.reduce((t, p, i) => t + (p[fld] || 0) * (figs[i].q || 1), 0);
   const all = figCount(figs), priced = ps.reduce((t, p, i) => t + (p.new != null || p.used != null ? figs[i].q || 1 : 0), 0);
-  const line = priced ? `Together: <b data-t="new">${aud(sum('new'))}</b> new · <b data-t="used">${aud(sum('used'))}</b> used${priced < all ? ` <span class="muted">(${priced} of ${all} minifigures priced)</span>` : ''}` : 'No minifigure prices yet.';
+  const line = priced ? `Total value: <b data-t="new">${aud(sum('new'))}</b> new · <b data-t="used">${aud(sum('used'))}</b> used${priced < all ? ` <span class="muted">(${priced} of ${all} minifigures priced)</span>` : ''}` : 'No minifigure prices yet.';
   return `<div class="figtotal" id="figTotal" data-count="${all}"><p class="ftl" id="figTotalLine">${line}</p><p class="fine" id="figNote"><span id="figNoteWhere">Minifigure values: average of the last 6 months’ sales on BrickLink, from sellers in Australia where there are any, otherwise worldwide.</span><span id="figNoteMore"${priced < all ? '' : ' hidden'}> Minifigures get a price once a collector owns or wants them.</span></p></div>`;
 }
 

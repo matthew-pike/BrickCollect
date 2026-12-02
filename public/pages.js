@@ -355,7 +355,7 @@
           if (!priced) line.textContent = 'No minifigure prices yet.';
           else {
             const b = v => { const e = document.createElement('b'); e.textContent = f.format(v * k); return e; };
-            line.append('Together: ', b(tot.new), ' new · ', b(tot.used), ' used');
+            line.append('Total value: ', b(tot.new), ' new · ', b(tot.used), ' used');
             if (priced < all) { const m = document.createElement('span'); m.className = 'muted'; m.textContent = ` (${priced} of ${all} minifigures priced)`; line.append(' ', m); }
           }
         }
