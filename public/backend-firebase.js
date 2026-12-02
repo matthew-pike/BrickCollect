@@ -221,6 +221,7 @@
         if (id) await fstore.doc(`shops/${id}`).delete().catch(() => {});
         if (sh.exists) await fstore.doc(`data/users/${u.uid}/share`).delete();
       } catch (e) { console.warn('share delete', e); }
+      await fstore.doc(`data/users/${u.uid}/profile`).delete().catch(() => {});
       await fstore.doc(`data/users/${u.uid}/collection`).delete();
       await u.delete();
     },

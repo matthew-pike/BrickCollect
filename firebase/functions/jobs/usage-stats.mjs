@@ -5,7 +5,12 @@
 // Each account has a type: user, admin or super user (see staff below). Every account counts in the totals and
 // top lists, staff included (Matt uses BrickCollect too, 9 Nov). `o` marks staff rows (the main page's +N skips them).
 import { getAuth } from 'firebase-admin/auth';
+import ct from 'countries-and-timezones';
 import { fs } from '../lib/common.mjs';
+
+// Country from the device time zone the site saves in data/users/<id>/profile (e.g. "Australia/Sydney" → "AU").
+// A zone shared by several countries counts as its main one (Europe/London → GB). Unknown or "Etc/…" zones: none.
+const countryOf = tz => { try { const z = tz && ct.getTimezone(String(tz)); return (z && z.countries && z.countries[0]) || null; } catch { return null; } };
 
 const DAY = 24 * 3600 * 1000;
 const FIRST_MEMBER = 10001;
@@ -50,15 +55,19 @@ export default async ({ sweepTotal } = {}) => {
   if (added) await fs.doc('private/members').set(mem);
 
   // Everyone's collections, read in groups of 50.
-  const cols = new Map();
+  const cols = new Map(), zones = new Map();
   for (let i = 0; i < users.length; i += 50) {
-    const snaps = await fs.getAll(...users.slice(i, i + 50).map(u => fs.doc(`data/users/${u.uid}/collection`)));
-    snaps.forEach((s, k) => { if (s.exists) cols.set(users[i + k].uid, s.data()); });
+    const part = users.slice(i, i + 50);
+    const snaps = await fs.getAll(...part.map(u => fs.doc(`data/users/${u.uid}/collection`)), ...part.map(u => fs.doc(`data/users/${u.uid}/profile`)));
+    snaps.forEach((s, k) => {
+      if (!s.exists) return;
+      if (k < part.length) cols.set(part[k].uid, s.data()); else zones.set(part[k - part.length].uid, (s.data() || {}).tz);
+    });
   }
 
   const T = { accounts: 0, collectors: 0, new1: 0, new7: 0, new30: 0, active7: 0, active30: 0,
     sets: 0, copies: 0, figs: 0, wanted: 0, sale: 0, saleUsers: 0, tagUsers: 0, wantUsers: 0,
-    methods: {}, sizes: Object.fromEntries(BUCKETS.map(b => [b[0], 0])), owners: 0 };
+    methods: {}, countries: {}, sizes: Object.fromEntries(BUCKETS.map(b => [b[0], 0])), owners: 0 };
   const perDay = {};
   for (let d = 29; d >= 0; d--) perDay[sydneyDay(now - d * DAY)] = 0;
   const owned = new Map(), wantedBy = new Map();
@@ -81,8 +90,10 @@ export default async ({ sweepTotal } = {}) => {
       if (v.owned) owned.set(n, (owned.get(n) || 0) + 1);
       if (v.wanted) wantedBy.set(n, (wantedBy.get(n) || 0) + 1);
     }
+    const k = countryOf(zones.get(u.uid));
     rows.push({ m: mem.ids[u.uid], j: joined, a: active, u: col.updatedAt || null, p: method(u), s, f, c, w, x, t,
-      y: type, ...(col.loc ? { r: String(col.loc).slice(0, 4) } : {}), ...(isOwner ? { o: true } : {}) });
+      y: type, ...(col.loc ? { r: String(col.loc).slice(0, 4) } : {}), ...(k ? { k } : {}), ...(isOwner ? { o: true } : {}) });
+    T.countries[k || '?'] = (T.countries[k || '?'] || 0) + 1;
     if (isOwner) T.owners++;
 
     T.accounts++;

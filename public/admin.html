@@ -208,6 +208,12 @@ tr.owner td{color:var(--muted)}
     </div>
 
     <section class="box">
+      <h2>Members by country</h2>
+      <p class="sub">From each device's time zone, saved when a member opens BrickCollect signed in. "Not known yet" fills in as members come back.</p>
+      <div class="hbars" id="countries"></div>
+    </section>
+
+    <section class="box">
       <h2>Members</h2>
       <p class="sub">Every account by member number. No emails or names: numbers are given in sign-up order and never change. Types: User, Admin, Super admin. Click a heading to sort.</p>
       <div class="tblwrap"><table id="members"></table></div>
@@ -352,6 +358,16 @@ tr.owner td{color:var(--muted)}
     $('sizes').innerHTML = hbars(Object.entries(s).map(([k, v]) => ({ label: k === '0' ? 'No sets yet' : `${k} sets`, v })), 'accounts');
   }
 
+  // Country codes (AU, US, GB…) → names in English; '?' = no time zone saved yet.
+  const CNAME = (() => { try { const d = new Intl.DisplayNames(['en'], { type: 'region' }); return k => (k && k !== '?' && d.of(k)) || ''; } catch { return k => k || ''; } })();
+  function paintCountries() {
+    const c = U.totals?.countries;
+    if (!c) { $('countries').innerHTML = '<p class="fine">Shows after the next hourly update (or Sync now).</p>'; return; }
+    const list = Object.entries(c).filter(([k]) => k !== '?').sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: CNAME(k) || k, v }));
+    if (c['?']) list.push({ label: 'Not known yet', v: c['?'] });
+    $('countries').innerHTML = hbars(list, 'members');
+  }
+
   function paintFeatures() {
     const T = U.totals || {}, M = T.methods || {};
     const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
@@ -366,7 +382,7 @@ tr.owner td{color:var(--muted)}
   /* ---------- members table ---------- */
   const COLS = [
     ['m', 'Member'], ['y', 'Type', 'l'], ['j', 'Joined'], ['a', 'Last active'], ['s', 'Sets'], ['c', 'Copies'], ['f', 'Minifigures'],
-    ['w', 'Wanted'], ['x', 'For sale'], ['t', 'Tagged'], ['p', 'Sign-in', 'l'], ['r', 'Prices', 'l'],
+    ['w', 'Wanted'], ['x', 'For sale'], ['t', 'Tagged'], ['p', 'Sign-in', 'l'], ['r', 'Prices', 'l'], ['k', 'Country', 'l'],
   ];
   const METHOD = { google: 'Google', email: 'Email link', apple: 'Apple', other: 'Other' };
   const TYPE = { super: 'Super admin', admin: 'Admin', user: 'User' };
@@ -384,11 +400,11 @@ tr.owner td{color:var(--muted)}
         + `<td class="l"><span class="type t-${r.y}">${TYPE[r.y] || esc(r.y)}</span></td>`
         + `<td title="${esc(new Date(r.j).toLocaleString('en-AU'))}">${date(r.j)}</td><td title="${esc(r.a ? new Date(r.a).toLocaleString('en-AU') : '')}">${ago(r.a)}</td>`
         + num(r.s) + num(r.c) + num(r.f) + num(r.w) + num(r.x) + num(r.t)
-        + `<td class="l">${esc(METHOD[r.p] || r.p || '—')}</td><td class="l">${esc(r.r || '—')}</td></tr>`;
+        + `<td class="l">${esc(METHOD[r.p] || r.p || '—')}</td><td class="l">${esc(r.r || '—')}</td><td class="l" title="${esc(r.k || '')}">${esc(CNAME(r.k) || '—')}</td></tr>`;
     }).join('');
     $('members').innerHTML = head + `<tbody>${body || `<tr><td colspan="${COLS.length}" class="l">No accounts yet.</td></tr>`}</tbody>`;
     $('members').querySelectorAll('th').forEach(th => th.onclick = () => {
-      const k = th.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['p', 'r', 'y'].includes(k) ? 1 : -1; }
+      const k = th.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['p', 'r', 'y', 'k'].includes(k) ? 1 : -1; }
       paintMembers();
     });
     const left = rows.length - rowLimit;
@@ -447,7 +463,7 @@ tr.owner td{color:var(--muted)}
     const T = U.totals || {};
     $('status').textContent = statusText();
     $('msg').hidden = true; $('page').hidden = false; // shown first, so the chart can measure its box
-    paintCards(); paintPerDay(); paintSizes(); paintFeatures(); paintMembers(); paintTop(); paintHealth(); paintPerms();
+    paintCards(); paintPerDay(); paintSizes(); paintCountries(); paintFeatures(); paintMembers(); paintTop(); paintHealth(); paintPerms();
   }
 
   /* ---------- permissions (meta/permissions; the database rules and Sync Prices check the same) ---------- */

@@ -1544,6 +1544,18 @@ function editMyTags(rows, tag, remove) {
   filmOptions(); render(); return n;
 }
 
+// The device's time zone (e.g. "Australia/Sydney"), kept in data/users/<id>/profile so the Admin page can count members
+// by country. Written at most once a day per browser, and only when it changed. No location or IP address is stored.
+function saveTimeZone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; if (!tz || !uid) return;
+    const key = 'bc-tz', last = lsGet(key) || {}, day = new Date().toISOString().slice(0, 10);
+    if (last.uid === uid && last.tz === tz && last.day === day) return;
+    db.doc(`data/users/${uid}/profile`).set({ tz: tz.slice(0, 60), at: Date.now() })
+      .then(() => lsSet(key, { uid, tz, day })).catch(e => console.warn('time zone', e));
+  } catch {}
+}
+
 let pFlushT = null, pWriting = false, pAgain = false, pDirty = false;
 function savePersonal() { pDirty = true; clearTimeout(pFlushT); pFlushT = setTimeout(flushPersonal, 500); }
 async function flushPersonal() {
@@ -4881,6 +4893,7 @@ fetch('/catalog.json').then(r => { if (!r.ok) throw new Error(r.status); return 
       if (snap.exists) loadPersonal(snap.data().items);
       else { const local = lsGet('bc-collection'); if (local && Object.keys(local).length) { loadPersonal(local); savePersonal(); toast('Moved the collection saved in this browser to your account'); } }
       impFinishPending();
+      saveTimeZone();
       shareLoad().then(() => { render(); fsNotice(); });
       render(); return;
     }
