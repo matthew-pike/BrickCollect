@@ -372,6 +372,12 @@ for (const x of sets) {
   if (!m.has(k)) m.set(k, []); m.get(k).push(x);
 }
 for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO ${t}`, `Collect LEGO ${t}?`);
+// Search suggestions for the static pages' search box (pages.js loads it the first time someone types).
+// Sets: [number shown, name, year, pieces, page path without /set/, picture if not the usual LEGO one]; groups: [name, path, sets].
+{ const brands = new Map(); for (const x of extras) brands.set(x.brand, (brands.get(x.brand) || 0) + 1);
+  write('search.json', JSON.stringify({
+    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5)]; if (x.brand !== 'LEGO' && x.img) r.push(x.img); return r; }),
+    g: [...[...legoThemes].map(([t, l]) => [t, themePath(t), l.length]), ...[...brands].map(([b, c]) => [b, brandPath(b), c])] })); }
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
 /* ---------- directory ---------- */

@@ -447,6 +447,48 @@
     if (sel) sel.addEventListener('change', () => { (sel.value !== 'AUD' ? loadRates() : Promise.resolve()).then(paintPrice); });
   }
 
+  /* Predictive search: suggests themes, brands and sets as you type (index built with the pages: /search.json).
+     Picking one opens its page; Enter with nothing picked searches in My collection as before. */
+  { const inp = document.querySelector('form.search input[name="q"]');
+    if (inp) {
+      const form = inp.form, ul = document.createElement('ul'); ul.className = 'sugg'; ul.id = 'qSugg'; ul.setAttribute('role', 'listbox'); ul.hidden = true; form.appendChild(ul);
+      inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false'); inp.setAttribute('aria-controls', 'qSugg');
+      const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const hi = (t, q) => { const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+      let idx = null, loading = null, items = [], sel = -1, timer;
+      const load = () => loading || (loading = fetch('/search.json').then(r => r.json()).then(d => { idx = { g: d.g, s: d.s.map(r => ({ num: r[0], name: r[1], year: r[2], pieces: r[3], path: '/set/' + r[4], img: r[5] || '', lego: r.length < 6, low: (r[0] + ' ' + r[1]).toLowerCase(), nl: String(r[1]).toLowerCase(), numl: String(r[0]).toLowerCase() })) }; }).catch(() => { loading = null; }));
+      const pic = x => x.img || (x.lego ? `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(x.path.slice(5))}.jpg` : '');
+      const close = () => { ul.hidden = true; items = []; sel = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+      const score = (x, q) => x.numl === q ? 0 : x.numl.startsWith(q) ? 1 : (x.nl.startsWith(q) || x.nl.includes(' ' + q)) ? 2 : x.low.includes(q) ? 3 : null;
+      const open = () => {
+        const q = inp.value.trim().toLowerCase();
+        if (q.length < 2 || /^[\w-]+([\s,;]+[\w-]+)+$/.test(q) && q.split(/[\s,;]+/).every(t => /^\d{3,7}(-\d+)?$/.test(t))) { close(); return; }
+        if (!idx) { load().then(() => { if (document.activeElement === inp) open(); }); return; }
+        const g = idx.g.filter(([t]) => t.toLowerCase().includes(q)).sort((a, b) => (a[0].toLowerCase().startsWith(q) ? 0 : 1) - (b[0].toLowerCase().startsWith(q) ? 0 : 1) || b[2] - a[2]).slice(0, 2);
+        const r = []; for (const x of idx.s) { const sc = score(x, q); if (sc != null) r.push([sc, x]); }
+        r.sort((a, b) => a[0] - b[0] || b[1].pieces - a[1].pieces || b[1].year - a[1].year);
+        items = [...g.map(([t, path, c]) => ({ g: true, t, path, c })), ...r.slice(0, 7).map(([, x]) => x)]; sel = -1;
+        if (!items.length) { close(); return; }
+        ul.innerHTML = items.map((it, i) => it.g
+          ? `<li role="option" id="sg${i}" data-sg="${i}" aria-selected="false"><span class="sg-ic">TH</span><span class="sg-t">${hi(it.t, q)}</span><span class="sg-m">${it.c.toLocaleString()} sets</span></li>`
+          : `<li role="option" id="sg${i}" data-sg="${i}" aria-selected="false">${pic(it) ? `<img src="${esc(pic(it))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="sg-ic">SET</span>'}<span class="sg-t">${hi(it.name, q)}</span><span class="sg-m">${esc(it.num)}${it.year ? ' · ' + it.year : ''}</span></li>`).join('');
+        ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); };
+      const move = d => { if (ul.hidden) return; const n = items.length + 1; sel = (sel + 1 + d + n) % n - 1;
+        [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
+        if (sel >= 0) { inp.setAttribute('aria-activedescendant', 'sg' + sel); ul.children[sel].scrollIntoView({ block: 'nearest' }); } else inp.removeAttribute('aria-activedescendant'); };
+      const pick = i => { const it = items[i]; if (!it) return; track('search_suggest', { pick: it.g ? 'theme' : 'set', from: 'page' }); location.href = it.path; };
+      inp.addEventListener('focus', () => { load(); if (inp.value.trim().length >= 2) open(); });
+      inp.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(open, 90); });
+      inp.addEventListener('blur', () => setTimeout(close, 120));
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (ul.hidden) open(); else move(e.key === 'ArrowDown' ? 1 : -1); e.preventDefault(); }
+        else if (e.key === 'Escape' && !ul.hidden) { close(); e.preventDefault(); }
+        else if (e.key === 'Enter' && !e.isComposing && !ul.hidden && sel >= 0) { e.preventDefault(); pick(sel); } });
+      ul.addEventListener('mousedown', e => e.preventDefault());
+      ul.addEventListener('click', e => { const li = e.target.closest('[data-sg]'); if (li) pick(Number(li.dataset.sg)); });
+    } }
+
+
   /* home page: tick sets here */
   const boxes = [...document.querySelectorAll('input[data-own]')];
   if (!boxes.length) return;
@@ -472,6 +514,7 @@
   addEventListener('storage', paint);
   addEventListener('pageshow', paint);
   paint();
+
 })();
 
 // Article slideshow (/news/<slug>): ‹ › buttons, dots and the caption follow the picture in view; swipe works natively.
