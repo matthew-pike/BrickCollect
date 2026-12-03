@@ -2745,14 +2745,14 @@ function sgHi(t, q) { const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t
 function sgClose() { sg.el.hidden = true; sg.items = []; sg.i = -1; $('q').setAttribute('aria-expanded', 'false'); $('q').removeAttribute('aria-activedescendant'); }
 function sgScore(x, q) { // lower is better; null = no match
   const num = shownNum(x).toLowerCase(), name = (x.name || '').toLowerCase();
-  if (num === q) return 0; if (num.startsWith(q)) return 1; if (name.startsWith(q)) return 2;
-  if (name.includes(' ' + q)) return 3; if (x.key.includes(q)) return 4; return null; }
+  if (num === q) return 0; if (num.startsWith(q)) return 1; if (name.startsWith(q) || name.includes(' ' + q)) return 2;
+  if (x.key.includes(q)) return 3; return null; }
 function sgOpen() {
   const q = $('q').value.trim().toLowerCase();
   if (!CAT || q.length < 2 || qNums(q)) { sgClose(); return; }
   const th = sgThemes().filter(([t]) => t.toLowerCase().includes(q)).sort((a, b) => (a[0].toLowerCase().startsWith(q) ? 0 : 1) - (b[0].toLowerCase().startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 2).map(([t, c]) => ({ t: 'theme', v: t, c }));
   const best = (list, max) => { const r = []; for (const x of list) { if (fi.brand.value && x.brand !== fi.brand.value) continue; const s = sgScore(x, q); if (s != null) r.push([s, x]); }
-    return r.sort((a, b) => a[0] - b[0] || (has(b[1]) - has(a[1])) || (b[1].year || 0) - (a[1].year || 0)).slice(0, max).map(([, x]) => x); };
+    return r.sort((a, b) => a[0] - b[0] || (has(b[1]) - has(a[1])) || (!!imgUrl(b[1]) - !!imgUrl(a[1])) || (b[1].pieces || 0) - (a[1].pieces || 0) || (b[1].year || 0) - (a[1].year || 0)).slice(0, max).map(([, x]) => x); };
   const sets = best(CAT.sets, kind === 'figs' ? 3 : 6), figs = best(CAT.figs, kind === 'figs' ? 5 : 2);
   sg.items = [...th, ...(kind === 'figs' ? [...figs, ...sets] : [...sets, ...figs]).map(x => ({ t: 'item', x }))]; sg.i = -1;
   if (!sg.items.length) { sgClose(); return; }
