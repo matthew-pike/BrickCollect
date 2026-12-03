@@ -29,6 +29,11 @@ const fmt = n => Number(n).toLocaleString('en-US');
 const monthYear = d => { const t = Date.parse(d || ''); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-AU', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''; };
 const write = (path, html) => { const u = new URL(path, OUT); mkdirSync(new URL('./', u), { recursive: true }); writeFileSync(u, html); };
 
+// Ad slot (Google AdSense, settings in config.js; ads.js decides who sees it). Hidden until ads.js fills it.
+// Set pages don't load config.js, so the ad settings travel with the slot.
+const AD = slot => { const a = cfg.adsense || {}; if (!a.client) return '';
+  return `<aside class="bc-ad" hidden aria-label="Advertisement" style="margin:32px auto 8px;text-align:center"><div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#8693ae);margin-bottom:4px">Advertisement</div><ins class="adsbygoogle" data-bc-slot="${slot}" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>
+<script>window.BC_CONFIG=window.BC_CONFIG||{};window.BC_CONFIG.adsense=window.BC_CONFIG.adsense||${JSON.stringify(a).replace(/</g, '\\u003c')};</script><script src="/ads.js"></script>`; };
 // Buy links, the same ones the app uses (config.js).
 const cfg = (() => { const sb = { window: {} }; vm.runInNewContext(readFileSync(new URL('config.js', PUB), 'utf8'), sb); return sb.window.BC_CONFIG || {}; })();
 const BUY = cfg.buyLinks || {};
@@ -327,6 +332,7 @@ ${figs.length ? `<h2 id="minifigures">Minifigures in this set (${figCount(figs)}
 ${figTotal(figs)}
 <div class="figs" id="figVals">${figs.map(f => `<button type="button" class="fig" data-n="${esc(f.n)}"${f.q > 1 ? ` data-q="${f.q}"` : ''}${(shared.get(f.n) || {}).bl || bl.figs[f.n] ? ` data-bl="${esc((shared.get(f.n) || {}).bl || bl.figs[f.n])}"` : ''} data-zoom="${esc(figImg(f))}" data-cap="${esc(f.name)}" data-meta="${esc(bl.figs[f.n] || f.n)}" title="See a larger picture">${f.q > 1 ? `<span class="fq" title="${f.q} of this minifigure in the set">×${f.q}</span>` : ''}<img src="${esc(figImg(f))}" alt="" loading="lazy" width="160" height="160"><span class="cn">${esc(f.name)}</span><span class="cm">${esc(bl.figs[f.n] || f.n)}</span>${figVal(f)}</button>`).join('')}</div>` : ''}
 <dialog class="dlg zoomdlg" id="zoomDlg" aria-label="Larger picture"><div class="dhead"><div><b id="zoomCap"></b><span id="zoomMeta" class="cm"></span></div><button type="button" class="icon-btn" data-close aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="zoombody"><img id="zoomImg" alt=""></div></dialog>
+${AD('set')}
 ${versions.length ? `<section class="hsec" id="similar"><div class="hhead"><h2>Similar sets</h2></div>
 <div class="cards">${versions.map(card).join('')}</div></section>` : ''}
 ${near.length ? `<section class="hsec"><div class="hhead"><h2>More ${esc(x.sub || x.theme)} sets</h2><a href="${esc(groupPath(x))}">All ${esc(groupName(x))} sets${ARR}</a></div>
