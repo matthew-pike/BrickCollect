@@ -14,6 +14,11 @@ window.BC_CONFIG = {
     messagingSenderId: '689224539006',
     appId: '1:689224539006:web:1c5556e5bf1b77622ab12f',
   },
+  // Google AdSense. Ads stay off until client is your publisher ID ('ca-pub-1234567890123456').
+  // slots: ad unit IDs from AdSense (Ads → By ad unit → Display ads), e.g. list: '1234567890' for the ad under the set list.
+  // personalised: leave false (non-personalised ads, no ad cookies, safer with younger collectors).
+  // No ads are ever shown in Europe, the UK or Switzerland (see ads.js).
+  adsense: { client: 'ca-pub-6431597134541206', slots: { list: '' }, personalised: false },
   // Social sign-in buttons, in this order. Add a provider here only after it's switched on in
   // Supabase (Authentication → Sign In / Providers). Options: google, discord, facebook, apple, twitter, github, azure.
   socialSignIn: ['google'],

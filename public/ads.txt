@@ -1,0 +1,2 @@
+# Authorised ad sellers for brickcollect.app (https://iabtechlab.com/ads-txt/).
+google.com, pub-6431597134541206, DIRECT, f08c47fec0942fa0
