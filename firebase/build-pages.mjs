@@ -152,6 +152,7 @@ function shell({ path, title, desc, img, h1, crumbs, body, robots, head = '', no
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-6431597134541206">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
