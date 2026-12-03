@@ -387,8 +387,8 @@ tbody tr.picked td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .pick{all:unset;cursor:pointer;font-weight:500;color:var(--fg)}
 .pick:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .pick:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
-/* Phones: the set name opens the set page and a Minifigures button shows its minifigures; on bigger screens the name selects the set */
-.pk-m,.figsbtn{display:none}
+/* The set name (or the row) opens the set page; the Minifigures button shows its minifigures */
+#footHint .pk-m{display:none}
 .figsbtn b{font-weight:600;margin-left:3px}
 .focusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent) 9%,var(--panel));font-size:13px}
 .focusbar b{font-weight:500}
@@ -517,11 +517,8 @@ body:has(#saveNudge) .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))
   #rows .c-img{position:absolute;left:40px;top:12px}
   #rows .c-nm{order:1;flex-basis:100%;font-weight:500}
   #rows .c-nm .pick{text-align:left}
-  #rows .c-nm .pk-d,#rows .c-nm .pk-m + .spage{display:none}
-  #rows .c-nm .pk-m{display:inline}
   #footHint .pk-d{display:none}
   #footHint .pk-m{display:inline}
-  #rows .figsbtn{display:inline-flex}
   #rows .c-num{order:2;font-size:12px}
   #rows .c-bl{order:3;font-size:12px}
   #rows .c-num .numsub{display:inline-flex;margin:0 0 0 5px;font-size:12px}
@@ -1144,7 +1141,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
       </table>
     </div>
     <div class="empty" id="empty"><h3>Loading the catalog…</h3></div>
-    <div class="foot" id="foot" hidden><span class="footleft"><span id="footCount"></span><span class="savemode" id="saveMode" hidden></span><button class="linkbtn" id="unselAll" hidden>Unmark all</button></span><span class="morebtns"><button class="btn" id="more">Show 50 more</button><button class="btn" id="moreAll" hidden>Show all</button></span><span id="footHint"><span class="pk-d">Click a set to see its minifigures</span><span class="pk-m">Tap a set to open its page</span></span></div>
+    <div class="foot" id="foot" hidden><span class="footleft"><span id="footCount"></span><span class="savemode" id="saveMode" hidden></span><button class="linkbtn" id="unselAll" hidden>Unmark all</button></span><span class="morebtns"><button class="btn" id="more">Show 50 more</button><button class="btn" id="moreAll" hidden>Show all</button></span><span id="footHint"><span class="pk-d">Click a set to open its page</span><span class="pk-m">Tap a set to open its page</span></span></div>
   </section>
 </main>
 <aside class="bc-ad" hidden aria-label="Advertisement" style="max-width:760px;margin:32px auto 8px;padding:0 16px;text-align:center">
@@ -2476,7 +2473,7 @@ function render() {
     <tr class="${owned(x) ? 'owned' : fromSet(x) ? 'fromset' : ''}${x.k === 's' && x.n === focus ? ' picked' : ''}"${x.k === 's' ? ` data-row="${esc(x.n)}"` : ''}>
       <td class="c-own"><div class="ownc"><input type="checkbox" class="chk" data-own="${esc(x.n)}" ${has(x) ? 'checked' : ''} ${fromSet(x) ? 'disabled title="Comes with a set you own"' : ''} aria-label="I own ${esc(x.name)}">${has(x) ? '' : `<button class="star" data-want="${esc(x.n)}" aria-pressed="${wanted(x)}" title="${wanted(x) ? 'Remove from wanted' : 'Add to wanted'}" aria-label="${wanted(x) ? 'Remove' : 'Add'} ${esc(x.name)} ${wanted(x) ? 'from' : 'to'} wanted"><svg width="16" height="16" viewBox="0 0 24 24" fill="${wanted(x) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button>`}</div></td>
       <td class="c-img">${thumb(x)}</td>
-      <td class="nm c-nm">${x.k === 's' ? `<button class="pick${setPage(x) ? ' pk-d' : ''}" data-focus="${esc(x.n)}" title="Select this set to see its minifigures" aria-pressed="${x.n === focus}">${esc(x.name)}</button>${setPage(x) ? `<a class="pick pk-m" href="${esc(setPage(x))}">${esc(x.name)}</a>` : ''}${setPageLink(x)}` : esc(x.name)}${fsIdx ? fsBadge(x) : ''}${x.k === 'm' && focus && x.qIn.get(focus) > 1 ? ` <b class="qin" title="${x.qIn.get(focus)} of this minifigure in the selected set">×${x.qIn.get(focus)}</b>` : ''}${x.k === 'm' && x.inSets ? `<small>In ${x.inSets} set${x.inSets > 1 ? 's' : ''}${x.firstSet ? ` · first ${esc(x.firstSet)}` : ''}</small>` : ''}</td>
+      <td class="nm c-nm">${x.k === 's' ? (setPage(x) ? `<a class="pick" href="${esc(setPage(x))}" title="Open the set page">${esc(x.name)}</a>` : `<button class="pick" data-focus="${esc(x.n)}" title="Select this set to see its minifigures" aria-pressed="${x.n === focus}">${esc(x.name)}</button>`) : esc(x.name)}${fsIdx ? fsBadge(x) : ''}${x.k === 'm' && focus && x.qIn.get(focus) > 1 ? ` <b class="qin" title="${x.qIn.get(focus)} of this minifigure in the selected set">×${x.qIn.get(focus)}</b>` : ''}${x.k === 'm' && x.inSets ? `<small>In ${x.inSets} set${x.inSets > 1 ? 's' : ''}${x.firstSet ? ` · first ${esc(x.firstSet)}` : ''}</small>` : ''}</td>
       <td class="c-cond">${condCell(x)}</td>
       <td class="sub c-sub">${subCell(x)}${x.sub || x.brand !== 'LEGO' ? `<small>${esc([x.brand !== 'LEGO' ? x.brand : '', x.sub ? x.theme : ''].filter(Boolean).join(' · '))}</small>` : ''}${tagCell(x)}</td>
       <td class="mono c-num">${esc(shownNum(x))}${retBadge(x)}${numSub(x)}</td>${x.k === 'm' ? `<td class="c-bl">${blCell(x)}</td>` : ''}
@@ -2636,8 +2633,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('#zoom')) return;
   const zb = e.target.closest('[data-zoom]'); if (zb) { openZoom(zb); return; }
   const tr = e.target.closest('tr[data-row]');
-  // Phones: tapping a set card opens its set page (its Minifigures button shows the minifigures)
-  if (tr && !e.target.closest('button,a,input,label,select,textarea') && matchMedia('(max-width:640px)').matches) { const u = setPage(CAT.sets.find(x => x.n === tr.dataset.row)); if (u) { location.href = u; return; } }
+  // Clicking or tapping a set row opens its set page (its Minifigures button shows the minifigures)
+  if (tr && !e.target.closest('button,a,input,label,select,textarea')) { const u = setPage(CAT.sets.find(x => x.n === tr.dataset.row)); if (u) { location.href = u; return; } }
   if (tr && !e.target.closest('button,a,input,label')) { focus = focus === tr.dataset.row ? null : tr.dataset.row; savePrefs(); render(); return; }
   const t = e.target.closest('button,[data-sort]'); if (!t) return;
   if (t.dataset.mymix) { openListing(t.dataset.mymix); return; }
