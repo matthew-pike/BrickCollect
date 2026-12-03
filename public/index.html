@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-6431597134541206">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BrickCollect · Free LEGO and brick collection tracker</title>
 <meta name="description" content="The free checklist for LEGO and brick collectors. Tick off sets and minifigures, see what's left to collect and the value of your collection. Covers LEGO and a growing range of other brick brands.">
@@ -99,6 +100,14 @@ button,input,select{font:inherit;color:inherit}
 .search{flex:1 1 260px;max-width:460px;margin-left:auto;margin-right:auto;position:relative;display:block}
 .search input{width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:9px 12px 9px 34px}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.35);padding:4px;margin:0;list-style:none;max-height:min(70vh,420px);overflow:auto}
+.sugg li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;cursor:pointer;min-height:40px}
+.sugg li[aria-selected=true],.sugg li:hover{background:var(--panel-2)}
+.sugg img,.sugg .sg-ic{width:40px;height:30px;object-fit:contain;flex:none;border-radius:4px;background:#fff}
+.sugg .sg-ic{display:grid;place-items:center;background:var(--line);color:var(--faint);font-size:11px;font-weight:700}
+.sugg .sg-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg .sg-t mark{background:none;color:inherit;font-weight:700}
+.sugg .sg-m{color:var(--faint);font-size:12px;white-space:nowrap}
 .top-actions{display:flex;gap:8px}
 .hmenu{position:relative}
 .hmenu summary{list-style:none}.hmenu summary::-webkit-details-marker{display:none}
@@ -978,7 +987,8 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
     </div>
     <label class="search" for="q">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search name, set #, subtheme or tag…" autocomplete="off" aria-label="Search by set name, number, subtheme or tag">
+      <input id="q" type="search" placeholder="Search name, set #, subtheme or tag…" autocomplete="off" aria-label="Search by set name, number, subtheme or tag" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qSugg">
+      <ul class="sugg" id="qSugg" role="listbox" hidden></ul>
     </label>
     <div class="top-actions">
       <button class="btn acct" id="acctBtn" type="button">Sign in</button>
@@ -1137,6 +1147,10 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
     <div class="foot" id="foot" hidden><span class="footleft"><span id="footCount"></span><span class="savemode" id="saveMode" hidden></span><button class="linkbtn" id="unselAll" hidden>Unmark all</button></span><span class="morebtns"><button class="btn" id="more">Show 50 more</button><button class="btn" id="moreAll" hidden>Show all</button></span><span id="footHint"><span class="pk-d">Click a set to see its minifigures</span><span class="pk-m">Tap a set to open its page</span></span></div>
   </section>
 </main>
+<aside class="bc-ad" hidden aria-label="Advertisement" style="max-width:760px;margin:32px auto 8px;padding:0 16px;text-align:center">
+  <div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#8693ae);margin-bottom:4px">Advertisement</div>
+  <ins class="adsbygoogle" data-bc-slot="list" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
+</aside>
 <footer class="foot-site">
   <div class="foot-row">
     <div class="foot-brand"><b>BrickCollect</b> <span class="muted">is an Art of Bricks project.</span></div>
@@ -1323,6 +1337,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/config.js"></script>
+<script src="/ads.js"></script>
 <script src="/backend.js"></script>
 <script>
 (() => {
@@ -2723,6 +2738,46 @@ function clearFilters() {
   if (CAT) themeOptions(); subOptions(''); filmOptions(''); // themes for every brand again
   return any;
 }
+// Predictive search: suggests themes, sets and minifigures as you type. Arrow keys + Enter, or tap, to pick.
+const sg = { el: $('qSugg'), items: [], i: -1, themes: null, n: 0 };
+function sgThemes() { if (!sg.themes || sg.n !== CAT.sets.length) { const c = new Map(); CAT.sets.forEach(x => c.set(x.theme, (c.get(x.theme) || 0) + 1)); sg.themes = [...c]; sg.n = CAT.sets.length; } return sg.themes; }
+function sgHi(t, q) { const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); }
+function sgClose() { sg.el.hidden = true; sg.items = []; sg.i = -1; $('q').setAttribute('aria-expanded', 'false'); $('q').removeAttribute('aria-activedescendant'); }
+function sgScore(x, q) { // lower is better; null = no match
+  const num = shownNum(x).toLowerCase(), name = (x.name || '').toLowerCase();
+  if (num === q) return 0; if (num.startsWith(q)) return 1; if (name.startsWith(q) || name.includes(' ' + q)) return 2;
+  if (x.key.includes(q)) return 3; return null; }
+function sgOpen() {
+  const q = $('q').value.trim().toLowerCase();
+  if (!CAT || q.length < 2 || qNums(q)) { sgClose(); return; }
+  const th = sgThemes().filter(([t]) => t.toLowerCase().includes(q)).sort((a, b) => (a[0].toLowerCase().startsWith(q) ? 0 : 1) - (b[0].toLowerCase().startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 2).map(([t, c]) => ({ t: 'theme', v: t, c }));
+  const best = (list, max) => { const r = []; for (const x of list) { if (fi.brand.value && x.brand !== fi.brand.value) continue; const s = sgScore(x, q); if (s != null) r.push([s, x]); }
+    return r.sort((a, b) => a[0] - b[0] || (has(b[1]) - has(a[1])) || (!!imgUrl(b[1]) - !!imgUrl(a[1])) || (b[1].pieces || 0) - (a[1].pieces || 0) || (b[1].year || 0) - (a[1].year || 0)).slice(0, max).map(([, x]) => x); };
+  const sets = best(CAT.sets, kind === 'figs' ? 3 : 6), figs = best(CAT.figs, kind === 'figs' ? 5 : 2);
+  sg.items = [...th, ...(kind === 'figs' ? [...figs, ...sets] : [...sets, ...figs]).map(x => ({ t: 'item', x }))]; sg.i = -1;
+  if (!sg.items.length) { sgClose(); return; }
+  sg.el.innerHTML = sg.items.map((it, i) => it.t === 'theme'
+    ? `<li role="option" id="sg${i}" data-sg="${i}" aria-selected="false"><span class="sg-ic">TH</span><span class="sg-t">${sgHi(it.v, q)}</span><span class="sg-m">Theme · ${it.c.toLocaleString()} sets</span></li>`
+    : `<li role="option" id="sg${i}" data-sg="${i}" aria-selected="false">${imgUrl(it.x) ? `<img src="${esc(imgUrl(it.x))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="sg-ic">${it.x.k === 's' ? 'SET' : 'FIG'}</span>`}<span class="sg-t">${sgHi(it.x.name || '', q)}</span><span class="sg-m">${esc(shownNum(it.x))}${it.x.year ? ' · ' + it.x.year : ''}${has(it.x) ? ' · Owned' : ''}</span></li>`).join('');
+  sg.el.hidden = false; $('q').setAttribute('aria-expanded', 'true'); }
+function sgMove(d) { if (sg.el.hidden) return; const n = sg.items.length + 1; sg.i = (sg.i + 1 + d + n) % n - 1; // -1 = back to typed text
+  [...sg.el.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sg.i)));
+  if (sg.i >= 0) { $('q').setAttribute('aria-activedescendant', 'sg' + sg.i); sg.el.children[sg.i].scrollIntoView({ block: 'nearest' }); } else $('q').removeAttribute('aria-activedescendant'); }
+function sgPick(i) {
+  const it = sg.items[i]; if (!it) return; sgClose(); clearTimeout(qT);
+  tlFilter = null; tlOpen = false; listView = 'all'; leaveSale(); clearFilters();
+  if (it.t === 'theme') { $('q').value = ''; kind = 'sets'; focus = null; fi.theme.value = it.v; fi.theme.classList.add('set-on'); tlFollowTheme(); subOptions(''); filmOptions(''); track('search_suggest', { pick: 'theme' }); }
+  else { const x = it.x; kind = x.k === 's' ? 'sets' : 'figs'; focus = x.k === 's' ? x.n : null; $('q').value = x.k === 's' ? (x.brand === 'LEGO' ? x.n : shownNum(x)) : x.name; track('search_suggest', { pick: x.k === 's' ? 'set' : 'minifig' }); }
+  limit = PAGE; savePrefs(); render(); $('q').blur(); $('boardHead')?.scrollIntoView({ block: 'start' }); }
+let sgT; $('q').addEventListener('input', () => { clearTimeout(sgT); sgT = setTimeout(sgOpen, 90); });
+$('q').addEventListener('focus', () => { if ($('q').value.trim().length >= 2) sgOpen(); });
+$('q').addEventListener('blur', () => setTimeout(sgClose, 120));
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (sg.el.hidden) sgOpen(); else sgMove(e.key === 'ArrowDown' ? 1 : -1); e.preventDefault(); return; }
+  if (e.key === 'Escape' && !sg.el.hidden) { sgClose(); e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (e.key === 'Enter' && !e.isComposing && !sg.el.hidden) { if (sg.i >= 0) { e.preventDefault(); e.stopImmediatePropagation(); sgPick(sg.i); } else sgClose(); } });
+sg.el.addEventListener('mousedown', e => e.preventDefault());
+sg.el.addEventListener('click', e => { const li = e.target.closest('[data-sg]'); if (li) sgPick(Number(li.dataset.sg)); });
 // Enter (or the phone keyboard's Search key) searches everything: filters are cleared, the search text stays.
 $('q').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || !$('q').value.trim()) return;
   clearTimeout(qT); const cleared = clearFilters(); if (kind === 'sets') focus = null; limit = PAGE; savePrefs(); render();
@@ -4454,6 +4509,10 @@ document.addEventListener('click', e => { if (!e.target.closest?.('[data-import]
 
 /* ---------- versions and What's new (new features only; newest first) ---------- */
 const RELEASES = [
+  { v: '0.40', date: '3 December 2026', title: 'Similar sets', items: [
+    ['Set pages', 'a new Similar sets section lists sets from the same theme with a similar name, like every Imperial Star Destroyer or every Privet Drive, so you can find other versions of a set.'],
+    ['Minifigure total', 'the line under a set’s minifigures now reads Total value.'],
+  ] },
   { v: '0.39', date: '22 November 2026', title: 'Deals', items: [
     ['Deals', 'a new page (in the ☰ menu) with LEGO and brick sets on special at Australian stores right now: the special price, the usual price, how much you save and until when, with a link to the store.'],
     ['Set pages', 'when a set is on special, its Value box says where, for how much and until when.'],
@@ -4466,7 +4525,7 @@ const RELEASES = [
   ] },
   { v: '0.37', date: '16 November 2026', title: 'Every minifigure counted', items: [
     ['Set pages', 'when a set comes with more than one of the same minifigure, like three Clone Troopers in a battle pack, its card shows ×3 and the set’s minifigure count includes every one.'],
-    ['Minifigure total', 'the Together value now adds a minifigure’s price for each copy in the set.'],
+    ['Minifigure total', 'the Total value now adds a minifigure’s price for each copy in the set.'],
     ['In My collection', 'select a set and its minifigure list shows ×3 beside any it has more than one of.'],
   ] },
   { v: '0.36', date: '16 November 2026', title: 'Your sale totals', items: [

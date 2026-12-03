@@ -29,6 +29,11 @@ const fmt = n => Number(n).toLocaleString('en-US');
 const monthYear = d => { const t = Date.parse(d || ''); return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-AU', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''; };
 const write = (path, html) => { const u = new URL(path, OUT); mkdirSync(new URL('./', u), { recursive: true }); writeFileSync(u, html); };
 
+// Ad slot (Google AdSense, settings in config.js; ads.js decides who sees it). Hidden until ads.js fills it.
+// Set pages don't load config.js, so the ad settings travel with the slot.
+const AD = slot => { const a = cfg.adsense || {}; if (!a.client) return '';
+  return `<aside class="bc-ad" hidden aria-label="Advertisement" style="margin:32px auto 8px;text-align:center"><div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#8693ae);margin-bottom:4px">Advertisement</div><ins class="adsbygoogle" data-bc-slot="${slot}" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>
+<script>window.BC_CONFIG=window.BC_CONFIG||{};window.BC_CONFIG.adsense=window.BC_CONFIG.adsense||${JSON.stringify(a).replace(/</g, '\\u003c')};</script><script src="/ads.js"></script>`; };
 // Buy links, the same ones the app uses (config.js).
 const cfg = (() => { const sb = { window: {} }; vm.runInNewContext(readFileSync(new URL('config.js', PUB), 'utf8'), sb); return sb.window.BC_CONFIG || {}; })();
 const BUY = cfg.buyLinks || {};
@@ -152,6 +157,7 @@ function shell({ path, title, desc, img, h1, crumbs, body, robots, head = '', no
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-6431597134541206">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -196,6 +202,28 @@ const byNewest = (a, b) => (b.year || 0) - (a.year || 0) || String(a.n).localeCo
 const byGroup = new Map();
 for (const x of sets) { const k = `${x.brand}|${x.theme}|${x.sub}`; if (!byGroup.has(k)) byGroup.set(k, []); byGroup.get(k).push(x); }
 for (const a of byGroup.values()) a.sort(byNewest);
+// Similar sets: same brand and theme, sharing distinctive name words (e.g. "Star Destroyer", "Privet Drive").
+// Words are weighted by rarity within the theme, so common ones ("battle", "pack") count for little.
+const STOP = new Set('the of and a an in at on to for with set pack kit edition mini microfighter battle collection bundle'.split(' '));
+const words = x => [...new Set(String(x.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w)))];
+const simIdx = new Map(); // brand|theme -> { df: Map(word -> count), list: [[x, words]] }
+for (const x of sets) { const k = `${x.brand}|${x.theme}`; if (!simIdx.has(k)) simIdx.set(k, { df: new Map(), list: [] }); const g = simIdx.get(k), w = words(x); g.list.push([x, w]); for (const t of w) g.df.set(t, (g.df.get(t) || 0) + 1); }
+function similarSets(x, max = 8) {
+  const g = simIdx.get(`${x.brand}|${x.theme}`); if (!g) return [];
+  const mine = words(x); if (!mine.length) return [];
+  const n = g.list.length, idf = t => Math.log(n / (g.df.get(t) || 1));
+  const total = mine.reduce((s, t) => s + idf(t), 0) || 1;
+  const out = [];
+  for (const [y, w] of g.list) {
+    if (y === x) continue;
+    const shared = w.filter(t => mine.includes(t)); if (!shared.length) continue;
+    const score = shared.reduce((s, t) => s + idf(t), 0);
+    // Need two shared words, a rare-ish one (in under 3% of the theme), or most of this name's weight matched.
+    if (shared.length < 2 && !shared.some(t => (g.df.get(t) || 0) <= Math.max(3, n * 0.03)) && score / total < 0.6) continue;
+    out.push([score, y]);
+  }
+  return out.sort((p, q) => q[0] - p[0] || (q[1].year || 0) - (p[1].year || 0)).slice(0, max).map(p => p[1]);
+}
 
 // Price on the set page, in AUD as of this build (pages.js updates it from Firestore and converts it to
 // the visitor's currency, the same way My collection does). LEGO: BrickLink's average of recent sales,
@@ -259,7 +287,7 @@ function figTotal(figs) {
   // Counts each copy: a set with two Stormtroopers adds the Stormtrooper's price twice.
   const sum = fld => ps.reduce((t, p, i) => t + (p[fld] || 0) * (figs[i].q || 1), 0);
   const all = figCount(figs), priced = ps.reduce((t, p, i) => t + (p.new != null || p.used != null ? figs[i].q || 1 : 0), 0);
-  const line = priced ? `Together: <b data-t="new">${aud(sum('new'))}</b> new · <b data-t="used">${aud(sum('used'))}</b> used${priced < all ? ` <span class="muted">(${priced} of ${all} minifigures priced)</span>` : ''}` : 'No minifigure prices yet.';
+  const line = priced ? `Total value: <b data-t="new">${aud(sum('new'))}</b> new · <b data-t="used">${aud(sum('used'))}</b> used${priced < all ? ` <span class="muted">(${priced} of ${all} minifigures priced)</span>` : ''}` : 'No minifigure prices yet.';
   return `<div class="figtotal" id="figTotal" data-count="${all}"><p class="ftl" id="figTotalLine">${line}</p><p class="fine" id="figNote"><span id="figNoteWhere">Minifigure values: average of the last 6 months’ sales on BrickLink, from sellers in Australia where there are any, otherwise worldwide.</span><span id="figNoteMore"${priced < all ? '' : ' hidden'}> Minifigures get a price once a collector owns or wants them.</span></p></div>`;
 }
 
@@ -278,7 +306,8 @@ for (const x of sets) {
     statusTxt ? ['Status', `<span class="pill${ret.s === 'S' ? ' soon' : ''}">${esc(statusTxt)}</span>`] : null,
   ].filter(Boolean);
   const app = `/collection?set=${encodeURIComponent(x.n)}`;
-  const related = (byGroup.get(`${x.brand}|${x.theme}|${x.sub}`) || []).filter(y => y !== x);
+  const versions = similarSets(x);
+  const related = (byGroup.get(`${x.brand}|${x.theme}|${x.sub}`) || []).filter(y => y !== x && !versions.includes(y));
   const i = Math.max(0, related.findIndex(y => (y.year || 0) <= (x.year || 0)));
   const near = related.slice(Math.max(0, i - 4), Math.max(0, i - 4) + 8);
   const links = [
@@ -303,6 +332,9 @@ ${figs.length ? `<h2 id="minifigures">Minifigures in this set (${figCount(figs)}
 ${figTotal(figs)}
 <div class="figs" id="figVals">${figs.map(f => `<button type="button" class="fig" data-n="${esc(f.n)}"${f.q > 1 ? ` data-q="${f.q}"` : ''}${(shared.get(f.n) || {}).bl || bl.figs[f.n] ? ` data-bl="${esc((shared.get(f.n) || {}).bl || bl.figs[f.n])}"` : ''} data-zoom="${esc(figImg(f))}" data-cap="${esc(f.name)}" data-meta="${esc(bl.figs[f.n] || f.n)}" title="See a larger picture">${f.q > 1 ? `<span class="fq" title="${f.q} of this minifigure in the set">×${f.q}</span>` : ''}<img src="${esc(figImg(f))}" alt="" loading="lazy" width="160" height="160"><span class="cn">${esc(f.name)}</span><span class="cm">${esc(bl.figs[f.n] || f.n)}</span>${figVal(f)}</button>`).join('')}</div>` : ''}
 <dialog class="dlg zoomdlg" id="zoomDlg" aria-label="Larger picture"><div class="dhead"><div><b id="zoomCap"></b><span id="zoomMeta" class="cm"></span></div><button type="button" class="icon-btn" data-close aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="zoombody"><img id="zoomImg" alt=""></div></dialog>
+${AD('set')}
+${versions.length ? `<section class="hsec" id="similar"><div class="hhead"><h2>Similar sets</h2></div>
+<div class="cards">${versions.map(card).join('')}</div></section>` : ''}
 ${near.length ? `<section class="hsec"><div class="hhead"><h2>More ${esc(x.sub || x.theme)} sets</h2><a href="${esc(groupPath(x))}">All ${esc(groupName(x))} sets${ARR}</a></div>
 <div class="cards">${near.map(card).join('')}</div></section>` : ''}`;
   write(`.${x.path}.html`, shell({
@@ -340,6 +372,12 @@ for (const x of sets) {
   if (!m.has(k)) m.set(k, []); m.get(k).push(x);
 }
 for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO ${t}`, `Collect LEGO ${t}?`);
+// Search suggestions for the static pages' search box (pages.js loads it the first time someone types).
+// Sets: [number shown, name, year, pieces, page path without /set/, picture if not the usual LEGO one]; groups: [name, path, sets].
+{ const brands = new Map(); for (const x of extras) brands.set(x.brand, (brands.get(x.brand) || 0) + 1);
+  write('search.json', JSON.stringify({
+    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5)]; if (x.brand !== 'LEGO' && x.img) r.push(x.img); return r; }),
+    g: [...[...legoThemes].map(([t, l]) => [t, themePath(t), l.length]), ...[...brands].map(([b, c]) => [b, brandPath(b), c])] })); }
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
 /* ---------- directory ---------- */
