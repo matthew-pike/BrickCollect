@@ -217,7 +217,8 @@ export async function updateBrand({ brand, shop, series = [], numRe, themeOf, cu
     if (!num) continue;
     // Placeholder prices (some stores show $0.01 on coming-soon sets) don't count. rrpFull: the full price when on sale.
     const prices = (p.variants || []).map(v => Math.max(Number(v.price) || 0, rrpFull ? Number(v.compare_at_price) || 0 : 0)).filter(v => v >= 1);
-    if (!items[num]) { items[num] = { name: tidy(cleanName(p.title, num)), theme: 'Unsorted', sub: '', year: null, pieces: null, img: '' }; added++; }
+    // addedAt: when BrickCollect first listed the set (the site's "Recently added sets" covers every brand).
+    if (!items[num]) { items[num] = { name: tidy(cleanName(p.title, num)), theme: 'Unsorted', sub: '', year: null, pieces: null, img: '', addedAt: now }; added++; }
     if (piecesFromText && !items[num].pieces) { const pc = piecesIn(p.body_html); if (pc) { items[num] = { ...items[num], pieces: pc }; counted++; } }
     const path = `/products/${p.handle}`;
     if (items[num].url !== path) { items[num] = { ...items[num], url: path }; linked++; }

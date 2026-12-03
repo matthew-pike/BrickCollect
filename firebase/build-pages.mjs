@@ -110,7 +110,7 @@ if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     for (const d of cat.docs) {
       const v = d.data() || {};
       for (const [from, to] of Object.entries(v.moved || {})) if (typeof to === 'string' && from !== to) movedPages.push([d.id, from, to]);
-      for (const [num, it] of Object.entries(v.items || {})) extras.push({ n: `${d.id}:${num}`, disp: num, name: it.name || num, year: it.year ?? null, pieces: it.pieces ?? null, img: it.img || '', url: it.url || '', theme: it.theme || 'Unsorted', sub: it.sub || '', brand: v.brand || d.id, figs: [] });
+      for (const [num, it] of Object.entries(v.items || {})) extras.push({ n: `${d.id}:${num}`, disp: num, name: it.name || num, year: it.year ?? null, pieces: it.pieces ?? null, img: it.img || '', url: it.url || '', theme: it.theme || 'Unsorted', sub: it.sub || '', brand: v.brand || d.id, figs: [], addedAt: it.addedAt || '' });
     }
     console.log(`Firestore: ${shared.size} item records, ${subOv.size} subthemes, ${extras.length} sets of other brands`);
   } catch (e) { console.warn('::warning title=Set pages::Firestore not read, LEGO pages only:', e.message); }
@@ -415,6 +415,13 @@ const UPDATES = (() => { try { return JSON.parse(readFileSync(new URL('updates.j
     return { ...u, list, day, title, themesIn, tags, path: `/update/${u.date}` };
   }).filter(u => u.list.length).sort((a, b) => b.date.localeCompare(a.date));
 const latestUpdate = UPDATES[0] || null;
+// Recently added sets on the home page, every brand: LEGO from the latest weekly update, other brands from the
+// date they were first listed (addedAt), in the last 14 days. Newest first, then biggest.
+const RECENT_DAYS = 14, recentCut = new Date(Date.now() - RECENT_DAYS * 864e5).toISOString().slice(0, 10);
+const recentSets = [
+  ...(latestUpdate ? latestUpdate.list.map(x => [latestUpdate.date, x]) : []),
+  ...sets.filter(x => x.brand !== 'LEGO' && x.addedAt && x.addedAt.slice(0, 10) >= recentCut).map(x => [x.addedAt.slice(0, 10), x]),
+].sort((a, b) => b[0].localeCompare(a[0]) || (b[1].pieces || 0) - (a[1].pieces || 0)).map(([, x]) => x);
 // Blog style: each weekly update is a post with a date, a headline, a short intro, a lead picture and thumbnails.
 // Headline: "New sets: Star Wars, Technic, Ninjago and more" (themes with the most new sets first).
 const updThemes = u => { const c = new Map(); for (const x of u.list) c.set(x.theme, (c.get(x.theme) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1]).map(([t]) => t); };
@@ -502,7 +509,7 @@ write('./index.html', shell({
 ${section('Popular sets', `<a href="/collection" data-cta="more_popular">Find more in My collection${ARR}</a>`, popular)}
 ${dealsPeek('home')}
 ${section('Retiring soon', `<a href="/collection?ret=S" data-cta="more_retiring">All retiring soon${ARR}</a>`, retiring)}
-${latestUpdate ? section(`Recently added sets`, '', latestUpdate.list.slice(0, 12)) : section(`New in ${thisYear}`, '', newest)}
+${recentSets.length ? section(`Recently added sets`, '', recentSets.slice(0, 12)) : section(`New in ${thisYear}`, '', newest)}
 <section class="hsec"><div class="hhead"><h2>Themes</h2><a href="/sets">All themes${ARR}</a></div><div class="ttiles">${bigTheme.map(themeTile).join('')}</div></section>
 ${brands.size ? `<section class="hsec"><div class="hhead"><h2>Other brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>` : ''}
 <div class="tickbar" id="tickBar" hidden><span>✓ <b id="tickN"></b> added to your collection</span><a class="btn primary" href="/collection" data-cta="tickbar">Open My collection${ARR}</a></div>`,
