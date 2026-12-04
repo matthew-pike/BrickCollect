@@ -66,6 +66,7 @@ const HEADER = `<header class="top"><div class="wrap">
 <div class="top-actions">
 <a class="btn acct" id="acctBtn" href="#signin" title="Sign in to save your collection to a free account">Sign in</a>
 <select id="curSel" class="cur" aria-label="Currency" title="Currency">${CURS.map(c => `<option>${c}</option>`).join('')}</select>
+<a class="icon-btn" id="collBtn" href="/collection" title="My collection" aria-label="My collection"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="1.5"/><rect x="6" y="5.5" width="4.5" height="3.5" rx=".8"/><rect x="13.5" y="5.5" width="4.5" height="3.5" rx=".8"/></svg></a>
 <button class="icon-btn" id="themeBtn" type="button" title="Switch between dark, mid and light" aria-label="Switch theme"><svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
 <details class="hmenu"><summary class="icon-btn" title="Menu" aria-label="Menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
 <nav aria-label="Menu">${MENU}</nav></details>

@@ -18,6 +18,7 @@
   const curTheme = () => document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   const paintTheme = () => { const t = curTheme(), nx = THEMES[(THEMES.indexOf(t) + 1) % 3], b = $('themeBtn'); if (!b) return; $('themeIcon').innerHTML = ICON[t]; b.title = `${NAME[t]} mode · click for ${NAME[nx]}`; b.setAttribute('aria-label', `Theme: ${NAME[t]}. Switch to ${NAME[nx]}`); };
   if ($('themeBtn')) $('themeBtn').onclick = () => { const t = THEMES[(THEMES.indexOf(curTheme()) + 1) % 3]; document.documentElement.setAttribute('data-theme', t); setPref('theme', t); paintTheme(); track('theme_mode', { mode: t }); };
+  if ($('collBtn')) $('collBtn').onclick = () => track('header_collection');
   paintTheme();
 
   /* currency: same choice as the app (prices show in My collection) */

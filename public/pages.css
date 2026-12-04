@@ -78,6 +78,8 @@ button,input,select{font:inherit;color:inherit}
   .top .wrap{column-gap:8px}.brand{flex:0 1 auto;gap:8px}.bname{font-size:18px;gap:6px;white-space:nowrap}.brand .beta{font-size:9px;padding:4px 5px 3px 6px}.brandmark{width:32px;height:32px}
   .top-actions{gap:6px;flex:none}.top-actions .icon-btn,.top .btn.acct.in{width:32px;height:32px}.top .btn.acct{height:32px;padding:0 10px}.top-actions .cur{height:32px;padding:5px 22px 5px 9px;background-position:right 7px center;font-size:12px}
 }
+/* Phones: the My collection icon only once signed in (the round account button leaves room); signed out, Sign in already goes to My collection */
+@media (max-width:640px){.top-actions:has(.acct:not(.in)) #collBtn{display:none}}
 @media (max-width:420px){.brand .beta{display:none}}
 @media (max-width:380px){.top .wrap{column-gap:6px}.brand{gap:6px}.top-actions{gap:5px}.top .btn.acct{padding:0 8px}.top-actions .cur{background-image:none;padding:5px 7px;text-align:center}}
 @media (max-width:340px){.bname{font-size:16px}.brandmark{width:28px;height:28px}}
