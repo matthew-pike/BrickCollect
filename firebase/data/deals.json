@@ -1,91 +1,28 @@
 {
  "deals": [
   {
-   "id": "myer-2026-10366-tropical-aquarium",
-   "title": "LEGO Icons Tropical Aquarium on special at Myer",
-   "store": "Myer",
-   "url": "https://www.myer.com.au/p/lego-icons-tropical-aquarium-10366",
+   "id": "lego-au-dec-2026-bluey",
+   "title": "LEGO Bluey sets 30% off at LEGO.com Australia",
+   "store": "LEGO.com Australia",
+   "url": "https://www.lego.com/en-au/product/blueys-family-house-with-memory-game-10459",
    "sets": [
     {
-     "n": "10366",
-     "price": 549.99,
-     "was": 699.99
-    }
-   ],
-   "starts": "2026-11-23",
-   "ends": "2026-12-02",
-   "note": "Online, click and collect and in store. End date is a guess from the deal listing.",
-   "source": {
-    "title": "OzBargain: Tropical Aquarium deal at Myer (23 Nov)",
-    "url": "https://www.ozbargain.com.au/node/984984"
-   },
-   "found": "2026-11-23"
-  },
-  {
-   "id": "kmart-bf-2026",
-   "title": "LEGO on special at Kmart for Black Friday",
-   "store": "Kmart",
-   "url": "https://www.kmart.com.au/category/toys/toys-by-category/blocks-&-construction/lego-shop/lego-all/252097/",
-   "sets": [
-    {
-     "n": "42240",
-     "price": 179
+     "n": "10459",
+     "price": 69.99,
+     "was": 99.99
     },
     {
-     "n": "75427",
-     "price": 129
-    },
-    {
-     "n": "76320",
-     "price": 15
-    }
-   ],
-   "starts": "2026-11-23",
-   "note": "Kmart Black Friday prices. The Iron Man set (76320) goes on sale from 8am AEDT Thu 26 Nov (OnePass early access the night before). Some smaller stores may not stock every item.",
-   "source": {
-    "title": "OzBargain: Kmart LEGO Technic and Star Wars deal (23 Nov)",
-    "url": "https://www.ozbargain.com.au/node/984934"
-   },
-   "found": "2026-11-25"
-  },
-  {
-   "id": "bigw-bf-2026-more",
-   "title": "LEGO Minecraft on special at Big W",
-   "store": "Big W",
-   "url": "https://www.bigw.com.au/black-friday",
-   "sets": [
-    {
-     "n": "21268",
-     "price": 19,
-     "was": 22
-    }
-   ],
-   "note": "Part of Big W's Black Friday sale, which also promises selected LEGO at half price or better. Usual price worked out from the $3 saving.",
-   "source": {
-    "title": "Big W Black Friday page",
-    "url": "https://www.bigw.com.au/black-friday"
-   },
-   "found": "2026-11-25"
-  },
-  {
-   "id": "amazon-au-dec-2026-duplo-number-train",
-   "title": "LEGO DUPLO Number Train on special at Amazon Australia",
-   "store": "Amazon Australia",
-   "url": "https://www.amazon.com.au/dp/B08W5FV9GN",
-   "sets": [
-    {
-     "n": "10954",
-     "price": 18,
+     "n": "11201",
+     "price": 20.99,
      "was": 29.99
     }
    ],
-   "starts": "2026-12-02",
-   "note": "Online, about 40% off; free delivery with Prime or a $59 order",
+   "note": "Online at LEGO.com, 30% off; still marked down after Cyber Monday ended, so it may finish without notice. Playground set: https://www.lego.com/en-au/product/playground-fun-with-bluey-and-chloe-11201",
    "source": {
-    "title": "OzBargain",
-    "url": "https://www.ozbargain.com.au/node/986965"
+    "title": "LEGO.com Australia deals page (checked 4 Dec)",
+    "url": "https://www.lego.com/en-au/cyber-monday-deals"
    },
-   "found": "2026-12-02"
+   "found": "2026-12-04"
   }
  ]
 }
