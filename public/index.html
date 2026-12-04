@@ -213,6 +213,7 @@ main{padding-block:20px 48px;display:flex;flex-direction:column;gap:16px}
 .insnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
 .insback{white-space:nowrap}
 .insm{flex:0 0 auto;margin-left:auto}
+.insc{flex:0 0 auto;margin-left:auto}.insc+.insm{margin-left:0}
 .insgrid{display:grid;grid-template-columns:minmax(250px,1fr) 220px minmax(250px,1fr);gap:22px 44px;align-items:center}
 .insgrid>.insdonut{justify-self:center}
 @media (min-width:1101px){.insgrid>.inshi{justify-self:start;width:100%;max-width:330px}.insgrid>.insleg{justify-self:end;width:100%;max-width:400px}}
@@ -1031,7 +1032,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
   <section class="sellbox insbox" id="insbox" hidden aria-labelledby="insTitle">
     <button class="sellopen" id="insToggle" aria-expanded="false" aria-controls="insBody"><span class="sellq"><span class="selltl"><b id="insTitle">Collection insights</b><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span> <span class="muted">Your sets by theme and brand</span></span><span class="sellpeek" id="insPeek"></span></button>
     <div class="insbody" id="insBody" hidden>
-      <div class="inshead"><div class="insnav"><button type="button" class="btn mini insback" id="insBack" hidden></button><p id="insIntro">Inner ring: brands. Outer ring: themes. Tap a theme to show its sets.</p></div><div class="sellmode insm" role="group" aria-label="Measure by"><button type="button" data-insm="sets" aria-pressed="true">Sets</button><button type="button" data-insm="value" aria-pressed="false">Value</button><button type="button" data-insm="pieces" aria-pressed="false">Pieces</button></div><button type="button" class="btn mini insshare" id="insShare" title="Make a picture of your collection to share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button></div>
+      <div class="inshead"><div class="insnav"><button type="button" class="btn mini insback" id="insBack" hidden></button><p id="insIntro">Inner ring: brands. Outer ring: themes. Tap a theme to show its sets.</p></div><div class="sellmode insc" role="group" aria-label="Condition"><button type="button" data-insc="all" aria-pressed="true">All</button><button type="button" data-insc="new" aria-pressed="false">New</button><button type="button" data-insc="used" aria-pressed="false">Used</button></div><div class="sellmode insm" role="group" aria-label="Measure by"><button type="button" data-insm="sets" aria-pressed="true">Sets</button><button type="button" data-insm="value" aria-pressed="false">Value</button><button type="button" data-insm="pieces" aria-pressed="false">Pieces</button></div><button type="button" class="btn mini insshare" id="insShare" title="Make a picture of your collection to share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button></div>
       <div class="insgrid" id="insGrid"><div class="insdonut" id="insDonut"></div><ul class="insleg" id="insLeg"></ul><div class="inshi" id="insHi"></div></div>
       <p class="insempty" id="insEmpty" hidden></p>
     </div>
@@ -1863,7 +1864,7 @@ function valueOne(i, c) {
 //   items = shared prices, BrickLink numbers, retired status · subthemes = subthemes, tags, Film / Series
 //   sets = other brands' sets · sync = Sync Prices · usage = Admin page
 const can = p => !!db && !!uid && (role === 'super' || perms?.[role]?.[p] === true);
-function savePrefs() { lsSet('bc-prefs', { kind, sort, focus, listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
+function savePrefs() { lsSet('bc-prefs', { kind, sort, focus, listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
 
 /* ---------- buy links (affiliate links when set up) ----------
    Each brand has a link template; {num} is the set number (75192 for LEGO 75192-1) and {name} the set name.
@@ -3216,7 +3217,8 @@ function insArc(cx, cy, r0, r1, a0, a1) {
 }
 function insMid(sl) {
   const m = $('insDonut').querySelector('.insmid'); if (!m) return;
-  const unit = prefs.insMetric === 'value' ? 'Collection value' : prefs.insMetric === 'pieces' ? 'pieces' : 'sets';
+  const cq = prefs.insCond === 'new' ? 'new ' : prefs.insCond === 'used' ? 'used ' : '';
+  const unit = prefs.insMetric === 'value' ? (cq ? `Value of ${cq}copies` : 'Collection value') : prefs.insMetric === 'pieces' ? `${cq}pieces` : `${cq}sets`;
   if (!sl) { m.innerHTML = `<b>${esc(insFmt(insTotal, true))}</b><span>${esc(unit)}</span>`; return; }
   const pc = insTotal ? Math.round(sl.v / insTotal * 1000) / 10 : 0;
   m.innerHTML = `<b>${pc}%</b><span>${esc(sl.label)}</span><span>${esc(insFmt(sl.v))}</span>`;
@@ -3234,9 +3236,15 @@ function renderInsights() {
   if (box.hidden) return;
   const metric = ['sets', 'value', 'pieces'].includes(prefs.insMetric) ? prefs.insMetric : 'sets';
   document.querySelectorAll('[data-insm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.insm === metric)));
-  const own = scopedFor('sets') ? allOwned.filter(inScope) : allOwned;
+  // Condition filter: All, New, or Used (used includes used incomplete). Only copies in that condition are counted.
+  const cond = ['new', 'used'].includes(prefs.insCond) ? prefs.insCond : 'all';
+  document.querySelectorAll('[data-insc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.insc === cond)));
+  const cs = cond === 'new' ? ['new'] : cond === 'used' ? ['used', 'used-inc'] : CONDS;
+  const qn = x => { const q = copiesOf(x); return cs.reduce((t, c) => t + q[c], 0); };
+  const vc = x => { const i = info(x.n), q = copiesOf(x); let v = 0, ok = false; for (const c of cs) if (q[c]) { const p = valueOne(i, c); if (p != null) { v += p * q[c]; ok = true; } } return ok ? v : null; };
+  const own = (scopedFor('sets') ? allOwned.filter(inScope) : allOwned).filter(x => cond === 'all' || qn(x) > 0);
   const bySub = !!fi.theme.value;
-  const mv = x => metric === 'value' ? (valueOf(x) || 0) : metric === 'pieces' ? (Number(x.pieces) || 0) * Math.max(1, copyCount(x)) : 1;
+  const mv = x => metric === 'value' ? (vc(x) || 0) : metric === 'pieces' ? (Number(x.pieces) || 0) * Math.max(1, qn(x)) : 1;
   insFmt = (v, big) => metric === 'value' ? money(v) : metric === 'pieces' ? `${Math.round(v).toLocaleString()}${big ? '' : ' pcs'}` : `${v.toLocaleString()}${big ? '' : ` set${v === 1 ? '' : 's'}`}`;
   // Group: brand -> theme (or subtheme). Count is kept beside the measure so colours follow set count.
   const groups = new Map();
@@ -3271,7 +3279,7 @@ function renderInsights() {
     bk.hidden = !lab; bk.textContent = lab; }
   $('insIntro').textContent = fi.sub.value ? `${fi.sub.value}, in ${fi.theme.value}.` : bySub ? `${fi.theme.value} by subtheme. Tap one to show its sets.` : `Inner ring: brands. Outer ring: themes. Tap a theme to show its sets.`;
   if (!own.length || !insTotal) {
-    $('insGrid').hidden = true; $('insEmpty').hidden = false; $('insEmpty').textContent = !own.length ? 'You don’t own any of the sets in view yet.' : 'None of these sets have a price yet.';
+    $('insGrid').hidden = true; $('insEmpty').hidden = false; $('insEmpty').textContent = !own.length ? (cond === 'all' ? 'You don’t own any of the sets in view yet.' : `You don’t own any ${cond} copies of the sets in view.`) : 'None of these sets have a price yet.';
     return;
   }
   $('insGrid').hidden = false; $('insEmpty').hidden = true;
@@ -3306,7 +3314,7 @@ function renderInsights() {
       lh += `<li><button type="button" class="insrow" data-sl="${i}"${sl.go ? ' data-insgo="1"' : ' disabled'} title="${sl.go ? `Show ${esc(sl.label)}` : esc(sl.label)}"><i class="sw" style="--c:${sl.col}"></i><span class="nm">${esc(sl.label)}</span><span class="ct">${metric === 'sets' ? `${sl.n} set${sl.n === 1 ? '' : 's'}` : esc(ct)}</span><span class="pc">${pct(sl.v)}</span></button></li>`;
     }
   }
-  const unpriced = metric === 'value' ? own.filter(x => valueOf(x) == null).length : metric === 'pieces' ? own.filter(x => !x.pieces).length : 0;
+  const unpriced = metric === 'value' ? own.filter(x => vc(x) == null).length : metric === 'pieces' ? own.filter(x => !x.pieces).length : 0;
   if (unpriced) lh += `<li class="insnote">${unpriced.toLocaleString()} set${unpriced === 1 ? '' : 's'} without ${metric === 'value' ? 'a price yet' : 'a piece count'} not included.</li>`;
   $('insLeg').innerHTML = lh;
   // Highlights
@@ -3314,7 +3322,7 @@ function renderInsights() {
   const tile = (k, x, v, sub) => x ? `<button type="button" class="hitile" data-zoom="${esc(x.n)}" title="${esc(x.name)}: view a larger picture">${pic(x)}<span class="hk">${k}</span><span class="hv">${esc(v)}</span><span class="hn">${esc(sub)}</span></button>` : '';
   const best = (arr, f) => arr.reduce((m, x) => { const v = f(x); return v != null && (m == null || v > m.v) ? { x, v } : m; }, null);
   const big = best(own, x => Number(x.pieces) || null);
-  const one = x => { const i = info(x.n), q = copiesOf(x); let m = null; for (const c of CONDS) if (q[c]) { const p = valueOne(i, c); if (p != null && (m == null || p > m)) m = p; } return m; };
+  const one = x => { const i = info(x.n), q = copiesOf(x); let m = null; for (const c of cs) if (q[c]) { const p = valueOne(i, c); if (p != null && (m == null || p > m)) m = p; } return m; };
   const val = best(own, one);
   const nm = x => `${x.name} · ${shownNum(x)}`;
   const rR = own.filter(x => retState(x) === 'R').length, rS = own.filter(x => retState(x) === 'S').length;
@@ -3337,6 +3345,7 @@ $('insbox').addEventListener('click', e => {
     savePrefs(); render(); return;
   }
   const m = e.target.closest('[data-insm]'); if (m) { prefs.insMetric = m.dataset.insm; savePrefs(); renderInsights(); return; }
+  const c = e.target.closest('[data-insc]'); if (c) { prefs.insCond = c.dataset.insc; savePrefs(); renderInsights(); track('insights_cond', { cond: c.dataset.insc }); return; }
   const g = e.target.closest('[data-insgo]'); if (!g) return;
   const sl = insSlices[Number(g.dataset.sl)]; if (!sl) return;
   const key = sl.key || sl.label;
