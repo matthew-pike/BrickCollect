@@ -393,9 +393,9 @@ img.nopic{object-fit:contain;background:#f3f5f9}
 .ab-hero > *{position:relative;z-index:1}
 .ab-hero h1{margin:0 0 10px}
 .ab-hero .lead{max-width:calc(100% - 200px);font-size:17px;line-height:1.6}
-.about .hl{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0 18px}
-.about .hl li{margin:0;padding:5px 12px 5px 28px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel-2);color:var(--fg);font-size:13.5px;position:relative}
-.about .hl li::before{content:"";position:absolute;left:11px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:2px;background:var(--accent)}
+.about .hl,.ab-hero .hl{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0 18px}
+.about .hl li,.ab-hero .hl li{margin:0;padding:5px 12px 5px 28px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel-2);color:var(--fg);font-size:13.5px;position:relative}
+.about .hl li::before,.ab-hero .hl li::before{content:"";position:absolute;left:11px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:2px;background:var(--accent)}
 .ab-cta{margin:0;display:flex;flex-wrap:wrap;gap:8px}
 .ab-h{margin:36px 0 14px;font-size:21px}
 .feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
@@ -418,5 +418,10 @@ img.nopic{object-fit:contain;background:#f3f5f9}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .steps .fi b{font-size:18px;font-weight:700;line-height:1}
 .ab-free b{color:var(--fg);font-weight:500}
+.home-hero .lead{max-width:calc(100% - 200px)}
+.feats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+a.feat{display:block;text-decoration:none;color:inherit}
+@media (max-width:1000px){.feats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.feats.four{grid-template-columns:1fr}}
 @media (max-width:900px){.ab-hero::after{display:none}.ab-hero .lead{max-width:none}}
 @media (max-width:640px){.ab-free{flex-direction:column;align-items:flex-start;padding:18px 16px}.ab-two{grid-template-columns:1fr}.ab-hero::after{opacity:.5}}
