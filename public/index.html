@@ -1397,10 +1397,10 @@ function detectCurrencyNow() {
     if (!region && /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana|Kentucky|Juneau|Adak)|Pacific\/Honolulu)/.test(tz)) region = 'US';
   } catch {}
   if (!region) for (const l of (navigator.languages || [navigator.language || ''])) { const m = /-([A-Z]{2})\b/i.exec(l); if (m) { region = m[1].toUpperCase(); break; } }
-  return REGION_CUR[region] || 'AUD';
+  return REGION_CUR[region] || 'USD'; // unknown country: US dollars, the most familiar worldwide
 }
 const curPref = () => prefs.currency || detectCurrency();
-const cur = () => { const c = curPref(); return rates.rates[c] ? c : 'AUD'; };
+const cur = () => { const c = curPref(); return rates.rates[c] ? c : rates.rates.USD ? 'USD' : 'AUD'; }; // a currency with no rate yet (e.g. INR): US dollars
 const rate = () => rates.rates[cur()] || 1;
 const fmtCache = new Map();
 function money(aud) {
