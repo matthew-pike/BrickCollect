@@ -183,15 +183,15 @@ h2{margin:34px 0 12px;font-size:19px;font-weight:500}
 .jump a{padding:5px 11px;border:1px solid var(--line-2);border-radius:999px;text-decoration:none;font-size:13.5px;color:var(--fg)}.jump a:hover{border-color:var(--accent)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .tile{display:flex;flex-direction:column;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-decoration:none;color:var(--fg)}.tile:hover{border-color:var(--accent)}
-/* A faded set picture on the right of each brand and theme tile (dark is the default theme) */
+/* A faded set picture on the right of each brand and theme tile: light theme only (photos have white backgrounds) */
 .tile{position:relative;overflow:hidden}
 .tile .cn,.tile .cm{position:relative;z-index:1}
-.tile .cn{max-width:72%}
-.tile .tp{position:absolute;right:-8px;top:50%;width:46%;height:130%;transform:translateY(-50%);object-fit:contain;opacity:.35;filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen;pointer-events:none;-webkit-mask:linear-gradient(to right,transparent,#000 55%);mask:linear-gradient(to right,transparent,#000 55%);transition:opacity .15s}
-.tile:hover .tp{opacity:.55}
-:root[data-theme="light"] .tile .tp{filter:none;mix-blend-mode:multiply;opacity:.45}
+:root[data-theme="light"] .tile .cn{max-width:72%}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .cn{max-width:72%}}
+.tile .tp{position:absolute;right:-8px;top:50%;width:46%;height:130%;transform:translateY(-50%);object-fit:contain;display:none;pointer-events:none;-webkit-mask:linear-gradient(to right,transparent,#000 55%);mask:linear-gradient(to right,transparent,#000 55%);transition:opacity .15s}
+:root[data-theme="light"] .tile .tp{display:block;mix-blend-mode:multiply;opacity:.45}
 :root[data-theme="light"] .tile:hover .tp{opacity:.7}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .tp{filter:none;mix-blend-mode:multiply;opacity:.45}:root:not([data-theme="dark"]) .tile:hover .tp{opacity:.7}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .tp{display:block;mix-blend-mode:multiply;opacity:.45}:root:not([data-theme="dark"]) .tile:hover .tp{opacity:.7}}
 @media (max-width:760px){
   .setgrid{grid-template-columns:1fr}
   .pic{min-height:200px}
