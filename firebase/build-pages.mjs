@@ -393,11 +393,13 @@ function azThemes() {
   const bar = `<nav class="az" aria-label="Themes by letter">${letters.map(k => groups.has(k) ? `<a href="#${k === '#' ? 'num' : k}">${k}</a>` : `<span aria-hidden="true">${k}</span>`).join('')}</nav>`;
   return bar + [...groups].map(([k, list]) => `<h3 class="azh" id="${k === '#' ? 'num' : k}">${k}</h3><div class="tiles">${list.map(([t, l]) => tile(themePath(t), t, l.length)).join('')}</div>`).join('\n');
 }
+// Slim banner for the core pages (All sets, Blog, Deals, What's new): title, one line and tags, with the studs.
+const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h1>${h1}</h1><p class="lead">${lead}</p><ul class="hl">${tags.map(t => `<li>${t}</li>`).join('')}</ul></section>\n`;
 write('./sets.html', shell({
   path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
-  h1: 'All sets', crumbs: [['All sets', '/sets']],
-  body: `<p class="sub">${fmt(sets.length)} sets from ${brands.size + 1} brand${brands.size ? 's' : ''}</p>
+  h1: '', crumbs: [['All sets', '/sets']],
+  body: `${slimHero('All sets', 'Every set by brand and theme, with pieces, minifigures and retired status. Tick the ones you own.', [`${fmt(sets.length)} sets`, `${brands.size + 1} brand${brands.size ? 's' : ''}`, `${legoThemes.size} LEGO themes`])}
 ${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length)).join('')}</div>` : ''}
 <h2>LEGO themes</h2>${azThemes()}`,
 }));
@@ -519,9 +521,9 @@ for (const p of ALL_POSTS) for (const t of p.tags || []) { const k = slug(t); if
 // The tag bar on /blog and the tag pages: every tag, most posts first (the current one highlighted).
 const tagBar = cur => TAGS.size ? `<nav class="tagbar" aria-label="Tags">${[...TAGS].sort((a, b) => b[1].posts.length - a[1].posts.length || a[1].name.localeCompare(b[1].name)).map(([k, { name, posts }]) => `<a class="tag${k === cur ? ' on' : ''}" href="${esc(tagPath(name))}"${k === cur ? ' aria-current="page"' : ''}>${esc(name)} <span>${posts.length}</span></a>`).join('')}</nav>` : '';
 if (UPDATES.length) {
-  write('./blog.html', shell({ path: '/blog', title: 'Blog: LEGO and Brick news | BrickCollect', h1: 'Blog', crumbs: [['Blog', '/blog']],
+  write('./blog.html', shell({ path: '/blog', title: 'Blog: LEGO and Brick news | BrickCollect', h1: '', crumbs: [['Blog', '/blog']],
     desc: `LEGO and brick news, and the new sets that arrive in BrickCollect every week. Latest: ${latestUpdate.title}.`,
-    body: `${tagBar()}<div class="posts" id="dealsFeed" data-fb="${esc(FB_KEY)}">${ALL_POSTS.map(p => p.html).join('\n')}</div>` }));
+    body: `${slimHero('Blog', 'LEGO and brick news, deals, and the new sets that arrive in BrickCollect every week.', ['News', 'Deals', 'New sets every week'])}${tagBar()}<div class="posts" id="dealsFeed" data-fb="${esc(FB_KEY)}">${ALL_POSTS.map(p => p.html).join('\n')}</div>` }));
   for (const [k, { name, posts }] of TAGS) {
     write(`.${tagPath(name)}.html`, shell({ path: tagPath(name), title: `${name}: BrickCollect blog`, h1: esc(name), crumbs: [['Blog', '/blog'], [name, tagPath(name)]],
       desc: `BrickCollect blog posts tagged ${name}: ${posts.slice(0, 3).map(p => p.title).join('; ')}.`,
@@ -545,9 +547,9 @@ ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(
 }
 
 /* ---------- /deals: Deals ---------- */
-write('./deals.html', shell({ path: '/deals', title: 'LEGO deals in Australia: sets on special now | BrickCollect', h1: 'Deals', crumbs: [['Deals', '/deals']],
+write('./deals.html', shell({ path: '/deals', title: 'LEGO deals in Australia: sets on special now | BrickCollect', h1: '', crumbs: [['Deals', '/deals']],
   desc: 'LEGO and brick sets on special at Australian stores right now: the special price, the usual price, how much you save and until when.',
-  body: `<p class="sub">LEGO and brick sets on special at Australian stores right now. Prices in Australian dollars, checked by BrickCollect; stores can change them or sell out, so check the price on the store’s page before you buy.</p>
+  body: `${slimHero('Deals', 'LEGO and brick sets on special at Australian stores right now.', ['Australian stores', 'Prices in AUD', 'Saving and end date shown'])}<p class="sub">Prices checked by BrickCollect; stores can change them or sell out, so check the price on the store’s page before you buy.</p>
 <div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait">Loading the specials…</p></div>
 <p class="fine">Spotted a special we missed? Tell us on <a href="https://instagram.com/brickcollect.app" target="_blank" rel="noopener">Instagram</a>.</p>` }));
 
@@ -575,7 +577,7 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
   if (a < 0 || b < 0) throw new Error('RELEASES not found in index.html; update build-pages.mjs');
   const rel = vm.runInNewContext(`(${src.slice(a + 'const RELEASES = '.length, b + 2)})`);
   const body = `<div class="prose" data-seen="${esc(rel[0].v)}">${rel.map(r => `<section class="box rel"><h2><span class="v">v${esc(r.v)}</span> ${esc(r.title)} <span class="d">${esc(r.date)}</span></h2><ul>${r.items.map(([t, d]) => `<li><b>${esc(t)}</b>: ${esc(d)}</li>`).join('')}</ul></section>`).join('\n')}</div>`;
-  write('./whats-new.html', shell({ path: '/whats-new', title: 'What’s new · BrickCollect', desc: 'New features and improvements in BrickCollect, the free collection tracker for LEGO and other brick brands.', h1: 'What’s new', crumbs: [['What’s new', '/whats-new']], body, notice: false }));
+  write('./whats-new.html', shell({ path: '/whats-new', title: 'What’s new · BrickCollect', desc: 'New features and improvements in BrickCollect, the free collection tracker for LEGO and other brick brands.', h1: '', crumbs: [['What’s new', '/whats-new']], body: slimHero('What’s new', 'New features and improvements in BrickCollect, newest first.', [`Latest: v${esc(rel[0].v)}`, `${rel.length} releases`, 'In beta']) + body, notice: false }));
 }
 
 /* ---------- Admin page: same header, menu and footer as the other pages ----------
