@@ -189,10 +189,10 @@ h2{margin:34px 0 12px;font-size:19px;font-weight:500}
 :root[data-theme="light"] .tile .cn{max-width:72%}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .cn{max-width:72%}}
 .tile .tp{position:absolute;right:-8px;top:50%;width:46%;height:130%;transform:translateY(-50%);object-fit:contain;display:none;pointer-events:none;-webkit-mask:linear-gradient(to right,transparent,#000 55%);mask:linear-gradient(to right,transparent,#000 55%);transition:opacity .15s}
-/* Dark theme: a small full-colour thumbnail instead (a faded white-backed photo looks grey there) */
-:root:not([data-theme="light"]) .tile .tp{display:block;right:12px;width:58px;height:44px;border-radius:7px;background:#fff;padding:3px;opacity:.85;-webkit-mask:none;mask:none;transition:opacity .15s}
-:root:not([data-theme="light"]) .tile:hover .tp{opacity:1}
-:root:not([data-theme="light"]) .tile .cn,:root:not([data-theme="light"]) .tile .cm{max-width:calc(100% - 70px)}
+/* Dark theme: the same faded picture, with its white background taken out (the #nowhite filter on /sets) */
+:root:not([data-theme="light"]) .tile .tp{display:block;filter:url(#nowhite);opacity:.55}
+:root:not([data-theme="light"]) .tile:hover .tp{opacity:.8}
+:root:not([data-theme="light"]) .tile .cn{max-width:72%}
 :root[data-theme="light"] .tile .tp{display:block;mix-blend-mode:multiply;opacity:.45}
 :root[data-theme="light"] .tile:hover .tp{opacity:.7}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .tp{display:block;mix-blend-mode:multiply;opacity:.45}:root:not([data-theme="dark"]) .tile:hover .tp{opacity:.7}}
