@@ -8,35 +8,38 @@
 <link rel="canonical" href="https://brickcollect.app/getting-started">
 </head>
 <body>
-<!-- Content for /getting-started: firebase/build-pages.mjs puts the main section into the site page (header, styles, footer). Each heading starts a new box. -->
-<main>
+<!-- Content for /getting-started: firebase/build-pages.mjs puts the main section into the site page (header, styles, footer). Laid out by itself (data-layout="own"), with the About page styles. -->
+<main data-layout="own">
+  <section class="hero ab-hero">
   <h1>Getting started</h1>
-  <p class="lead">A simple checklist for your brick collection including LEGO and a growing list of other brick brands. It’s easy to get started and you only need an email to sign up to save your collection and have it on every device.</p>
-  <p><a class="btn primary" href="/collection">Open My collection</a> <a class="btn" href="/sets">Browse all sets</a></p>
-
-  <h2>1. Pick a brand or theme</h2>
-  <p>In My collection, tap a theme at the top, use the filters, or search by name, set number, subtheme or tag. You can paste several set numbers into the search to see just those sets.</p>
-
-  <h2>2. Select “I own it”</h2>
-  <p>Select “I own it” (the box beside a set) to add it to your collection. Tap its condition to set new, used or incomplete, and how many copies you have. Minifigures that come with your sets count as owned too, and you can add loose ones on the Minifigures tab.</p>
-
-  <h2>3. Star what you want</h2>
-  <p>Starred sets go on your Wanted list with prices and Buy buttons for LEGO, BrickLink or the brand’s own store. Pick a theme to see what’s left to complete it.</p>
-
-  <h2>4. Save your collection</h2>
-  <p>You can add up to 10 sets and minifigures without an account. Sign up free with your email or Google to keep going, keep your collection safe and see it on your phone and computer.</p>
-
-  <h2>Already tracking your sets somewhere else?</h2>
-  <p>Use <b>Import</b> in My collection to bring them in from Rebrickable, Brickset, BrickLink or a spreadsheet. <b>Export</b> gives you any list as a spreadsheet.</p>
-
-  <h2>There’s more when you’re ready</h2>
-  <ul>
-    <li><b>Timeline:</b> sets from your favourite films and shows in story order.</li>
-    <li><b>Retiring soon:</b> a coral RS marks sets leaving shops; a grey R means retired.</li>
-    <li><b>Your own tags:</b> On display, In storage, Built, Still boxed, or anything you like.</li>
-    <li><b>Collection insights:</b> your collection by brand and theme, and a picture to share on Instagram.</li>
-    <li><b>Sell or trade:</b> see what your collection is worth, list copies with details, share one link to your whole list, or make a file for a BrickLink store.</li>
+  <p class="lead">A simple checklist for your brick collection, for LEGO and a growing list of other brick brands. It’s easy to start, and you only need an email to sign up, save your collection and have it on every device.</p>
+  <ul class="hl">
+    <li>Four quick steps</li><li>Free to use</li><li>Sign up with email or Google</li>
   </ul>
+  <p class="ab-cta"><a class="btn primary" href="/collection">Open My collection</a> <a class="btn" href="/sets">Browse all sets</a></p>
+  </section>
+
+  <h2 class="ab-h">Four steps to your collection</h2>
+  <ol class="feats steps">
+    <li class="feat f-b"><span class="fi"><b>1</b></span><h3>Pick a brand or theme</h3><p>In My collection, tap a theme at the top, use the filters, or search by name, set number, subtheme or tag. Paste several set numbers into the search to see just those sets.</p></li>
+    <li class="feat f-r"><span class="fi"><b>2</b></span><h3>Select “I own it”</h3><p>Tick the box beside a set to add it. Tap its condition to set new, used or incomplete, and how many copies you have. Minifigures from your sets count as owned too, and you can add loose ones on the Minifigures tab.</p></li>
+    <li class="feat f-y"><span class="fi"><b>3</b></span><h3>Star what you want</h3><p>Starred sets go on your Wanted list with prices and Buy buttons for LEGO, BrickLink or the brand’s own store. Pick a theme to see what’s left to complete it.</p></li>
+    <li class="feat f-g"><span class="fi"><b>4</b></span><h3>Save your collection</h3><p>Add up to 10 sets and minifigures without an account. Sign up free with your email or Google to keep going, keep your collection safe and see it on your phone and computer.</p></li>
+  </ol>
+
+  <section class="ab-free">
+    <div><h2>Already tracking your sets somewhere else?</h2><p>Use <b>Import</b> in My collection to bring them in from Rebrickable, Brickset, BrickLink or a spreadsheet. <b>Export</b> gives you any list as a spreadsheet.</p></div>
+    <a class="btn primary" href="/collection">Open My collection</a>
+  </section>
+
+  <h2 class="ab-h">There’s more when you’re ready</h2>
+  <div class="feats">
+    <div class="feat f-b"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg></span><h3>Timeline</h3><p>Sets from your favourite films and shows in story order.</p></div>
+    <div class="feat f-r"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><h3>Retiring soon</h3><p>A coral RS marks sets leaving shops; a grey R means retired.</p></div>
+    <div class="feat f-y"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><h3>Your own tags</h3><p>On display, In storage, Built, Still boxed, or anything you like.</p></div>
+    <div class="feat f-g"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></span><h3>Collection insights</h3><p>Your collection by brand and theme, and a picture to share on Instagram.</p></div>
+    <div class="feat f-b"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span><h3>Sell or trade</h3><p>See what your collection is worth, list copies with details, share one link to your whole list, or make a file for a BrickLink store.</p></div>
+  </div>
 </main>
 </body>
 </html>
