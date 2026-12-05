@@ -297,7 +297,9 @@
               head.append(t, el('span', 'dwhen', [d.ends ? `Until ${dealDay(d.ends)}` : '', d.found ? `checked ${dealDay(d.found)}` : ''].filter(Boolean).join(' · ')));
               const cards = el('div', 'tcards'); d.sets.forEach(s => cards.append(setCard(s, d, false)));
               { const own = postParas(d.post); if (own.length) { const w = el('div', 'dpost'); own.forEach(x => w.append(el('p', '', x))); box.append(head, w, cards); } else box.append(head, cards); }
-              if (d.note) box.append(el('p', 'dnote', d.note));
+              // No raw web addresses in the note ("Playground set: https://…"): each set card and the store button already link
+              const note = (d.note || '').replace(/\s*[^.;:]*:\s*https?:\/\/\S+/g, '').replace(/\s*https?:\/\/\S+/g, '').replace(/\s+([.;,])/g, '$1').trim();
+              if (note) box.append(el('p', 'dnote', note));
               if (d.url) { const row = el('div', 'row'), a = el('a', 'btn primary', `See it at ${d.store} ↗`); a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cta = 'deal'; row.append(a); box.append(row); }
               all.append(box);
             }
