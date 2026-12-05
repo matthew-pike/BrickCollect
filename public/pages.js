@@ -257,7 +257,7 @@
           body.append(date, h, intro, tags);
           const more = sets.slice(1, 11);
           if (more.length) { const th = el('div', 'post-thumbs'); for (const s of more) { const a = el('a'); a.href = s.path || href; a.title = `${s.name} · ${A(s.price)}${pct(s) ? ` (${pct(s)}% off)` : ''}`; const i = document.createElement('img'); i.src = s.img || ''; i.alt = s.name || ''; i.loading = 'lazy'; i.width = 64; i.height = 48; i.onerror = () => i.replaceWith(el('span', 'noimg')); a.append(i); th.append(a); } body.append(th); }
-          const btn = el('a', 'btn post-more', over ? 'See today’s deals' : `See all ${n === 1 ? 'the deal' : `${n} sets`}`); btn.href = href; btn.dataset.cta = 'blog_deal';
+          const btn = el('a', 'btn post-more', over ? 'See today’s deals' : n === 1 ? 'View the deal' : `View all ${n} sets`); btn.href = href; btn.dataset.cta = 'blog_deal';
           btn.insertAdjacentHTML('beforeend', '<span class="arr-ring" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></span>'); body.append(btn);
           art.append(pic, body);
           const after = [...feed.querySelectorAll(':scope > article[data-date]')].find(x => !x.classList.contains('dealpost') && x.dataset.date <= day);
