@@ -553,16 +553,17 @@ write('./deals.html', shell({ path: '/deals', title: 'LEGO deals in Australia: s
 /* ---------- About and Privacy: their text from public/about.html and public/privacy.html, in the site's page ---------- */
 for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.html', '/privacy', 'Privacy'], ['getting-started.html', '/getting-started', 'Getting started']]) {
   const src = readFileSync(new URL(file, PUB), 'utf8');
-  const main = (src.match(/<main>([\s\S]*?)<\/main>/) || [])[1];
+  const mm = src.match(/<main( data-layout="own")?>([\s\S]*?)<\/main>/) || [], own = !!mm[1], main = mm[2];
   if (!main) throw new Error(`No <main> in ${file}; update build-pages.mjs`);
   const title = (src.match(/<title>([^<]*)<\/title>/) || [])[1] || `${crumb} · BrickCollect`;
   const desc = (src.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
-  const h1 = (main.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || crumb;
+  const h1 = own ? '' : (main.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || crumb;
   const scripts = [...src.slice(src.indexOf('</main>')).matchAll(/<script>[\s\S]*?<\/script>/g)].map(m => m[0]).join('\n');
   // Each part (the intro, then every heading and its text) in its own white box, like the app.
   const inner = main.replace(/<a class="back"[^>]*>[\s\S]*?<\/a>/, '').replace(/<h1>[\s\S]*?<\/h1>/, '');
   const parts = inner.split(/(?=<h2>)/).map(x => x.trim()).filter(Boolean);
-  const body = `<div class="prose">${parts.map(x => `<section class="box">${x}</section>`).join('\n')}</div>\n${scripts}`;
+  // A page marked <main data-layout="own"> (About) lays itself out: no automatic boxes, and its h1 sits in its own banner.
+  const body = own ? `<div class="about">${main.trim()}</div>\n${scripts}` : `<div class="prose">${parts.map(x => `<section class="box">${x}</section>`).join('\n')}</div>\n${scripts}`;
   write(`.${path}.html`, shell({ path, title, desc, h1, crumbs: [[crumb, path]], body, notice: false }));
 }
 
