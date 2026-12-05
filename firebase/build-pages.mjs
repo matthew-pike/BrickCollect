@@ -381,7 +381,9 @@ for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
 /* ---------- directory ---------- */
-const tile = (path, name, n) => `<a class="tile" href="${esc(path)}"><span class="cn">${esc(name)}</span><span class="cm">${fmt(n)} set${n === 1 ? '' : 's'}</span></a>`;
+// Each tile shows a faded picture on the right: the biggest set with a picture.
+const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
+const tile = (path, name, n, pic = '') => `<a class="tile" href="${esc(path)}">${pic ? `<img class="tp" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="cn">${esc(name)}</span><span class="cm">${fmt(n)} set${n === 1 ? '' : 's'}</span></a>`;
 // LEGO themes A–Z: a letter bar (letters with no themes greyed) and one group per letter.
 function azThemes() {
   const groups = new Map();
@@ -391,7 +393,7 @@ function azThemes() {
   }
   const letters = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(k => k !== '#' || groups.has('#'));
   const bar = `<nav class="az" aria-label="Themes by letter">${letters.map(k => groups.has(k) ? `<a href="#${k === '#' ? 'num' : k}">${k}</a>` : `<span aria-hidden="true">${k}</span>`).join('')}</nav>`;
-  return bar + [...groups].map(([k, list]) => `<h3 class="azh" id="${k === '#' ? 'num' : k}">${k}</h3><div class="tiles">${list.map(([t, l]) => tile(themePath(t), t, l.length)).join('')}</div>`).join('\n');
+  return bar + [...groups].map(([k, list]) => `<h3 class="azh" id="${k === '#' ? 'num' : k}">${k}</h3><div class="tiles">${list.map(([t, l]) => tile(themePath(t), t, l.length, tilePic(l))).join('')}</div>`).join('\n');
 }
 // Slim banner for the core pages (All sets, Blog, Deals, What's new): title, one line and tags, with the studs.
 const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h1>${h1}</h1><p class="lead">${lead}</p><ul class="hl">${tags.map(t => `<li>${t}</li>`).join('')}</ul></section>\n`;
@@ -400,7 +402,7 @@ write('./sets.html', shell({
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
   h1: '', crumbs: [['All sets', '/sets']],
   body: `${slimHero('All sets', 'Every set by brand and theme, with pieces, minifigures and retired status. Tick the ones you own.', [`${fmt(sets.length)} sets`, `${brands.size + 1} brand${brands.size ? 's' : ''}`, `${legoThemes.size} LEGO themes`])}
-${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length)).join('')}</div>` : ''}
+${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length, tilePic(l))).join('')}</div>` : ''}
 <h2>LEGO themes</h2>${azThemes()}`,
 }));
 
