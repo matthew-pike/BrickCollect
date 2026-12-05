@@ -28,7 +28,7 @@ window.BC_CONFIG = {
   buyLinks: {
     LEGO:       { label: 'LE', name: 'LEGO', title: 'Find it on LEGO.com', url: 'https://www.lego.com/{lego}/product/{num}' },
     // product: exact product page ({path} is the set's store address, saved nightly). url: search page when the address isn't known yet.
-    LumiBricks: { label: 'LU', name: 'LumiBricks', title: 'Buy at LumiBricks', product: 'https://www.lumibricks.com{path}?ref=opizuyuw', url: 'https://www.lumibricks.com/search?q={num}&ref=opizuyuw' },
+    LumiBricks: { label: 'LU', name: 'LumiBricks', title: 'Buy at LumiBricks', product: 'https://www.lumibricks.com{path}?ref=brickcollect', url: 'https://www.lumibricks.com/search?q={num}&ref=brickcollect' },
     Pantasy:    { label: 'PA', name: 'Pantasy', title: 'Buy at Pantasy',    product: 'https://pantasy.com{path}?ref=fsolyowf',          url: 'https://pantasy.com/search?q={num}&ref=fsolyowf' },
     // No affiliate codes yet: add ?ref=… (or the brand's own parameter) to both addresses when you join their programme.
     CaDA:         { label: 'CA', name: 'CaDA', title: 'Buy at CaDA',       product: 'https://decadastore.com{path}',  url: 'https://decadastore.com/search?q={num}' },
