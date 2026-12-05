@@ -69,6 +69,11 @@ button,input,select{font:inherit;color:inherit}
 .hmenu nav a.hm-signin>svg,.hmenu nav a.hm-signin:hover>svg{color:var(--accent-ink)}
 .hmenu nav a.hm-signin:hover{background:var(--accent);color:var(--accent-ink);filter:brightness(1.08)}
 .hmenu nav a.hm-signin[hidden]{display:none}
+/* ☰ menu: Settings (currency) across the full width */
+.hmenu .hm-set{grid-column:1/-1}
+.hmenu .hm-cur{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;font-size:14px;font-weight:500;color:var(--fg);cursor:pointer}
+.hmenu .hm-cur>svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hmenu .hm-cur .cur{margin-left:auto;height:32px}
 .hmenu nav hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 /* ☰ menu blocks: a small label over each group of links */
 .hmenu nav{min-width:220px;max-height:calc(100vh - 72px);overflow-y:auto}

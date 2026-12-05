@@ -23,7 +23,20 @@
 
   /* currency: same choice as the app (prices show in My collection) */
   const REGION_CUR = { AU: 'AUD', US: 'USD', GB: 'GBP', UK: 'GBP', CA: 'CAD', NZ: 'NZD', JP: 'JPY', CH: 'CHF', IE: 'EUR', DE: 'EUR', FR: 'EUR', NL: 'EUR', ES: 'EUR', IT: 'EUR', BE: 'EUR', AT: 'EUR', FI: 'EUR', PT: 'EUR' };
-  const detect = () => { for (const l of (navigator.languages || [navigator.language || ''])) { const m = /-([A-Z]{2})\b/i.exec(l); if (m && REGION_CUR[m[1].toUpperCase()]) return REGION_CUR[m[1].toUpperCase()]; } return 'AUD'; };
+  'GR LU MT CY SK SI EE LV LT HR'.split(' ').forEach(c => { REGION_CUR[c] = 'EUR'; });
+  // Time zone first (like the app's detectCurrency in index.html), then the browser language, then AUD
+  const tzRegion = () => { try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz.startsWith('Australia/')) return 'AU';
+    if (/^Pacific\/(Auckland|Chatham)$/.test(tz)) return 'NZ';
+    if (tz === 'Europe/London') return 'GB';
+    if (tz === 'Asia/Tokyo') return 'JP';
+    if (tz === 'Europe/Zurich') return 'CH';
+    if (/^Europe\/(Dublin|Berlin|Paris|Madrid|Rome|Amsterdam|Brussels|Vienna|Helsinki|Lisbon|Athens|Luxembourg|Tallinn|Riga|Vilnius|Bratislava|Ljubljana|Zagreb|Malta)$/.test(tz) || tz === 'Asia/Nicosia') return 'DE';
+    if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton|Whitehorse|Yellowknife)$/.test(tz)) return 'CA';
+    if (/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana|Kentucky|Juneau|Adak)|Pacific\/Honolulu)/.test(tz)) return 'US';
+  } catch {} return null; };
+  const detect = () => { const r = tzRegion(); if (r && REGION_CUR[r]) return REGION_CUR[r]; for (const l of (navigator.languages || [navigator.language || ''])) { const m = /-([A-Z]{2})\b/i.exec(l); if (m && REGION_CUR[m[1].toUpperCase()]) return REGION_CUR[m[1].toUpperCase()]; } return 'AUD'; };
   const sel = $('curSel');
   if (sel) {
     const c = prefs().currency || detect();
