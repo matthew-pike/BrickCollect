@@ -309,7 +309,7 @@ h2{margin:34px 0 12px;font-size:19px;font-weight:500}
 .post-body{display:flex;flex-direction:column;gap:10px;min-width:0}
 .post-pic{align-self:start}
 /* A post's own poster (in /img): shown whole on its navy background */
-.post-pic:has(img[src^="/img/"]){position:relative;background:#093550}
+.post-pic:has(img[src^="/img/"]){position:relative;background:#1f5f86}
 .post-pic img[src^="/img/"]{position:absolute;inset:0}
 .post-date{margin:0;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .post h2{margin:0;font-size:22px;line-height:1.25;font-weight:600}
