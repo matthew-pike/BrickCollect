@@ -441,10 +441,12 @@ const tagList = (tags, max = 99) => (tags || []).length ? `<p class="post-tags">
 // which starts working as soon as Rebrickable adds the set (before our weekly catalog refresh). A missing picture falls back quietly.
 const newsImg = s => s.img || (byNum.get(s.n) && imgUrl(byNum.get(s.n))) || `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(s.n.toLowerCase())}.jpg`;
 const NOIMG = `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',title:'No picture yet'}))"`;
-const leadImg = a => (a.sets || []).length ? newsImg(a.sets[0]) : '';
+// A news post's button address (cta.url) becomes a link wherever its text names it, e.g. youtube.com/@BrickCollect
+const ctaLink = (a, html) => { if (!a.cta) return html; const bare = a.cta.url.replace(/^https?:\/\/(www\.)?/, ''); return html.split(esc(bare)).join(`<a href="${esc(a.cta.url)}" target="_blank" rel="noopener">${esc(bare)}</a>`); };
+const leadImg = a => a.img || ((a.sets || []).length ? newsImg(a.sets[0]) : '');
 // Article page picture: one set → a single picture; several sets → a slideshow of every set's picture
 // (swipe on phones, ‹ › buttons and dots elsewhere; a picture that fails to load drops out of the show).
-const articlePics = a => { const sets = a.sets || []; if (!sets.length) return '';
+const articlePics = a => { const sets = a.sets || []; if (a.img) return `<div class="article-pic own"><img src="${esc(a.img)}" alt="${esc(a.imgAlt || '')}" width="640" height="960"></div>`; if (!sets.length) return '';
   if (sets.length === 1) return `<div class="article-pic"><img src="${esc(newsImg(sets[0]))}" alt="${esc(sets[0].name)}" width="640" height="480" onerror="this.parentNode.remove()"></div>`;
   return `<div class="slides" data-slides aria-roledescription="carousel" aria-label="Pictures of the sets"><div class="slides-track" tabindex="0">${sets.map((x, i) => `<figure class="slide" data-cap="${esc(`${x.name} (${x.n.replace(/-1$/, '')})`)}"><img src="${esc(newsImg(x))}" alt="${esc(x.name)}" width="640" height="480"${i ? ' loading="lazy"' : ''} onerror="var s=this.closest('.slide'),w=s.closest('[data-slides]');s.remove();w&&w.dispatchEvent(new Event('slideschange'))"></figure>`).join('')}</div>
 <button type="button" class="slides-btn prev" aria-label="Previous picture">‹</button><button type="button" class="slides-btn next" aria-label="Next picture">›</button>
@@ -535,7 +537,7 @@ if (UPDATES.length) {
     const lead = leadImg(a);
     write(`.${a.path}.html`, shell({ path: a.path, title: `${a.title} | BrickCollect`, h1: esc(a.title), img: lead, crumbs: [['Blog', '/blog'], [a.title, a.path]],
       desc: a.intro,
-      body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${esc(a.intro.replace(/\.$/, ''))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${esc(p)}</p>`).join('')}${a.cta ? `<p><a class="btn primary" href="${esc(a.cta.url)}" target="_blank" rel="noopener" data-cta="news">${esc(a.cta.text)} ↗</a></p>` : ''}</div></div>
+      body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${ctaLink(a, esc(a.intro.replace(/\.$/, '')))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${ctaLink(a, esc(p))}</p>`).join('')}${a.cta ? `<p><a class="btn primary" href="${esc(a.cta.url)}" target="_blank" rel="noopener" data-cta="news">${esc(a.cta.text)} ↗</a></p>` : ''}</div></div>
 ${(a.sets || []).length ? `<section class="hsec"><div class="hhead"><h2>The sets</h2>${a.theme ? `<a href="${esc(themePath(a.theme))}">All LEGO ${esc(a.theme)} sets${ARR}</a>` : ''}</div><div class="cards">${a.sets.map(newsSet).join('')}</div></section>` : ''}
 ${tagList(a.tags)}
 ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(', ')}</p>` : ''}</article>` }));

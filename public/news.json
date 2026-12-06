@@ -16,7 +16,9 @@
     "cta": {
       "text": "Watch BrickCollect on YouTube",
       "url": "https://www.youtube.com/@BrickCollect"
-    }
+    },
+    "img": "/img/brickcollect-youtube.png",
+    "imgAlt": "BrickCollect: We’re on YouTube, @BrickCollect"
   },
   {
     "slug": "lego-star-wars-50th-anniversary-january-2027",
