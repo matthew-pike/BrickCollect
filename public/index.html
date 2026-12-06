@@ -1103,8 +1103,8 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
       <div class="pills" role="group" aria-label="Show">
         <button class="pill" data-view="all" aria-pressed="true">All</button>
         <button class="pill" data-view="owned" aria-pressed="false">Owned <b id="cOwned">0</b></button>
-        <button class="pill" data-view="wanted" aria-pressed="false">Wanted <b id="cWanted">0</b></button>
-      </div><button type="button" class="tip" data-tip="All: everything in view (with no filter, everything you own). Owned: only what you have. Wanted opens your Wanted list page." aria-label="What is this?">i</button>
+        <button class="pill" data-view="wanted" aria-pressed="false" hidden>Wanted <b id="cWanted">0</b></button>
+      </div><button type="button" class="tip" data-tip="All: everything in view, owned or not (with no filter, everything you own). Owned: only what you have. Your Wanted list is under the ★ at the top." aria-label="What is this?">i</button>
       <button class="fsonly" type="button" id="fsOnlyBtn" data-fsonly="1" hidden aria-pressed="false" title="Show only Wanted sets that collectors have for sale or trade">For sale <b id="cFs">0</b></button>
       <button class="btn clearf on" id="fiClearS" type="button" hidden title="Clear all filters and search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear<span class="lg"> filters</span></button>
       <label class="phone-sort"><span class="sortlab">Sort:</span><select id="sortSel" aria-label="Sort by">
@@ -1970,6 +1970,10 @@ function menuNewBadges(root) {
   });
 }
 const NEW_TIPS = [
+  { id: 'wantPage', at: '2026-12-06T15:30:00+11:00', sel: '#wantBtn', title: 'Your Wanted list has its own page', text: 'Tap the star for your Wanted list: best prices, deals, what’s retiring and what it’ll all cost. My collection now shows just what you own.' },
+  { id: 'bestPrice', at: '2026-12-06T15:30:00+11:00', sel: '#rows .c-best .best', title: 'Best price', text: 'The cheapest way to get each set right now: a deal, the store price or BrickLink used or new, and how far under RRP it is. Sort by Cheapest first or Biggest saving.' },
+  { id: 'gotIt', at: '2026-12-06T15:30:00+11:00', sel: '#rows .gotit', title: 'Got it?', text: 'Bought something on your list? Got it moves it to My collection in one click.' },
+  { id: 'wantRet', at: '2026-12-06T15:30:00+11:00', sel: '[data-rettoggle]', title: 'Before they’re gone', text: 'Click the Retiring soon number, or Already retired, to see just those sets on your Wanted list.', phone: 'Tap the Retiring soon number, or Already retired, to see just those sets on your Wanted list.' },
   { id: 'sold', at: '2026-11-21T09:00:00+11:00', sel: '#sellToggle', title: 'Keep what you sold', text: 'Marking copies Sold or traded now asks what you got for them. They’re kept under Sell or trade → Sold, with a Sold price column and your total.' },
   { id: 'myprice', at: '2026-11-13T12:00:00+11:00', sel: '#rows .c-my .myin', title: 'Your price, right in the list', text: 'Type a price in the Your price column to change it. It’s saved straight away and goes on your shared page and BrickLink upload.' },
   { id: 'menu', at: '2026-11-13T06:00:00+11:00', sel: '#hMenu summary', title: 'Everything in the menu', text: 'Your account, your sale or trade list, every set by theme, Getting started and What’s new are now in the ☰ menu, on every page.' },
@@ -2393,14 +2397,14 @@ function render() {
   $('sOwned').innerHTML = `${hasIn.length.toLocaleString()} <small>${isScoped ? `(${pct}%)` : ''}</small>`;
   $('sBar').style.width = (isScoped ? pct : 0) + '%';
   $('sPct').textContent = isScoped ? `of ${scope.length.toLocaleString()} ${noun} in view` : 'Across your whole collection';
-  const allWanted = list.filter(x => wanted(x) && !has(x));
-  $('sRemain').textContent = (isScoped ? needed.length : allWanted.length).toLocaleString();
-  $('sRemainS').textContent = isScoped ? 'Needed to reach 100%' : allWanted.length ? 'On your wanted list · pick a theme for its gap' : 'Pick a theme to see the gap';
+  // Without a theme picked these say so; your Wanted list's figures are on /wanted (★ at the top).
+  $('sRemain').textContent = isScoped ? needed.length.toLocaleString() : '—';
+  $('sRemainS').textContent = isScoped ? 'Needed to reach 100%' : 'Pick a theme to see the gap';
   const unU = needed.filter(x => info(x.n).used == null).length, unN = needed.filter(x => newOr(info(x.n)) == null).length;
   const nm = prefs.needMode === 'new' ? 'new' : 'used', unP = nm === 'new' ? unN : unU;
   document.querySelectorAll('[data-need]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.need === nm)));
-  $('sNeed').innerHTML = isScoped || allWanted.length ? `${money(sum(isScoped ? needed : allWanted, nm))} <small>${cur()}</small>` : '—';
-  $('sNeedS').textContent = !isScoped ? (allWanted.length ? `Your wanted list, at ${nm} prices` : 'Pick a theme to see the cost') : unP ? `${unP.toLocaleString()} still unpriced` : `At ${nm} prices`;
+  $('sNeed').innerHTML = isScoped ? `${money(sum(needed, nm))} <small>${cur()}</small>` : '—';
+  $('sNeedS').textContent = !isScoped ? 'Pick a theme to see the cost' : unP ? `${unP.toLocaleString()} still unpriced` : `At ${nm} prices`;
   const vc = ownedIn.reduce((t, x) => t + (valueOf(x) || 0), 0), vu = sum(ownedIn, 'used'), vn = sum(ownedIn, 'new');
   $('sValU').innerHTML = `${money(vc)} <small>${cur()}</small>`;
   const byCond = { new: 0, used: 0, 'used-inc': 0 }; ownedIn.forEach(x => { const q = copiesOf(x); for (const c of CONDS) byCond[c] += q[c]; });
@@ -4595,7 +4599,11 @@ document.addEventListener('click', e => { if (!e.target.closest?.('[data-import]
 
 /* ---------- versions and What's new (new features only; newest first) ---------- */
 const RELEASES = [
-  { v: '0.50', date: '4 December 2026', title: 'Predictive search and a fresh menu', items: [
+  { v: '0.50', date: '6 December 2026', title: 'Predictive search, a Wanted list page and a fresh menu', items: [
+    ['Wanted list', 'your Wanted list has its own page, with the ★ button beside My collection at the top of every page. My collection now shows just what you own.'],
+    ['Best price', 'each wanted set shows the cheapest way to get it: a deal on special, the store price while it’s still sold, or BrickLink used or new, and how far that is under RRP.'],
+    ['Wanted summary', 'the cards at the top count only your wanted items: how many, what they’d cost, which are for sale by collectors, and which are retiring soon or already retired (tap those to see them).'],
+    ['Shop your list', 'sort by Cheapest first, Retiring soonest or Biggest saving vs RRP. Wanted sets on special get a badge, and Got it moves a set to My collection once you’ve bought it.'],
     ['Search', 'suggestions now appear as you type: matching themes, sets and minifigures, with a picture, set number and year. Pick one with a tap, or use the arrow keys and Enter, to go straight to it.'],
     ['Every page', 'the search box on the home page, set pages, theme pages and All sets suggests sets and themes too, and opens the page you pick.'],
     ['☰ menu', 'a fresh look with an icon on every link, a Sign in button at the top when you’re signed out, a new Wanted list link, and What’s new now under Explore.'],
