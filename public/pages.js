@@ -23,7 +23,20 @@
 
   /* currency: same choice as the app (prices show in My collection) */
   const REGION_CUR = { AU: 'AUD', US: 'USD', GB: 'GBP', UK: 'GBP', CA: 'CAD', NZ: 'NZD', JP: 'JPY', CH: 'CHF', IE: 'EUR', DE: 'EUR', FR: 'EUR', NL: 'EUR', ES: 'EUR', IT: 'EUR', BE: 'EUR', AT: 'EUR', FI: 'EUR', PT: 'EUR' };
-  const detect = () => { for (const l of (navigator.languages || [navigator.language || ''])) { const m = /-([A-Z]{2})\b/i.exec(l); if (m && REGION_CUR[m[1].toUpperCase()]) return REGION_CUR[m[1].toUpperCase()]; } return 'AUD'; };
+  'GR LU MT CY SK SI EE LV LT HR'.split(' ').forEach(c => { REGION_CUR[c] = 'EUR'; });
+  // Time zone first (like the app's detectCurrency in index.html), then the browser language, then USD
+  const tzRegion = () => { try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz.startsWith('Australia/')) return 'AU';
+    if (/^Pacific\/(Auckland|Chatham)$/.test(tz)) return 'NZ';
+    if (tz === 'Europe/London') return 'GB';
+    if (tz === 'Asia/Tokyo') return 'JP';
+    if (tz === 'Europe/Zurich') return 'CH';
+    if (/^Europe\/(Dublin|Berlin|Paris|Madrid|Rome|Amsterdam|Brussels|Vienna|Helsinki|Lisbon|Athens|Luxembourg|Tallinn|Riga|Vilnius|Bratislava|Ljubljana|Zagreb|Malta)$/.test(tz) || tz === 'Asia/Nicosia') return 'DE';
+    if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton|Whitehorse|Yellowknife)$/.test(tz)) return 'CA';
+    if (/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana|Kentucky|Juneau|Adak)|Pacific\/Honolulu)/.test(tz)) return 'US';
+  } catch {} return null; };
+  const detect = () => { const r = tzRegion(); if (r && REGION_CUR[r]) return REGION_CUR[r]; for (const l of (navigator.languages || [navigator.language || ''])) { const m = /-([A-Z]{2})\b/i.exec(l); if (m && REGION_CUR[m[1].toUpperCase()]) return REGION_CUR[m[1].toUpperCase()]; } return 'USD'; };
   const sel = $('curSel');
   if (sel) {
     const c = prefs().currency || detect();
@@ -257,7 +270,7 @@
           body.append(date, h, intro, tags);
           const more = sets.slice(1, 11);
           if (more.length) { const th = el('div', 'post-thumbs'); for (const s of more) { const a = el('a'); a.href = s.path || href; a.title = `${s.name} · ${A(s.price)}${pct(s) ? ` (${pct(s)}% off)` : ''}`; const i = document.createElement('img'); i.src = s.img || ''; i.alt = s.name || ''; i.loading = 'lazy'; i.width = 64; i.height = 48; i.onerror = () => i.replaceWith(el('span', 'noimg')); a.append(i); th.append(a); } body.append(th); }
-          const btn = el('a', 'btn post-more', over ? 'See today’s deals' : `See all ${n === 1 ? 'the deal' : `${n} sets`}`); btn.href = href; btn.dataset.cta = 'blog_deal';
+          const btn = el('a', 'btn post-more', over ? 'See today’s deals' : n === 1 ? 'View the deal' : `View all ${n} sets`); btn.href = href; btn.dataset.cta = 'blog_deal';
           btn.insertAdjacentHTML('beforeend', '<span class="arr-ring" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></span>'); body.append(btn);
           art.append(pic, body);
           const after = [...feed.querySelectorAll(':scope > article[data-date]')].find(x => !x.classList.contains('dealpost') && x.dataset.date <= day);
@@ -284,7 +297,9 @@
               head.append(t, el('span', 'dwhen', [d.ends ? `Until ${dealDay(d.ends)}` : '', d.found ? `checked ${dealDay(d.found)}` : ''].filter(Boolean).join(' · ')));
               const cards = el('div', 'tcards'); d.sets.forEach(s => cards.append(setCard(s, d, false)));
               { const own = postParas(d.post); if (own.length) { const w = el('div', 'dpost'); own.forEach(x => w.append(el('p', '', x))); box.append(head, w, cards); } else box.append(head, cards); }
-              if (d.note) box.append(el('p', 'dnote', d.note));
+              // No raw web addresses in the note ("Playground set: https://…"): each set card and the store button already link
+              const note = (d.note || '').replace(/\s*[^.;:]*:\s*https?:\/\/\S+/g, '').replace(/\s*https?:\/\/\S+/g, '').replace(/\s+([.;,])/g, '$1').trim();
+              if (note) box.append(el('p', 'dnote', note));
               if (d.url) { const row = el('div', 'row'), a = el('a', 'btn primary', `See it at ${d.store} ↗`); a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cta = 'deal'; row.append(a); box.append(row); }
               all.append(box);
             }

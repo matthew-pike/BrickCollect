@@ -64,12 +64,11 @@ const HEADER = `<header class="top"><div class="wrap">
 <div class="brand"><a href="/" class="brandmark" aria-hidden="true" tabindex="-1">${MARK}</a><div><p class="bname"><a href="/">BrickCollect</a> <span class="beta">BETA</span></p><p class="tagline">Collect. Track. Value. Export. In one place.</p></div></div>
 <form class="search" action="/collection" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search name, set #, subtheme or tag…" autocomplete="off" aria-label="Search by set name, number, subtheme or tag"></form>
 <div class="top-actions">
-<a class="btn acct" id="acctBtn" href="#signin" title="Sign in to save your collection to a free account">Sign in</a>
-<select id="curSel" class="cur" aria-label="Currency" title="Currency">${CURS.map(c => `<option>${c}</option>`).join('')}</select>
 <a class="icon-btn" id="collBtn" href="/collection" title="My collection" aria-label="My collection"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="1.5"/><rect x="6" y="5.5" width="4.5" height="3.5" rx=".8"/><rect x="13.5" y="5.5" width="4.5" height="3.5" rx=".8"/></svg></a>
 <button class="icon-btn" id="themeBtn" type="button" title="Switch between dark, mid and light" aria-label="Switch theme"><svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
+<a class="btn acct" id="acctBtn" href="#signin" title="Sign in to save your collection to a free account">Sign in</a>
 <details class="hmenu"><summary class="icon-btn" title="Menu" aria-label="Menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-<nav aria-label="Menu">${MENU}</nav></details>
+<nav aria-label="Menu">${MENU.replace('<select id="curSel" class="cur" aria-label="Currency" title="Currency"></select>', `<select id="curSel" class="cur" aria-label="Currency" title="Currency">${CURS.map(c => `<option>${c}</option>`).join('')}</select>`)}</nav></details>
 </div>
 </div></header>`;
 
@@ -382,7 +381,9 @@ for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
 /* ---------- directory ---------- */
-const tile = (path, name, n) => `<a class="tile" href="${esc(path)}"><span class="cn">${esc(name)}</span><span class="cm">${fmt(n)} set${n === 1 ? '' : 's'}</span></a>`;
+// Each tile shows a faded picture on the right: the biggest set with a picture.
+const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
+const tile = (path, name, n, pic = '') => `<a class="tile" href="${esc(path)}">${pic ? `<img class="tp" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="cn">${esc(name)}</span><span class="cm">${fmt(n)} set${n === 1 ? '' : 's'}</span></a>`;
 // LEGO themes A–Z: a letter bar (letters with no themes greyed) and one group per letter.
 function azThemes() {
   const groups = new Map();
@@ -392,14 +393,16 @@ function azThemes() {
   }
   const letters = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(k => k !== '#' || groups.has('#'));
   const bar = `<nav class="az" aria-label="Themes by letter">${letters.map(k => groups.has(k) ? `<a href="#${k === '#' ? 'num' : k}">${k}</a>` : `<span aria-hidden="true">${k}</span>`).join('')}</nav>`;
-  return bar + [...groups].map(([k, list]) => `<h3 class="azh" id="${k === '#' ? 'num' : k}">${k}</h3><div class="tiles">${list.map(([t, l]) => tile(themePath(t), t, l.length)).join('')}</div>`).join('\n');
+  return bar + [...groups].map(([k, list]) => `<h3 class="azh" id="${k === '#' ? 'num' : k}">${k}</h3><div class="tiles">${list.map(([t, l]) => tile(themePath(t), t, l.length, tilePic(l))).join('')}</div>`).join('\n');
 }
+// Slim banner for the core pages (All sets, Blog, Deals, What's new): title, one line and tags, with the studs.
+const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h1>${h1}</h1><p class="lead">${lead}</p><ul class="hl">${tags.map(t => `<li>${t}</li>`).join('')}</ul></section>\n`;
 write('./sets.html', shell({
   path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
-  h1: 'All sets', crumbs: [['All sets', '/sets']],
-  body: `<p class="sub">${fmt(sets.length)} sets from ${brands.size + 1} brand${brands.size ? 's' : ''}</p>
-${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length)).join('')}</div>` : ''}
+  h1: '', crumbs: [['All sets', '/sets']],
+  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg>${slimHero('All sets', 'Every set by brand and theme, with pieces, minifigures and retired status. Tick the ones you own.', [`${fmt(sets.length)} sets`, `${brands.size + 1} brand${brands.size ? 's' : ''}`, `${legoThemes.size} LEGO themes`])}
+${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length, tilePic(l))).join('')}</div>` : ''}
 <h2>LEGO themes</h2>${azThemes()}`,
 }));
 
@@ -438,10 +441,12 @@ const tagList = (tags, max = 99) => (tags || []).length ? `<p class="post-tags">
 // which starts working as soon as Rebrickable adds the set (before our weekly catalog refresh). A missing picture falls back quietly.
 const newsImg = s => s.img || (byNum.get(s.n) && imgUrl(byNum.get(s.n))) || `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(s.n.toLowerCase())}.jpg`;
 const NOIMG = `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',title:'No picture yet'}))"`;
-const leadImg = a => (a.sets || []).length ? newsImg(a.sets[0]) : '';
+// A news post's button address (cta.url) becomes a link wherever its text names it, e.g. youtube.com/@BrickCollect
+const ctaLink = (a, html) => { if (!a.cta) return html; const bare = a.cta.url.replace(/^https?:\/\/(www\.)?/, ''); return html.split(esc(bare)).join(`<a href="${esc(a.cta.url)}" target="_blank" rel="noopener">${esc(bare)}</a>`); };
+const leadImg = a => a.img || ((a.sets || []).length ? newsImg(a.sets[0]) : '');
 // Article page picture: one set → a single picture; several sets → a slideshow of every set's picture
 // (swipe on phones, ‹ › buttons and dots elsewhere; a picture that fails to load drops out of the show).
-const articlePics = a => { const sets = a.sets || []; if (!sets.length) return '';
+const articlePics = a => { const sets = a.sets || []; if (a.img) return `<div class="article-pic own"><img src="${esc(a.img)}" alt="${esc(a.imgAlt || '')}" width="640" height="960"></div>`; if (!sets.length) return '';
   if (sets.length === 1) return `<div class="article-pic"><img src="${esc(newsImg(sets[0]))}" alt="${esc(sets[0].name)}" width="640" height="480" onerror="this.parentNode.remove()"></div>`;
   return `<div class="slides" data-slides aria-roledescription="carousel" aria-label="Pictures of the sets"><div class="slides-track" tabindex="0">${sets.map((x, i) => `<figure class="slide" data-cap="${esc(`${x.name} (${x.n.replace(/-1$/, '')})`)}"><img src="${esc(newsImg(x))}" alt="${esc(x.name)}" width="640" height="480"${i ? ' loading="lazy"' : ''} onerror="var s=this.closest('.slide'),w=s.closest('[data-slides]');s.remove();w&&w.dispatchEvent(new Event('slideschange'))"></figure>`).join('')}</div>
 <button type="button" class="slides-btn prev" aria-label="Previous picture">‹</button><button type="button" class="slides-btn next" aria-label="Next picture">›</button>
@@ -464,6 +469,8 @@ const dealsPeek = where => `<section class="hsec dealspeek" id="dealsPeek" data-
   a = a.replace('<link rel="canonical" href="https://brickcollect.app/">', '<link rel="canonical" href="https://brickcollect.app/collection">')
        .replace('<meta property="og:url" content="https://brickcollect.app/">', '<meta property="og:url" content="https://brickcollect.app/collection">');
   writeFileSync(new URL('collection.html', OUT), a);
+  // /wanted: the same app, which opens locked to the Wanted list (see WANT_PAGE in index.html).
+  writeFileSync(new URL('wanted.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Wanted list · BrickCollect</title>'));
 }
 const POPULAR = (() => { const m = readFileSync(new URL('index.html', PUB), 'utf8').match(/const POPULAR = \[([^\]]*)\]/); return m ? [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]) : []; })();
 const byN = new Map(sets.map(x => [x.n, x]));
@@ -497,15 +504,17 @@ write('./index.html', shell({
   title: 'BrickCollect: the free collection tracker for LEGO and other brick brands',
   desc: `Track your LEGO collection free: select “I own it” to add sets to your collection, see pieces, minifigures and what it's worth, keep a Wanted list and see what's retiring soon. ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''}.`,
   h1: '', crumbs: [],
-  body: `<section class="hero"><div><h1>Your brick collection, all in one place</h1>
-<p class="lead">The free collection tracker for LEGO and other brick brands. Search, <a href="/sets" data-cta="hero_lead_sets">browse all sets</a> to find sets to add to your collection, create a Wanted list for items in your wish list, check your collection’s value and share or sell it.</p>
+  body: `<section class="hero ab-hero home-hero"><div><h1>Your brick collection, all in one place</h1>
+<p class="lead">The free collection tracker for LEGO and a growing list of other brick brands. Tick the sets you own, keep a Wanted list, see what your collection is worth in your own currency, and share or sell it, all in one place.</p>
+<ul class="hl"><li>${brands.size ? `LEGO and ${brands.size} more brands` : "LEGO and other brick brands"}</li><li>${fmt(sets.length)} sets</li><li>Free</li><li>Values in your currency</li></ul>
 <div class="row"><a class="btn primary" href="/collection#signin" id="heroBtn" data-cta="hero">Sign in to view your collection</a><a class="btn" href="/sets" data-cta="hero_sets">Browse all ${fmt(sets.length)} sets</a></div></div></section>
+<section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)} sets</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
 ${section('Popular sets', `<a href="/collection" data-cta="more_popular">Find more in My collection${ARR}</a>`, popular)}
 ${dealsPeek('home')}
 ${section('Retiring soon', `<a href="/collection?ret=S" data-cta="more_retiring">All retiring soon${ARR}</a>`, retiring)}
 ${latestUpdate ? section(`Recently added sets`, '', latestUpdate.list.slice(0, 12)) : section(`New in ${thisYear}`, '', newest)}
+<section class="hsec"><div class="hhead"><h2>Why BrickCollect</h2><a href="/about" data-cta="home_about">Everything it can do${ARR}</a></div><div class="feats four"><a class="feat f-b" href="/about"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Track</h3><p>Tick the sets and minifigures you own, with condition and copies.</p></a><a class="feat f-g" href="/about"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><h3>Value</h3><p>See what your collection is worth in your own currency.</p></a><a class="feat f-y" href="/about"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></span><h3>Wanted list</h3><p>Star the sets you want and buy when you’re ready.</p></a><a class="feat f-r" href="/about"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span><h3>Sell or trade</h3><p>List copies and share one link to your whole sale list.</p></a></div></section>
 <section class="hsec"><div class="hhead"><h2>Themes</h2><a href="/sets">All themes${ARR}</a></div><div class="ttiles">${bigTheme.map(themeTile).join('')}</div></section>
-${brands.size ? `<section class="hsec"><div class="hhead"><h2>Other brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>` : ''}
 <div class="tickbar" id="tickBar" hidden><span>✓ <b id="tickN"></b> added to your collection</span><a class="btn primary" href="/collection" data-cta="tickbar">Open My collection${ARR}</a></div>`,
 }));
 
@@ -518,9 +527,9 @@ for (const p of ALL_POSTS) for (const t of p.tags || []) { const k = slug(t); if
 // The tag bar on /blog and the tag pages: every tag, most posts first (the current one highlighted).
 const tagBar = cur => TAGS.size ? `<nav class="tagbar" aria-label="Tags">${[...TAGS].sort((a, b) => b[1].posts.length - a[1].posts.length || a[1].name.localeCompare(b[1].name)).map(([k, { name, posts }]) => `<a class="tag${k === cur ? ' on' : ''}" href="${esc(tagPath(name))}"${k === cur ? ' aria-current="page"' : ''}>${esc(name)} <span>${posts.length}</span></a>`).join('')}</nav>` : '';
 if (UPDATES.length) {
-  write('./blog.html', shell({ path: '/blog', title: 'Blog: LEGO and Brick news | BrickCollect', h1: 'Blog', crumbs: [['Blog', '/blog']],
+  write('./blog.html', shell({ path: '/blog', title: 'Blog: LEGO and Brick news | BrickCollect', h1: '', crumbs: [['Blog', '/blog']],
     desc: `LEGO and brick news, and the new sets that arrive in BrickCollect every week. Latest: ${latestUpdate.title}.`,
-    body: `${tagBar()}<div class="posts" id="dealsFeed" data-fb="${esc(FB_KEY)}">${ALL_POSTS.map(p => p.html).join('\n')}</div>` }));
+    body: `${slimHero('Blog', 'LEGO and brick news, deals, and the new sets that arrive in BrickCollect every week.', ['News', 'Deals', 'New sets every week'])}${tagBar()}<div class="posts" id="dealsFeed" data-fb="${esc(FB_KEY)}">${ALL_POSTS.map(p => p.html).join('\n')}</div>` }));
   for (const [k, { name, posts }] of TAGS) {
     write(`.${tagPath(name)}.html`, shell({ path: tagPath(name), title: `${name}: BrickCollect blog`, h1: esc(name), crumbs: [['Blog', '/blog'], [name, tagPath(name)]],
       desc: `BrickCollect blog posts tagged ${name}: ${posts.slice(0, 3).map(p => p.title).join('; ')}.`,
@@ -530,7 +539,7 @@ if (UPDATES.length) {
     const lead = leadImg(a);
     write(`.${a.path}.html`, shell({ path: a.path, title: `${a.title} | BrickCollect`, h1: esc(a.title), img: lead, crumbs: [['Blog', '/blog'], [a.title, a.path]],
       desc: a.intro,
-      body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${esc(a.intro.replace(/\.$/, ''))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${esc(p)}</p>`).join('')}</div></div>
+      body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${ctaLink(a, esc(a.intro.replace(/\.$/, '')))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${ctaLink(a, esc(p))}</p>`).join('')}${a.cta ? `<p><a class="btn primary" href="${esc(a.cta.url)}" target="_blank" rel="noopener" data-cta="news">${esc(a.cta.text)} ↗</a></p>` : ''}</div></div>
 ${(a.sets || []).length ? `<section class="hsec"><div class="hhead"><h2>The sets</h2>${a.theme ? `<a href="${esc(themePath(a.theme))}">All LEGO ${esc(a.theme)} sets${ARR}</a>` : ''}</div><div class="cards">${a.sets.map(newsSet).join('')}</div></section>` : ''}
 ${tagList(a.tags)}
 ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(', ')}</p>` : ''}</article>` }));
@@ -544,25 +553,26 @@ ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(
 }
 
 /* ---------- /deals: Deals ---------- */
-write('./deals.html', shell({ path: '/deals', title: 'LEGO deals in Australia: sets on special now | BrickCollect', h1: 'Deals', crumbs: [['Deals', '/deals']],
+write('./deals.html', shell({ path: '/deals', title: 'LEGO deals in Australia: sets on special now | BrickCollect', h1: '', crumbs: [['Deals', '/deals']],
   desc: 'LEGO and brick sets on special at Australian stores right now: the special price, the usual price, how much you save and until when.',
-  body: `<p class="sub">LEGO and brick sets on special at Australian stores right now. Prices in Australian dollars, checked by BrickCollect; stores can change them or sell out, so check the price on the store’s page before you buy.</p>
+  body: `${slimHero('Deals', 'LEGO and brick sets on special at Australian stores right now.', ['Australian stores', 'Prices in AUD', 'Saving and end date shown'])}<p class="sub">Prices checked by BrickCollect; stores can change them or sell out, so check the price on the store’s page before you buy.</p>
 <div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait">Loading the specials…</p></div>
 <p class="fine">Spotted a special we missed? Tell us on <a href="https://instagram.com/brickcollect.app" target="_blank" rel="noopener">Instagram</a>.</p>` }));
 
 /* ---------- About and Privacy: their text from public/about.html and public/privacy.html, in the site's page ---------- */
 for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.html', '/privacy', 'Privacy'], ['getting-started.html', '/getting-started', 'Getting started']]) {
   const src = readFileSync(new URL(file, PUB), 'utf8');
-  const main = (src.match(/<main>([\s\S]*?)<\/main>/) || [])[1];
+  const mm = src.match(/<main( data-layout="own")?>([\s\S]*?)<\/main>/) || [], own = !!mm[1], main = mm[2];
   if (!main) throw new Error(`No <main> in ${file}; update build-pages.mjs`);
   const title = (src.match(/<title>([^<]*)<\/title>/) || [])[1] || `${crumb} · BrickCollect`;
   const desc = (src.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
-  const h1 = (main.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || crumb;
+  const h1 = own ? '' : (main.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || crumb;
   const scripts = [...src.slice(src.indexOf('</main>')).matchAll(/<script>[\s\S]*?<\/script>/g)].map(m => m[0]).join('\n');
   // Each part (the intro, then every heading and its text) in its own white box, like the app.
   const inner = main.replace(/<a class="back"[^>]*>[\s\S]*?<\/a>/, '').replace(/<h1>[\s\S]*?<\/h1>/, '');
   const parts = inner.split(/(?=<h2>)/).map(x => x.trim()).filter(Boolean);
-  const body = `<div class="prose">${parts.map(x => `<section class="box">${x}</section>`).join('\n')}</div>\n${scripts}`;
+  // A page marked <main data-layout="own"> (About) lays itself out: no automatic boxes, and its h1 sits in its own banner.
+  const body = own ? `<div class="about">${main.trim()}</div>\n${scripts}` : `<div class="prose">${parts.map(x => `<section class="box">${x}</section>`).join('\n')}</div>\n${scripts}`;
   write(`.${path}.html`, shell({ path, title, desc, h1, crumbs: [[crumb, path]], body, notice: false }));
 }
 
@@ -572,8 +582,8 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
   const a = src.indexOf('const RELEASES = ['), b = src.indexOf('\n];', a);
   if (a < 0 || b < 0) throw new Error('RELEASES not found in index.html; update build-pages.mjs');
   const rel = vm.runInNewContext(`(${src.slice(a + 'const RELEASES = '.length, b + 2)})`);
-  const body = `<div class="prose" data-seen="${esc(rel[0].v)}">${rel.map(r => `<section class="box rel"><h2><span class="v">v${esc(r.v)}</span> ${esc(r.title)} <span class="d">${esc(r.date)}</span></h2><ul>${r.items.map(([t, d]) => `<li><b>${esc(t)}</b>: ${esc(d)}</li>`).join('')}</ul></section>`).join('\n')}</div>`;
-  write('./whats-new.html', shell({ path: '/whats-new', title: 'What’s new · BrickCollect', desc: 'New features and improvements in BrickCollect, the free collection tracker for LEGO and other brick brands.', h1: 'What’s new', crumbs: [['What’s new', '/whats-new']], body, notice: false }));
+  const body = `<div class="prose" data-seen="${esc(rel[0].v)}"><section class="box rels">${rel.map(r => `<div class="rel"><h2><span class="v">v${esc(r.v)}</span> ${esc(r.title)} <span class="d">${esc(r.date)}</span></h2><ul>${r.items.map(([t, d]) => `<li><b>${esc(t)}</b>: ${esc(d)}</li>`).join('')}</ul></div>`).join('\n')}</section></div>`;
+  write('./whats-new.html', shell({ path: '/whats-new', title: 'What’s new · BrickCollect', desc: 'New features and improvements in BrickCollect, the free collection tracker for LEGO and other brick brands.', h1: '', crumbs: [['What’s new', '/whats-new']], body: slimHero('What’s new', 'New features and improvements in BrickCollect, newest first.', [`Latest: v${esc(rel[0].v)}`, `${rel.length} releases`, 'In beta']) + body, notice: false }));
 }
 
 /* ---------- Admin page: same header, menu and footer as the other pages ----------

@@ -128,6 +128,19 @@ button,input,select{font:inherit;color:inherit}
 .pg-h1{font-family:var(--font-display);font-size:30px;font-weight:500;margin:10px 0 0;line-height:1.2}
 @media (max-width:640px){.pg-h1{font-size:24px;margin-top:6px}}
 .hmenu nav [hidden]{display:none}
+/* ☰ menu: an icon on each link, and Sign in as a button at the top when signed out */
+.hmenu nav a{display:flex;align-items:center;gap:10px}
+.hmenu nav a>svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);transition:color .15s}
+.hmenu nav a:hover>svg{color:var(--accent)}
+.hmenu nav a.hm-signin{justify-content:center;margin:2px 0 4px;background:var(--accent);color:var(--accent-ink)}
+.hmenu nav a.hm-signin>svg,.hmenu nav a.hm-signin:hover>svg{color:var(--accent-ink)}
+.hmenu nav a.hm-signin:hover{background:var(--accent);color:var(--accent-ink);filter:brightness(1.08)}
+.hmenu nav a.hm-signin[hidden]{display:none}
+/* ☰ menu: Settings (currency) across the full width */
+.hmenu .hm-set{grid-column:1/-1}
+.hmenu .hm-cur{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 12px;font-size:14px;font-weight:500;color:var(--fg);cursor:pointer}
+.hmenu .hm-cur>svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hmenu .hm-cur .cur{margin-left:auto;height:32px}
 .hmenu .unew{margin-left:6px}
 .hmenu .mnew{display:inline-block;margin-left:7px;padding:1px 5px;border-radius:5px;border:1px solid var(--coral);font-size:9.5px;font-weight:600;letter-spacing:.1em;line-height:1.3;color:var(--beta-ink,var(--coral));background:color-mix(in srgb,var(--beta-fill,var(--coral)) var(--beta-tint,15%),transparent);vertical-align:1px}
 @media (max-width:640px){.hmenu summary{width:32px;height:32px}}
@@ -970,6 +983,8 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
 .toast.tally span.tms{opacity:1;font-size:13px;margin-top:4px}
 .toast.tally .tms .tbtn{margin-left:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* /wanted: only the Wanted list, so no All / Owned / Wanted switch, Sell or trade, insights or getting started */
+.wantpage .toolbar .pills,.wantpage .toolbar .pills+.tip,.wantpage #sellbox,.wantpage #insbox,.wantpage #welcome{display:none!important}
 </style>
 
 </head>
@@ -989,13 +1004,12 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
       <ul class="sugg" id="qSugg" role="listbox" hidden></ul>
     </label>
     <div class="top-actions">
-      <button class="btn acct" id="acctBtn" type="button">Sign in</button>
-      <select id="curSel" class="cur" aria-label="Currency" title="Currency"></select>
       <a class="icon-btn" id="collBtn" href="/collection" title="My collection" aria-label="My collection"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="1.5"/><rect x="6" y="5.5" width="4.5" height="3.5" rx=".8"/><rect x="13.5" y="5.5" width="4.5" height="3.5" rx=".8"/></svg></a>
       <button class="icon-btn" id="themeBtn" title="Switch between dark, mid and light" aria-label="Switch theme"><svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
       <button class="icon-btn" id="showWelcome" hidden title="Getting started" aria-label="Getting started"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+      <button class="btn acct" id="acctBtn" type="button">Sign in</button>
       <details class="hmenu" id="hMenu"><summary class="icon-btn" title="Menu" aria-label="Menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-        <nav aria-label="Menu"><a href="/">Home</a><div class="hm-b"><p class="hm-h">Your bricks</p><a href="/collection">My collection</a><a href="/selling">My sale or trade list</a></div><div class="hm-b"><p class="hm-h">Explore</p><a href="/sets">All sets</a><a href="/deals" data-new="2026-11-22">Deals</a><a href="/blog" data-new="2026-11-13">Blog</a></div><div class="hm-b"><p class="hm-h">Help</p><a href="/getting-started">Getting started</a><a href="/whats-new">What’s new</a><a href="/about">About BrickCollect</a><a href="/privacy">Privacy</a></div><div class="hm-b"><p class="hm-h">Your account</p><a href="/account">My account</a><a href="/admin" class="hm-admin" id="hmAdmin" hidden>Admin <span class="unew" id="hmAdminNew" hidden></span></a><a href="#" data-hm="signOutBtn" class="hm-in" hidden>Sign out</a><a href="#" data-hm="acctBtn" class="hm-out">Sign in</a></div></nav></details>
+        <nav aria-label="Menu"><a href="#" data-hm="acctBtn" class="hm-out hm-signin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Sign in</a><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><div class="hm-b"><p class="hm-h">Your bricks</p><a href="/collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>My collection</a><a href="/wanted" data-new="2026-12-06"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Wanted list</a><a href="/selling"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>My sale or trade list</a></div><div class="hm-b"><p class="hm-h">Explore</p><a href="/sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All sets</a><a href="/deals" data-new="2026-11-22"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Deals</a><a href="/blog" data-new="2026-11-13"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Blog</a><a href="/whats-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>What’s new</a></div><div class="hm-b"><p class="hm-h">Help</p><a href="/getting-started"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>Getting started</a><a href="/about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About BrickCollect</a></div><div class="hm-b"><p class="hm-h">Your account</p><a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My account</a><a href="/admin" class="hm-admin" id="hmAdmin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Admin <span class="unew" id="hmAdminNew" hidden></span></a><a href="#" data-hm="signOutBtn" class="hm-in" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a></div><div class="hm-b hm-set"><p class="hm-h">Settings</p><label class="hm-cur"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a3 3 0 0 0-3-2h-.5a2.5 2.5 0 0 0 0 5h1a2.5 2.5 0 0 1 0 5H12a3 3 0 0 1-3-2M12 5.5v2M12 17.5v1"/></svg>Currency <select id="curSel" class="cur" aria-label="Currency" title="Currency"></select></label></div></nav></details>
     </div>
   </div>
 </header>
@@ -1154,7 +1168,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
   <div class="foot-row">
     <div class="foot-brand"><b>BrickCollect</b> <span class="muted">is an Art of Bricks project.</span></div>
     <nav class="foot-links" aria-label="The Art of Bricks">
-      <span class="foot-aob"><a class="soc" href="https://www.instagram.com/brickcollect.app/" target="_blank" rel="noopener" title="BrickCollect on Instagram" aria-label="BrickCollect on Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a><span class="pipe" aria-hidden="true">|</span><span class="foot-label">The Art of Bricks</span>
+      <span class="foot-aob"><a class="soc" href="https://www.instagram.com/brickcollect.app/" target="_blank" rel="noopener" title="BrickCollect on Instagram" aria-label="BrickCollect on Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a><a class="soc" href="https://www.youtube.com/@BrickCollect" target="_blank" rel="noopener" title="BrickCollect on YouTube" aria-label="BrickCollect on YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></a><span class="pipe" aria-hidden="true">|</span><span class="foot-label">The Art of Bricks</span>
         <a class="soc" href="https://www.youtube.com/@TheArtofBricks" target="_blank" rel="noopener" title="The Art of Bricks on YouTube" aria-label="The Art of Bricks on YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></a>
         <a class="soc" href="https://store.bricklink.com/TheArtofBricks#/shop" target="_blank" rel="noopener" title="The Art of Bricks store on BrickLink" aria-label="The Art of Bricks store on BrickLink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></a>
         <a class="soc" href="https://www.instagram.com/the_artofbricks/" target="_blank" rel="noopener" title="The Art of Bricks on Instagram" aria-label="The Art of Bricks on Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a></span>
@@ -1362,6 +1376,13 @@ if (prefs.kind) kind = prefs.kind;
 if (prefs.sort) sort = prefs.sort;
 if (prefs.focus) focus = prefs.focus;
 if (prefs.listView) listView = prefs.listView;
+// /wanted: My collection locked to the Wanted view (its own page; My collection keeps its own saved view).
+const WANT_PAGE = /^\/wanted(\.html)?\/?$/.test(location.pathname), homeView = listView;
+if (WANT_PAGE) {
+  listView = 'wanted'; document.body.classList.add('wantpage'); document.title = 'Wanted list · BrickCollect';
+  const ph = document.querySelector('.pagehead');
+  if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/collection">My collection</a><span class="sep">›</span><span>Wanted list</span></nav><h2 class="pg-h1">Wanted list</h2>';
+}
 // The About panel stays closed unless the visitor opens it with the (i) button.
 
 /* ---------- currency: prices are stored in AUD and shown in the visitor's currency ---------- */
@@ -1385,10 +1406,10 @@ function detectCurrencyNow() {
     if (!region && /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana|Kentucky|Juneau|Adak)|Pacific\/Honolulu)/.test(tz)) region = 'US';
   } catch {}
   if (!region) for (const l of (navigator.languages || [navigator.language || ''])) { const m = /-([A-Z]{2})\b/i.exec(l); if (m) { region = m[1].toUpperCase(); break; } }
-  return REGION_CUR[region] || 'AUD';
+  return REGION_CUR[region] || 'USD'; // unknown country: US dollars, the most familiar worldwide
 }
 const curPref = () => prefs.currency || detectCurrency();
-const cur = () => { const c = curPref(); return rates.rates[c] ? c : 'AUD'; };
+const cur = () => { const c = curPref(); return rates.rates[c] ? c : rates.rates.USD ? 'USD' : 'AUD'; }; // a currency with no rate yet (e.g. INR): US dollars
 const rate = () => rates.rates[cur()] || 1;
 const fmtCache = new Map();
 function money(aud) {
@@ -1864,7 +1885,7 @@ function valueOne(i, c) {
 //   items = shared prices, BrickLink numbers, retired status · subthemes = subthemes, tags, Film / Series
 //   sets = other brands' sets · sync = Sync Prices · usage = Admin page
 const can = p => !!db && !!uid && (role === 'super' || perms?.[role]?.[p] === true);
-function savePrefs() { lsSet('bc-prefs', { kind, sort, focus, listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
+function savePrefs() { lsSet('bc-prefs', { kind, sort, focus, listView: WANT_PAGE ? homeView : listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
 
 /* ---------- buy links (affiliate links when set up) ----------
    Each brand has a link template; {num} is the set number (75192 for LEGO 75192-1) and {name} the set name.
@@ -1872,11 +1893,11 @@ function savePrefs() { lsSet('bc-prefs', { kind, sort, focus, listView, lastCond
    On the website these come from buyLinks in config.js, so affiliate links can be swapped in without code changes. */
 const BUY = Object.assign({
   LEGO: { label: 'LE', name: 'LEGO', title: 'Find it on LEGO.com', url: 'https://www.lego.com/{lego}/product/{num}' },
-  LumiBricks: { label: 'LU', name: 'LumiBricks', title: 'Buy at LumiBricks', product: 'https://www.lumibricks.com{path}?ref=opizuyuw', url: 'https://www.lumibricks.com/search?q={num}&ref=opizuyuw' },
+  LumiBricks: { label: 'LU', name: 'LumiBricks', title: 'Buy at LumiBricks', product: 'https://www.lumibricks.com{path}?ref=brickcollect', url: 'https://www.lumibricks.com/search?q={num}&ref=brickcollect' },
   Pantasy: { label: 'PA', name: 'Pantasy', title: 'Buy at Pantasy', product: 'https://pantasy.com{path}?ref=fsolyowf', url: 'https://pantasy.com/search?q={num}&ref=fsolyowf' },
   CaDA: { label: 'CA', name: 'CaDA', title: 'Buy at CaDA', product: 'https://decadastore.com{path}', url: 'https://decadastore.com/search?q={num}' },
   JMBricklayer: { label: 'JM', name: 'JMBricklayer', title: 'Buy at JMBricklayer', product: 'https://jmbricklayer.com{path}', url: 'https://jmbricklayer.com/search?q={num}' },
-  'Mould King': { label: 'MK', name: 'Mould King', title: 'Buy at Mould King', product: 'https://mouldkingcorp.com{path}', url: 'https://mouldkingcorp.com/search?q={num}' },
+  'Mould King': { label: 'MK', name: 'Mould King', title: 'Buy at Mould King', product: 'https://mouldkingcorp.com{path}?ref=brickcollect', url: 'https://mouldkingcorp.com/search?q={num}&ref=brickcollect' },
   Brickcraft: { label: 'BR', name: 'Brickcraft', title: 'Buy at Brickcraft', product: 'https://shopbrickcraft.com{path}', url: 'https://shopbrickcraft.com/search?q={num}' },
   Reobrix: { label: 'RX', name: 'Reobrix', title: 'Buy at Reobrix', product: 'https://reobrix.com{path}', url: 'https://reobrix.com/products/' },
   Barweer: { label: 'BW', name: 'Barweer', title: 'Buy at Barweer', product: 'https://www.barweer.com{path}', url: 'https://www.barweer.com/search?q={num}' },
@@ -2278,6 +2299,7 @@ function paintSoldSum() {
   return src.length ? `${src.length.toLocaleString()} ${noun} · Sold for ${fmt(got)}` : '';
 }
 function render() {
+  if (WANT_PAGE) listView = 'wanted';
   if (sort.key === 'myprice' && listView !== 'sale') sort = { key: 'year', dir: 'desc' }; // Your price is only a column in the Sale or trade list
   if ((sort.key === 'soldprice' || sort.key === 'solddate') && listView !== 'sold') sort = { key: 'year', dir: 'desc' }; // and Sold price only in Sold
   paintSortSel();
@@ -2295,12 +2317,12 @@ function render() {
   const scope = isScoped ? list.filter(inScope) : list.filter(has);
   const ownedIn = scope.filter(owned), hasIn = scope.filter(has), needed = scope.filter(x => !has(x));
   const ownSets = CAT.sets.filter(owned).length, ownFigs = CAT.figs.filter(has).length;
-  $('cSets').textContent = (scopedFor('sets') ? CAT.sets.filter(inScope).length : CAT.sets.filter(x => has(x) || wanted(x)).length).toLocaleString();
+  $('cSets').textContent = (scopedFor('sets') ? CAT.sets.filter(inScope).length : CAT.sets.filter(x => WANT_PAGE ? wanted(x) : has(x) || wanted(x)).length).toLocaleString();
   let focusSet = focus ? CAT.sets.find(x => x.n === focus) : null;
   // A selected set stays selected whether or not you own it (only filters that hide it clear the selection).
   if (focus && (!focusSet || (scopedFor('sets') && !inScope(focusSet)))) { focus = null; savePrefs(); return render(); }
   const inFocus = focusSet ? CAT.figs.filter(f => f.sets.has(focus)) : [], focusFigs = inFocus.reduce((t, f) => t + (f.qIn.get(focus) || 1), 0); // counts each copy (two Stormtroopers = 2)
-  $('cFigs').textContent = (focusSet ? inFocus.length : scopedFor('figs') ? CAT.figs.filter(inScope).length : CAT.figs.filter(x => has(x) || wanted(x)).length).toLocaleString();
+  $('cFigs').textContent = (focusSet ? inFocus.length : scopedFor('figs') ? CAT.figs.filter(inScope).length : CAT.figs.filter(x => WANT_PAGE ? wanted(x) : has(x) || wanted(x)).length).toLocaleString();
   const retBar = !focusSet && !(tlFilter && !tlOpen) && !!fi.ret.value && !tlOpen;
   const fb = $('focusbar'); fb.hidden = !focusSet && !(tlFilter && !tlOpen) && !retBar;
   if (retBar) { const w = { S: 'Sets retiring soon', R: 'Retired sets' }[fi.ret.value]; fb.innerHTML = `<span><b>${w}</b>${fi.ret.value === 'S' ? ', soonest first' : ''}${kind === 'figs' ? ' (minifigures from them)' : ''}. Other filters still apply.</span><span class="spacer"></span><button class="btn mini" data-retclear="1">Clear</button>`; }
@@ -4516,9 +4538,12 @@ document.addEventListener('click', e => { if (!e.target.closest?.('[data-import]
 
 /* ---------- versions and What's new (new features only; newest first) ---------- */
 const RELEASES = [
-  { v: '0.50', date: '4 December 2026', title: 'Predictive search', items: [
+  { v: '0.50', date: '4 December 2026', title: 'Predictive search and a fresh menu', items: [
     ['Search', 'suggestions now appear as you type: matching themes, sets and minifigures, with a picture, set number and year. Pick one with a tap, or use the arrow keys and Enter, to go straight to it.'],
     ['Every page', 'the search box on the home page, set pages, theme pages and All sets suggests sets and themes too, and opens the page you pick.'],
+    ['☰ menu', 'a fresh look with an icon on every link, a Sign in button at the top when you’re signed out, a new Wanted list link, and What’s new now under Explore.'],
+    ['About', 'a new look that shows everything BrickCollect can do, with a card for each feature.'],
+    ['Getting started', 'the four steps and extra features are now easy-to-scan cards, in the same new look.'],
   ] },
   { v: '0.40', date: '3 December 2026', title: 'Similar sets', items: [
     ['Set pages', 'a new Similar sets section lists sets from the same theme with a similar name, like every Imperial Star Destroyer or every Privet Drive, so you can find other versions of a set.'],
@@ -4878,6 +4903,9 @@ function linkAction() {
   // Sign out from the menu on the other pages: sign out here, then back to Home.
   if (location.hash === '#signout') { history.replaceState(null, '', location.pathname + location.search); (async () => { try { await BC.auth.signOut(); } catch {} try { localStorage.removeItem('bc-acct'); localStorage.removeItem('bc-admin'); } catch {} location.replace('/?home'); })(); return; }
   if (location.hash === '#news') { history.replaceState(null, '', location.pathname + location.search); setTimeout(openNews, 300); }
+  // Old links to /collection#wanted go to the Wanted list page.
+  const goWanted = () => { if (location.hash === '#wanted' && !WANT_PAGE) location.replace('/wanted' + location.search); };
+  goWanted(); addEventListener('hashchange', goWanted);
   if (location.hash === '#about') { history.replaceState(null, '', location.pathname + location.search); setTimeout(showGettingStarted, 50); }
   if (location.hash === '#signin') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { if (saveMode !== 'cloud') $('acctBtn').click(); }, 1500); }
   if (!n) return;
