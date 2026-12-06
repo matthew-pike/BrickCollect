@@ -469,6 +469,8 @@ const dealsPeek = where => `<section class="hsec dealspeek" id="dealsPeek" data-
   a = a.replace('<link rel="canonical" href="https://brickcollect.app/">', '<link rel="canonical" href="https://brickcollect.app/collection">')
        .replace('<meta property="og:url" content="https://brickcollect.app/">', '<meta property="og:url" content="https://brickcollect.app/collection">');
   writeFileSync(new URL('collection.html', OUT), a);
+  // /wanted: the same app, which opens locked to the Wanted list (see WANT_PAGE in index.html).
+  writeFileSync(new URL('wanted.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Wanted list · BrickCollect</title>'));
 }
 const POPULAR = (() => { const m = readFileSync(new URL('index.html', PUB), 'utf8').match(/const POPULAR = \[([^\]]*)\]/); return m ? [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]) : []; })();
 const byN = new Map(sets.map(x => [x.n, x]));

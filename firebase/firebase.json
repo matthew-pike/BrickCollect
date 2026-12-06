@@ -50,7 +50,7 @@
         ]
       },
       {
-        "source": "/@(collection|sets|about)",
+        "source": "/@(collection|wanted|sets|about)",
         "headers": [
           {
             "key": "Cache-Control",
