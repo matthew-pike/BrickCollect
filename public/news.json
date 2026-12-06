@@ -1,5 +1,24 @@
 [
   {
+    "slug": "brickcollect-on-youtube",
+    "date": "2026-12-06",
+    "kicker": "BrickCollect",
+    "title": "BrickCollect is now on YouTube",
+    "intro": "BrickCollect has its own YouTube channel. Subscribe at youtube.com/@BrickCollect to see the site in action and catch new features as they arrive.",
+    "body": [
+      "The channel shows how to get the most out of BrickCollect: ticking off the sets you own, building a Wanted list, seeing what your collection is worth and sharing or selling it.",
+      "It sits alongside @brickcollect.app on Instagram, so you can follow along wherever you watch. You’ll find a link to the channel in the footer of every page."
+    ],
+    "tags": [
+      "BrickCollect",
+      "YouTube"
+    ],
+    "cta": {
+      "text": "Watch BrickCollect on YouTube",
+      "url": "https://www.youtube.com/@BrickCollect"
+    }
+  },
+  {
     "slug": "lego-star-wars-50th-anniversary-january-2027",
     "date": "2026-11-12",
     "kicker": "LEGO Star Wars",
