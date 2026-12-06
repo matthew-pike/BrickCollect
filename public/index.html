@@ -539,6 +539,8 @@ body:has(#saveNudge) .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))
   #rows .c-num .numsub::before{content:"· ";color:var(--faint)}
   #rows .c-cond{order:6}
   #rows .c-cond:empty{display:none}
+  #rows .c-best{order:6;flex-basis:100%;text-align:left}
+  #rows .c-best small{display:inline;margin-left:6px}
   #rows .c-used,#rows .c-new{font-size:12.5px;white-space:nowrap}
   #rows .c-rrp{order:9;font-size:12.5px;white-space:nowrap}
   #rows .c-rrp:has(> .muted){display:none}
@@ -984,6 +986,10 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
 .toast.tally .tms .tbtn{margin-left:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* /wanted: only the Wanted list, so no All / Owned / Wanted switch, Sell or trade, insights or getting started */
+.wantpage td.c-best{white-space:nowrap}.wantpage td.c-best small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}.wantpage .best{font-weight:600}.wantpage .best.isdeal,.wantpage .save{color:var(--good,#0a8a4a)}
+.dealb{display:inline-flex;margin-left:6px;vertical-align:1px;padding:1px 7px;border-radius:999px;background:#e6f6ec;color:#0a7a40;font-size:11.5px;font-weight:600;text-decoration:none;white-space:nowrap}a.dealb:hover{background:#d2efdd}
+.wantpage .buy-wide{padding:6px 14px;font-size:13.5px;font-weight:600}.wantpage .gotit{border-color:var(--accent);color:var(--accent)}
+.wantpage .themewrap,.wantpage #addBtn,.wantpage #bulkBtn,.wantpage .mytagadd,.wantpage .c-links .figsbtn{display:none!important}
 .wantpage .toolbar .pills,.wantpage .toolbar .pills+.tip,.wantpage #sellbox,.wantpage #insbox,.wantpage #welcome{display:none!important}
 </style>
 
@@ -1377,9 +1383,10 @@ if (prefs.sort) sort = prefs.sort;
 if (prefs.focus) focus = prefs.focus;
 if (prefs.listView) listView = prefs.listView;
 // /wanted: My collection locked to the Wanted view (its own page; My collection keeps its own saved view).
-const WANT_PAGE = /^\/wanted(\.html)?\/?$/.test(location.pathname), homeView = listView;
+const WANT_PAGE = /^\/wanted(\.html)?\/?$/.test(location.pathname), homeView = listView, homeSort = sort;
 if (WANT_PAGE) {
-  listView = 'wanted'; document.body.classList.add('wantpage'); document.title = 'Wanted list · BrickCollect';
+  listView = 'wanted'; document.body.classList.add('wantpage'); sort = prefs.wantSort || { key: 'best', dir: 'asc' };
+  [['best:asc', 'Cheapest first'], ['retsoon:asc', 'Retiring soonest'], ['save:desc', 'Biggest saving vs RRP']].reverse().forEach(([k, l]) => $('sortSel')?.add(new Option(l, k), 0)); document.title = 'Wanted list · BrickCollect';
   const ph = document.querySelector('.pagehead');
   if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/collection">My collection</a><span class="sep">›</span><span>Wanted list</span></nav><h2 class="pg-h1">Wanted list</h2>';
 }
@@ -1885,7 +1892,7 @@ function valueOne(i, c) {
 //   items = shared prices, BrickLink numbers, retired status · subthemes = subthemes, tags, Film / Series
 //   sets = other brands' sets · sync = Sync Prices · usage = Admin page
 const can = p => !!db && !!uid && (role === 'super' || perms?.[role]?.[p] === true);
-function savePrefs() { lsSet('bc-prefs', { kind, sort, focus, listView: WANT_PAGE ? homeView : listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
+function savePrefs() { lsSet('bc-prefs', { kind, sort: WANT_PAGE ? homeSort : sort, wantSort: WANT_PAGE ? sort : prefs.wantSort, focus, listView: WANT_PAGE ? homeView : listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
 
 /* ---------- buy links (affiliate links when set up) ----------
    Each brand has a link template; {num} is the set number (75192 for LEGO 75192-1) and {name} the set name.
@@ -2255,11 +2262,30 @@ function renderTimeline() {
     </div>`;
 }
 
+/* ---------- /wanted: best price, deals and buying sorts ----------
+   Best price = the cheapest of: a live deal (published on the Admin page, iteminfo .sale, AUD), the brand's store price
+   (RRP, only while the set isn't retired) and BrickLink used / new. All in AUD; money() converts. */
+const sydDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' }).format(new Date());
+const dealOf = x => { const d = (shared.get(x.n) || {}).sale; return d && d.p > 0 && (!d.ends || d.ends >= sydDay()) && (!d.starts || d.starts <= sydDay()) ? d : null; };
+function bestOf(x) {
+  const i = info(x.n), d = dealOf(x), c = [];
+  if (d) c.push({ v: d.p, w: `On special · ${d.store}`, deal: 1 });
+  if (i.rrp != null && retState(x) !== 'R') c.push({ v: i.rrp, w: i.rrpSource && i.rrpSource !== 'LEGO' ? `${i.rrpSource} store` : 'LEGO.com' });
+  if (i.used != null) c.push({ v: i.used, w: 'Used · BrickLink' });
+  if (i.new != null) c.push({ v: i.new, w: 'New · BrickLink' });
+  return c.length ? c.reduce((a, b) => b.v < a.v ? b : a) : null;
+}
+const saveOf = x => { const b = bestOf(x), r = info(x.n).rrp; return b && r > 0 && b.v < r ? Math.round((1 - b.v / r) * 100) : null; };
+const bestCell = x => { const b = bestOf(x), sv = saveOf(x); return b ? `<span class="best${b.deal ? ' isdeal' : ''}">${money(b.v)}</span><small>${esc(b.w)}${sv ? ` · <b class="save">${sv}% under RRP</b>` : ''}</small>` : '<span class="muted">—</span>'; };
+const dealBadge = x => { const d = dealOf(x); if (!d) return ''; const off = d.was > d.p ? Math.round((1 - d.p / d.was) * 100) : 0;
+  const t = `On special at ${d.store}${off ? `, ${off}% off` : ''}${d.ends ? ` until ${d.ends}` : ''}`;
+  return d.url ? ` <a class="dealb" href="${esc(d.url)}" target="_blank" rel="sponsored noopener" data-cta="wanted_deal" title="${esc(t)}">On special${off ? ` −${off}%` : ''}</a>` : ` <span class="dealb" title="${esc(t)}">On special</span>`; };
+
 const tagsOpen = new Set(); // rows where you've asked to see every tag
 /* ---------- render ---------- */
 const COLS = () => [
   { label: '<input type="checkbox" class="chk" id="selAll" aria-label="Mark everything in view as owned">' }, { label: '<span class="sr">Image</span>' },
-  { key: 'name', label: kind === 'sets' ? 'Set name' : 'Minifigure' }, { key: 'cond', label: 'Condition', tip: 'N new, UC used complete, UI used incomplete, ST for sale or trade, each with how many copies. Click to change copies or mark some for sale or trade.' },
+  { key: 'name', label: kind === 'sets' ? 'Set name' : 'Minifigure' }, WANT_PAGE ? { key: 'best', label: `Best price<br>${cur()}`, cls: 'num', tip: 'The cheapest way to get it right now: a deal on special, the brand’s store price (while it’s still sold), or the average used or new price on BrickLink. Shows how far under RRP it is.' } : { key: 'cond', label: 'Condition', tip: 'N new, UC used complete, UI used incomplete, ST for sale or trade, each with how many copies. Click to change copies or mark some for sale or trade.' },
   { key: 'sub', label: 'Subtheme' },
   { key: 'n', label: kind === 'sets' ? 'Set #' : 'RB #', tip: kind === 'sets' ? 'Set number, with the year it came out and its piece count underneath (R retired, RS retiring soon). Sort by year or pieces with the Sort menu.' : 'Rebrickable number, with the year it first came out underneath. Sort by year with the Sort menu.' }, ...(kind === 'figs' ? [{ key: 'bl', label: 'BL #' }] : []),
   ...(kind === 'sets' ? [{ key: 'rrp', label: `RRP<br>${cur()}`, cls: 'num myh pc', tip: `Recommended retail price: LEGO’s price on LEGO.com Australia, or the price on the brand’s own store for the other brands (LumiBricks, Pantasy, CaDA and more). In your currency. Where a set has no New price on BrickLink yet, its RRP counts towards your totals.` }] : []),
@@ -2269,7 +2295,7 @@ const COLS = () => [
   ...(listView === 'sold' ? [{ key: 'soldprice', label: `Sold price<br>${cur()}`, cls: 'num myh pc', tip: `What you got for each copy you marked Sold or traded, in ${cur()}, with the date underneath. Type to change it; leave it empty for a trade. Sorts by the total for the item.` }] : []),
   { label: 'Links ↗', cls: 'num', tip: 'Each button opens a new tab. The coloured button opens the set at the brand’s own store (some are affiliate links that support BrickCollect). BL opens it on BrickLink.' },
 ];
-const val = (x, k) => k === 'myprice' ? myPriceSort(x) : k === 'soldprice' ? soldTotal(x) : k === 'solddate' ? (soldLast(x) || null) : k === 'cond' ? (owned(x) ? { new: 1, used: 2, 'used-inc': 3 }[condOf(x)] : null) : k === 'film' ? (x.film || null) : (k === 'used' || k === 'new' || k === 'bl' || k === 'rrp') ? info(x.n)[k] : k === 'sub' ? (x.sub || x.theme) : x[k];
+const val = (x, k) => k === 'best' ? (bestOf(x) || {}).v ?? null : k === 'save' ? saveOf(x) : k === 'retsoon' ? (retState(x) === 'S' ? Date.parse((shared.get(x.n) || {}).exit || '') || 9e15 : null) : k === 'myprice' ? myPriceSort(x) : k === 'soldprice' ? soldTotal(x) : k === 'solddate' ? (soldLast(x) || null) : k === 'cond' ? (owned(x) ? { new: 1, used: 2, 'used-inc': 3 }[condOf(x)] : null) : k === 'film' ? (x.film || null) : (k === 'used' || k === 'new' || k === 'bl' || k === 'rrp') ? info(x.n)[k] : k === 'sub' ? (x.sub || x.theme) : x[k];
 
 function paintSortSel() { const sel = $('sortSel'); if (!sel) return; const v = `${sort.key}:${sort.dir}`; [...sel.options].filter(x => x.dataset.extra || x.dataset.soldopt).forEach(x => x.remove());
   if (listView === 'sold') [['solddate:desc', 'Date sold, newest'], ['soldprice:desc', 'Sold price, highest']].reverse().forEach(([k, l]) => { const o = new Option(l, k); o.dataset.soldopt = 1; sel.add(o, 0); }); if (![...sel.options].some(o => o.value === v)) { const o = new Option('Column order', v); o.dataset.extra = 1; sel.add(o); } sel.value = v; }
@@ -2519,13 +2545,13 @@ function render() {
     <tr class="${owned(x) ? 'owned' : fromSet(x) ? 'fromset' : ''}${x.k === 's' && x.n === focus ? ' picked' : ''}"${x.k === 's' ? ` data-row="${esc(x.n)}"` : ''}>
       <td class="c-own"><div class="ownc"><input type="checkbox" class="chk" data-own="${esc(x.n)}" ${has(x) ? 'checked' : ''} ${fromSet(x) ? 'disabled title="Comes with a set you own"' : ''} aria-label="I own ${esc(x.name)}">${has(x) ? '' : `<button class="star" data-want="${esc(x.n)}" aria-pressed="${wanted(x)}" title="${wanted(x) ? 'Remove from wanted' : 'Add to wanted'}" aria-label="${wanted(x) ? 'Remove' : 'Add'} ${esc(x.name)} ${wanted(x) ? 'from' : 'to'} wanted"><svg width="16" height="16" viewBox="0 0 24 24" fill="${wanted(x) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button>`}</div></td>
       <td class="c-img">${thumb(x)}</td>
-      <td class="nm c-nm">${x.k === 's' ? (setPage(x) ? `<a class="pick" href="${esc(setPage(x))}" title="Open the set page">${esc(x.name)}</a>` : `<button class="pick" data-focus="${esc(x.n)}" title="Select this set to see its minifigures" aria-pressed="${x.n === focus}">${esc(x.name)}</button>`) : esc(x.name)}${fsIdx ? fsBadge(x) : ''}${x.k === 'm' && focus && x.qIn.get(focus) > 1 ? ` <b class="qin" title="${x.qIn.get(focus)} of this minifigure in the selected set">×${x.qIn.get(focus)}</b>` : ''}${x.k === 'm' && x.inSets ? `<small>In ${x.inSets} set${x.inSets > 1 ? 's' : ''}${x.firstSet ? ` · first ${esc(x.firstSet)}` : ''}</small>` : ''}</td>
-      <td class="c-cond">${condCell(x)}</td>
+      <td class="nm c-nm">${x.k === 's' ? (setPage(x) ? `<a class="pick" href="${esc(setPage(x))}" title="Open the set page">${esc(x.name)}</a>` : `<button class="pick" data-focus="${esc(x.n)}" title="Select this set to see its minifigures" aria-pressed="${x.n === focus}">${esc(x.name)}</button>`) : esc(x.name)}${fsIdx ? fsBadge(x) : ''}${WANT_PAGE && x.k === 's' ? dealBadge(x) : ''}${x.k === 'm' && focus && x.qIn.get(focus) > 1 ? ` <b class="qin" title="${x.qIn.get(focus)} of this minifigure in the selected set">×${x.qIn.get(focus)}</b>` : ''}${x.k === 'm' && x.inSets ? `<small>In ${x.inSets} set${x.inSets > 1 ? 's' : ''}${x.firstSet ? ` · first ${esc(x.firstSet)}` : ''}</small>` : ''}</td>
+      ${WANT_PAGE ? `<td class="num c-best">${bestCell(x)}</td>` : `<td class="c-cond">${condCell(x)}</td>`}
       <td class="sub c-sub">${subCell(x)}${x.sub || x.brand !== 'LEGO' ? `<small>${esc([x.brand !== 'LEGO' ? x.brand : '', x.sub ? x.theme : ''].filter(Boolean).join(' · '))}</small>` : ''}${tagCell(x)}</td>
       <td class="mono c-num">${esc(shownNum(x))}${retBadge(x)}${numSub(x)}</td>${x.k === 'm' ? `<td class="c-bl">${blCell(x)}</td>` : ''}
       ${x.k === 's' ? `<td class="num c-rrp">${rrpCell(x)}</td>` : ''}<td class="num c-used">${price(x, 'used')}</td>
       <td class="num c-new">${price(x, 'new')}</td>${listView === 'sale' ? `<td class="num c-my">${myPriceCell(x)}</td>` : ''}${listView === 'sold' ? `<td class="num c-sold">${soldCell(x)}</td>` : ''}
-      <td class="c-links"><div class="links">${x.k === 's' && x.figN ? `<button class="btn mini figsbtn" data-figsof="${esc(x.n)}" aria-label="View the minifigures in ${esc(x.name)}">Minifigures <b>${x.figN}</b></button>` : ''}${buyLink(x)}${x.extra ? (can('sets') ? `<button class="btn mini" data-editset="${esc(x.n)}">Edit</button>` : '') : `<a class="btn mini bl" href="${bl(x)}" target="_blank" rel="noopener" title="${blLoc ? `View on BrickLink, sellers in ${LOCS[priceRegion()]}` : 'View on BrickLink'}" aria-label="View ${esc(x.name)} on BrickLink">BL</a>`}</div></td>
+      <td class="c-links"><div class="links">${WANT_PAGE && !has(x) ? `<button class="btn mini gotit" data-gotit="${esc(x.n)}" title="Bought it? Move it to My collection" aria-label="Got ${esc(x.name)}: move it to My collection">Got it</button>` : ''}${x.k === 's' && x.figN ? `<button class="btn mini figsbtn" data-figsof="${esc(x.n)}" aria-label="View the minifigures in ${esc(x.name)}">Minifigures <b>${x.figN}</b></button>` : ''}${buyLink(x)}${x.extra ? (can('sets') ? `<button class="btn mini" data-editset="${esc(x.n)}">Edit</button>` : '') : `<a class="btn mini bl" href="${bl(x)}" target="_blank" rel="noopener" title="${blLoc ? `View on BrickLink, sellers in ${LOCS[priceRegion()]}` : 'View on BrickLink'}" aria-label="View ${esc(x.name)} on BrickLink">BL</a>`}</div></td>
     </tr>`).join('');
   tickTip(); setTimeout(newTips, 0);
 
@@ -2724,6 +2750,7 @@ document.addEventListener('click', e => {
     if (copyCount({ n })) placeCopies(); else closeCopies(); return;
   }
   if (t.dataset.copy) { soldConfirm = false; const n = copiesFor, q = copiesOf({ n }); q[t.dataset.copy] += Number(t.dataset.d); setInfo(n, { qty: q }); if (copyCount({ n })) placeCopies(); else closeCopies(); return; }
+  if (t.dataset.gotit) { const n = t.dataset.gotit, x = [...CAT.sets, ...CAT.figs].find(y => y.n === n); setInfo(n, { owned: true }); toast(`${x ? x.name : n} moved to My collection. Tap its condition there to change it.`, 4000); track('wanted_got_it'); return; }
   if (t.dataset.want) { setInfo(t.dataset.want, { wanted: !wanted({ n: t.dataset.want }) }); return; }
   if (t.dataset.salemode) { const m = t.dataset.salemode, want = m === 'own' ? (listView === 'sale' || listView === 'sold' ? 'all' : listView) : m; if (want !== listView) { listView = want; limit = PAGE; if (want === 'sold') sort = { key: 'solddate', dir: 'desc' }; savePrefs(); render(); if (m === 'sold') { track('sold_view'); newTipSeen('sold', 'used'); } } return; }
   if (t.dataset.view) { listView = t.dataset.view; limit = PAGE; savePrefs(); render(); return; }
