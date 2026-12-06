@@ -72,7 +72,7 @@ export async function savePrices(updates) {
       const snap = await tx.get(ref);
       const items = { ...((snap.exists && snap.data().items) || {}) };
       // Location prices merge, so refreshing one location keeps the others.
-      for (const [n, entry] of list) items[n] = { ...(items[n] || {}), ...entry, ...(entry.loc ? { loc: { ...(items[n]?.loc || {}), ...entry.loc } } : {}) };
+      for (const [n, entry] of list) items[n] = { ...(items[n] || {}), ...entry, ...(entry.loc ? { loc: { ...(items[n]?.loc || {}), ...entry.loc } } : {}), ...(entry.lowNew ? { lowNew: { ...(items[n]?.lowNew || {}), ...entry.lowNew } } : {}) };
       tx.set(ref, { items, updatedAt: Date.now() });
     });
   }
@@ -152,6 +152,22 @@ export async function priceItemAll(type, bl, locs = []) {
   list.forEach((l, k) => { out.loc[l] = { ...local[k], at }; });
   return out;
 }
+// Lowest asking price for a NEW copy listed for sale right now (BrickLink's current-listings price guide), in AUD;
+// null when nobody has one listed. Used for Best price on the Wanted list; used copies keep the sales average,
+// since the cheapest used listing is often incomplete.
+export async function lowNewItem(type, bl, loc) {
+  const d = await blGet(`/items/${type}/${encodeURIComponent(bl)}/price`, { guide_type: 'stock', new_or_used: 'N', currency_code: 'AUD', vat: 'N', ...((loc && LOCATIONS[loc]) || {}) });
+  return Number(d.total_quantity) ? num(d.min_price) : null;
+}
+// Worldwide and each given location: { world, AU, …, at }. A location that fails is left out (kept from before).
+export async function lowNewAll(type, bl, locs = []) {
+  const list = ['world', ...new Set(locs)].filter(l => l === 'world' || LOCATIONS[l]);
+  const v = await Promise.all(list.map(l => lowNewItem(type, bl, l === 'world' ? null : l).catch(e => { if (e instanceof BrickLinkAuthError) throw e; return undefined; })));
+  const out = { at: new Date().toISOString() };
+  list.forEach((l, k) => { if (v[k] !== undefined) out[l] = v[k]; });
+  return out;
+}
+export const lowFresh = (entry, locs, maxAgeMs) => !!(entry?.lowNew?.at && Date.now() - Date.parse(entry.lowNew.at) < maxAgeMs && ['world', ...locs].every(l => l in entry.lowNew));
 export const validLoc = l => (LOCATIONS[l] ? l : null);
 // Whether a location's price for this item was checked within maxAgeMs.
 export const locFresh = (entry, l, maxAgeMs) => !!(entry?.loc?.[l]?.at && Date.now() - Date.parse(entry.loc[l].at) < maxAgeMs);

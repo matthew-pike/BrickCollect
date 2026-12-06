@@ -2282,7 +2282,10 @@ function bestOf(x) {
   if (d) c.push({ v: d.p, w: `On special · ${d.store}`, deal: 1 });
   if (storeRegion() && i.rrp != null && retState(x) !== 'R') c.push({ v: i.rrp, w: i.rrpSource && i.rrpSource !== 'LEGO' ? `${i.rrpSource} store` : 'LEGO.com AU' });
   if (i.used != null && !wf.used) c.push({ v: i.used, w: `Used · ${bl}` });
-  if (i.new != null && !wf.new) c.push({ v: i.new, w: `New · ${bl}` });
+  // New: the cheapest copy listed for sale now in your region (checked for Wanted items), else the sales average there.
+  const low = ((shared.get(x.n) || {}).lowNew || {})[rg];
+  if (low != null) c.push({ v: low, w: `New · for sale on ${bl}` });
+  else if (i.new != null && !wf.new) c.push({ v: i.new, w: `New · ${bl}` });
   return c.length ? c.reduce((a, b) => b.v < a.v ? b : a) : null;
 }
 const saveOf = x => { const b = bestOf(x), r = info(x.n).rrp; return b && storeRegion() && r > 0 && b.v < r ? Math.round((1 - b.v / r) * 100) : null; };
@@ -2301,7 +2304,7 @@ const COLS = () => [
   ...(kind === 'sets' ? [{ key: 'rrp', label: `RRP<br>${cur()}`, cls: 'num myh pc', tip: `Recommended retail price: LEGO’s price on LEGO.com Australia, or the price on the brand’s own store for the other brands (LumiBricks, Pantasy, CaDA and more). In your currency. Where a set has no New price on BrickLink yet, its RRP counts towards your totals.` }] : []),
   { key: 'used', label: `Used<br>${cur()}`, cls: 'num myh pc', tip: `Average used price on BrickLink over the last six months of sales ${priceRegion() !== 'world' ? `by sellers in ${LOCS[priceRegion()]} (worldwide, greyed with a W, where there are none)` : 'worldwide'}, or current listings if nothing sold. In your currency.` },
   { key: 'new', label: `New<br>${cur()}`, cls: 'num myh pc', tip: `Average new price on BrickLink ${priceRegion() !== 'world' ? `from sellers in ${LOCS[priceRegion()]} (worldwide, greyed with a W, where there are none)` : 'worldwide'}, In your currency. The other brands aren’t sold on BrickLink: their store price is under RRP.` },
-  ...(WANT_PAGE ? [{ key: 'best', label: `Best price<br>${cur()}`, cls: 'num c-besth', tip: `The cheapest way to get it in ${LOCS[priceRegion()]}: the average used or new price from BrickLink sellers there${['AU', 'world'].includes(priceRegion()) ? ', a deal on special, or the store price while it’s still sold. Shows how far under RRP it is' : ''}. Change the region with Prices. — means nothing has sold there lately.` }] : []),
+  ...(WANT_PAGE ? [{ key: 'best', label: `Best price<br>${cur()}`, cls: 'num c-besth', tip: `The cheapest way to get it in ${LOCS[priceRegion()]}: the cheapest new copy for sale from BrickLink sellers there (else their average new price), the average used price there${['AU', 'world'].includes(priceRegion()) ? ', a deal on special, or the store price while it’s still sold. Shows how far under RRP it is' : ''}. Change the region with Prices. — means nothing has sold there lately.` }] : []),
   ...(listView === 'sale' ? [{ key: 'myprice', label: `Your price<br>${cur()}`, cls: 'num myh pc', tip: `What you’re asking for each copy, in ${cur()}. Type to change it: it’s saved straight away and used on your shared page, Copy a post and the BrickLink upload. Left empty, the BrickLink price at your Sell or trade percentage is used (shown greyed). Copies with different prices: click Mixed to set each one in Listing details.` }] : []),
   ...(listView === 'sold' ? [{ key: 'soldprice', label: `Sold price<br>${cur()}`, cls: 'num myh pc', tip: `What you got for each copy you marked Sold or traded, in ${cur()}, with the date underneath. Type to change it; leave it empty for a trade. Sorts by the total for the item.` }] : []),
   { label: 'Links ↗', cls: 'num', tip: 'Each button opens a new tab. The coloured button opens the set at the brand’s own store (some are affiliate links that support BrickCollect). BL opens it on BrickLink.' },
