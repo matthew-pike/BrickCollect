@@ -401,7 +401,7 @@ write('./sets.html', shell({
   path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
   h1: '', crumbs: [['All sets', '/sets']],
-  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg>${slimHero('All sets', 'Every set by brand and theme, with pieces, minifigures and retired status. Tick the ones you own.', [`${fmt(sets.length)} sets`, `${brands.size + 1} brand${brands.size ? 's' : ''}`, `${legoThemes.size} LEGO themes`])}
+  body: `${slimHero('All sets', 'Every set by brand and theme, with pieces, minifigures and retired status. Tick the ones you own.', [`${fmt(sets.length)} sets`, `${brands.size + 1} brand${brands.size ? 's' : ''}`, `${legoThemes.size} LEGO themes`])}
 ${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length, tilePic(l))).join('')}</div>` : ''}
 <h2>LEGO themes</h2>${azThemes()}`,
 }));

@@ -186,16 +186,12 @@ h2{margin:34px 0 12px;font-size:19px;font-weight:500}
 /* A faded set picture on the right of each brand and theme tile: light theme only (photos have white backgrounds) */
 .tile{position:relative;overflow:hidden}
 .tile .cn,.tile .cm{position:relative;z-index:1}
-:root[data-theme="light"] .tile .cn{max-width:72%}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .cn{max-width:72%}}
-.tile .tp{position:absolute;right:-8px;top:50%;width:46%;height:130%;transform:translateY(-50%);object-fit:contain;display:none;pointer-events:none;-webkit-mask:linear-gradient(to right,transparent,#000 55%);mask:linear-gradient(to right,transparent,#000 55%);transition:opacity .15s}
-/* Dark theme: the same faded picture, with its white background taken out (the #nowhite filter on /sets) */
-:root:not([data-theme="light"]) .tile .tp{display:block;filter:url(#nowhite);opacity:.55}
-:root:not([data-theme="light"]) .tile:hover .tp{opacity:.8}
-:root:not([data-theme="light"]) .tile .cn{max-width:72%}
-:root[data-theme="light"] .tile .tp{display:block;mix-blend-mode:multiply;opacity:.45}
-:root[data-theme="light"] .tile:hover .tp{opacity:.7}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .tp{display:block;mix-blend-mode:multiply;opacity:.45}:root:not([data-theme="dark"]) .tile:hover .tp{opacity:.7}}
+:root[data-theme="light"] .tile .cn{max-width:64%}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .cn{max-width:64%}}
+.tile .tp{position:absolute;right:-6px;top:50%;width:38%;height:120%;transform:translateY(-50%);object-fit:contain;display:none;pointer-events:none;-webkit-mask:linear-gradient(to right,transparent 5%,#000 70%);mask:linear-gradient(to right,transparent 5%,#000 70%);transition:opacity .15s}
+:root[data-theme="light"] .tile .tp{display:block;mix-blend-mode:multiply;opacity:.32}
+:root[data-theme="light"] .tile:hover .tp{opacity:.55}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .tile .tp{display:block;mix-blend-mode:multiply;opacity:.32}:root:not([data-theme="dark"]) .tile:hover .tp{opacity:.55}}
 @media (max-width:760px){
   .setgrid{grid-template-columns:1fr}
   .pic{min-height:200px}
