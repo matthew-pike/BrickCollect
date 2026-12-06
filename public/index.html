@@ -1037,9 +1037,9 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
   </section>
   <section class="stats" aria-label="Collection summary">
     <div class="stat"><span class="k"><span id="kOwned">Complete sets</span><button type="button" class="tip" data-tip="How many of the sets in view you own, in any condition. Pick a brand, theme or subtheme to see how complete that range is. Extra copies of a set don&#x27;t count twice." aria-label="What is this?">i</button></span><span class="v" id="sOwned">0</span><div class="bar"><i id="sBar"></i></div><span class="s" id="sPct">Across your whole collection</span></div>
-    <div class="stat"><span class="k">Remaining<button type="button" class="tip" data-tip="Sets in view you don&#x27;t own yet. Minifigures that come with a set you own count as owned." aria-label="What is this?">i</button></span><span class="v accent" id="sRemain">—</span><span class="s" id="sRemainS">Pick a theme to see the gap</span></div>
-    <div class="stat"><span class="k">To complete<button type="button" class="tip" data-tip="What the sets in view you don&#x27;t own yet would cost at the average used or new price, in your currency. Sets without a price yet aren&#x27;t included." aria-label="What is this?">i</button><span class="seg" role="group" aria-label="Price"><button data-need="used" aria-pressed="true">Used</button><button data-need="new" aria-pressed="false">New</button></span></span><span class="v good" id="sNeed">—</span><span class="s" id="sNeedS">Pick a theme to see the cost</span></div>
-    <div class="stat"><span class="k">Collection value<button type="button" class="tip" data-tip="What everything you own is worth: new copies at the new price, used and incomplete copies at the used price, times how many copies you have." aria-label="What is this?">i</button></span><span class="v violet" id="sValU">$0.00</span><span class="s" id="sValUs">By each item’s condition</span></div>
+    <div class="stat"><span class="k"><span id="kRemain">Remaining</span><button type="button" class="tip" data-tip="Sets in view you don&#x27;t own yet. Minifigures that come with a set you own count as owned." aria-label="What is this?">i</button></span><span class="v accent" id="sRemain">—</span><span class="s" id="sRemainS">Pick a theme to see the gap</span></div>
+    <div class="stat"><span class="k"><span id="kNeed">To complete</span><button type="button" class="tip" data-tip="What the sets in view you don&#x27;t own yet would cost at the average used or new price, in your currency. Sets without a price yet aren&#x27;t included." aria-label="What is this?">i</button><span class="seg" role="group" aria-label="Price"><button data-need="used" aria-pressed="true">Used</button><button data-need="new" aria-pressed="false">New</button></span></span><span class="v good" id="sNeed">—</span><span class="s" id="sNeedS">Pick a theme to see the cost</span></div>
+    <div class="stat"><span class="k"><span id="kVal">Collection value</span><button type="button" class="tip" data-tip="What everything you own is worth: new copies at the new price, used and incomplete copies at the used price, times how many copies you have." aria-label="What is this?">i</button></span><span class="v violet" id="sValU">$0.00</span><span class="s" id="sValUs">By each item’s condition</span></div>
   </section>
 
 
@@ -2298,6 +2298,27 @@ function paintSoldSum() {
   el.innerHTML = src.length ? `<span><b>${src.length.toLocaleString()}</b> ${noun}</span><span><b>${copies.toLocaleString()}</b> ${copies === 1 ? 'copy' : 'copies'}</span><span class="ask" title="The total of your sold prices">Sold for <b>${fmt(got)}</b></span>${extra ? `<small>(${extra})</small>` : ''}` : '';
   return src.length ? `${src.length.toLocaleString()} ${noun} · Sold for ${fmt(got)}` : '';
 }
+// /wanted: the four cards count only what's on your Wanted list (and not owned), in view.
+function paintWantStats(pool, isScoped, noun, sum, nm) {
+  const wl = pool.filter(x => wanted(x) && !has(x)), n = v => v.toLocaleString();
+  const lab = (id, t, tip) => { const k = $(id); k.textContent = t; const b = k.closest('.k')?.querySelector('.tip'); if (b) b.dataset.tip = tip; };
+  const where = isScoped ? 'in view' : 'on your Wanted list';
+  lab('kOwned', 'Wanted', `How many ${noun} you've starred and don't own yet${isScoped ? ', in view' : ''}.`);
+  $('sOwned').textContent = n(wl.length); $('sBar').style.width = '0%';
+  $('sPct').textContent = wl.length ? `${noun[0].toUpperCase() + noun.slice(1)} ${where}` : `Star ${noun} to add them here`;
+  const soon = wl.filter(x => retState(x) === 'S').length, gone = wl.filter(x => retState(x) === 'R').length;
+  lab('kRemain', 'Retiring soon', 'Wanted items the brand plans to retire soon. Get them before the price goes up.');
+  $('sRemain').textContent = n(soon); $('sRemainS').textContent = gone ? `${n(gone)} already retired` : soon ? 'Get them while they’re in stores' : 'Nothing retiring soon';
+  const unP = wl.filter(x => (nm === 'new' ? newOr(info(x.n)) : info(x.n).used) == null).length;
+  lab('kNeed', 'Total cost', `What everything ${where} would cost at the average used or new price, in your currency. Items without a price aren't counted.`);
+  $('sNeed').innerHTML = wl.length ? `${money(sum(wl, nm))} <small>${cur()}</small>` : '—';
+  $('sNeedS').textContent = !wl.length ? 'Nothing wanted yet' : unP ? `At ${nm} prices · ${n(unP)} unpriced` : `At ${nm} prices`;
+  const fs = wl.filter(x => fsCount(x) > 0);
+  lab('kVal', 'For sale by collectors', 'Wanted items that BrickCollect collectors have on their shared sale or trade lists. Use the For sale switch to see just those.');
+  $('sValU').textContent = n(fs.length);
+  $('sValUs').textContent = fs.length ? `Cost ${money(sum(fs, nm))} at ${nm} prices` : 'None right now';
+}
+
 function render() {
   if (WANT_PAGE) listView = 'wanted';
   if (sort.key === 'myprice' && listView !== 'sale') sort = { key: 'year', dir: 'desc' }; // Your price is only a column in the Sale or trade list
@@ -2380,6 +2401,7 @@ function render() {
     document.querySelectorAll('.pctchip').forEach(b => b.setAttribute('aria-pressed', String(ok ? Number(b.dataset.pct) === pct : b.dataset.pct === '100')));
     $('sValUs').textContent = ok ? `At ${pct}%: ${money(vc * pct / 100)}` : (ownedIn.length ? `${byCond.new} new · ${byCond.used} used · ${byCond['used-inc']} incomplete` : 'By each item’s condition');
   }
+  if (WANT_PAGE) paintWantStats(isScoped ? list.filter(inScope) : list, isScoped, noun, sum, nm);
 
   renderInsights();
 
