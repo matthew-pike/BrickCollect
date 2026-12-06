@@ -1390,7 +1390,7 @@ if (WANT_PAGE) {
   listView = 'wanted'; document.body.classList.add('wantpage'); sort = prefs.wantSort || { key: 'best', dir: 'asc' };
   [['best:asc', 'Cheapest first'], ['retsoon:asc', 'Retiring soonest'], ['save:desc', 'Biggest saving vs RRP']].reverse().forEach(([k, l]) => $('sortSel')?.add(new Option(l, k), 0)); document.title = 'Wanted list · BrickCollect';
   const ph = document.querySelector('.pagehead');
-  if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/collection">My collection</a><span class="sep">›</span><span>Wanted list</span></nav><h2 class="pg-h1">Wanted list</h2>';
+  if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span>Wanted list</span></nav><h2 class="pg-h1">Wanted list</h2>';
 }
 // The About panel stays closed unless the visitor opens it with the (i) button.
 
