@@ -1,28 +1,80 @@
 {
  "deals": [
   {
+   "id": "myer-dec-2026-star-wars-smart-play",
+   "title": "LEGO Star Wars SMART Play sets on special at Myer",
+   "store": "Myer",
+   "url": "https://www.myer.com.au/p/lego-star-wars-tm-smart-play-mos-eisley-cantina-75425",
+   "sets": [
+    { "n": "75420", "price": 35, "was": 59.99 },
+    { "n": "75422", "price": 59, "was": 99.99 },
+    { "n": "75425", "price": 77, "was": 129.99 },
+    { "n": "75423", "price": 119.99, "was": 149.99 },
+    { "n": "75427", "price": 169, "was": 249.99 }
+   ],
+   "ends": "2026-12-13",
+   "note": "Online at Myer, 20-42% off until Sunday 13 Dec. The Pokémon SMART Play and Millennium Falcon cuts in the same sale already ended 6 Dec.",
+   "source": { "title": "OzBargain: Myer LEGO SMART Play markdowns (5 Dec)", "url": "https://www.ozbargain.com.au/node/987526" },
+   "found": "2026-12-07"
+  },
+  {
+   "id": "amazon-au-dec-2026-75427",
+   "title": "LEGO Star Wars Throne Room Duel & A-Wing on special at Amazon Australia",
+   "store": "Amazon Australia",
+   "url": "https://www.amazon.com.au/dp/B0FPXRW6LL",
+   "sets": [
+    { "n": "75427", "price": 129, "was": 249.99 }
+   ],
+   "note": "Delivered price, about 48% off RRP. No end date given; Amazon prices can change at any time.",
+   "source": { "title": "OzBargain: 75427 at Amazon AU (7 Dec)", "url": "https://www.ozbargain.com.au/node/987747" },
+   "found": "2026-12-07"
+  },
+  {
+   "id": "bigw-dec-2026-60494",
+   "title": "LEGO City Dump Truck & Front End Loader on special at Big W",
+   "store": "Big W",
+   "url": "https://www.bigw.com.au/product/lego-city-dump-truck-front-end-loader-60494/p/6061853",
+   "sets": [
+    { "n": "60494", "price": 99 }
+   ],
+   "note": "Online, click and collect or in store. Usual price not confirmed.",
+   "source": { "title": "OzBargain: Big W 60494 (5 Dec)", "url": "https://www.ozbargain.com.au/node/987443" },
+   "found": "2026-12-07"
+  },
+  {
    "id": "lego-au-dec-2026-bluey",
    "title": "LEGO Bluey sets 30% off at LEGO.com Australia",
    "store": "LEGO.com Australia",
-   "url": "https://www.lego.com/en-au/product/blueys-family-house-with-memory-game-10459",
+   "url": "https://www.lego.com/en-au/page/lego-offers-promotions",
    "sets": [
-    {
-     "n": "10459",
-     "price": 69.99,
-     "was": 99.99
-    },
-    {
-     "n": "11201",
-     "price": 20.99,
-     "was": 29.99
-    }
+    { "n": "11201", "price": 20.99, "was": 29.99 },
+    { "n": "10458", "price": 27.99, "was": 39.99 }
    ],
-   "note": "Online at LEGO.com, 30% off; still marked down after Cyber Monday ended, so it may finish without notice. Playground set: https://www.lego.com/en-au/product/playground-fun-with-bluey-and-chloe-11201",
-   "source": {
-    "title": "LEGO.com Australia deals page (checked 4 Dec)",
-    "url": "https://www.lego.com/en-au/cyber-monday-deals"
-   },
-   "found": "2026-12-04"
+   "note": "Online at LEGO.com, 30% off with no end date shown. Bluey's Family House (10459) is no longer listed in the sale.",
+   "source": { "title": "LEGO.com Australia offers page (checked 6 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
+   "found": "2026-12-07"
+  },
+  {
+   "id": "lego-au-dec-2026-sale-sets",
+   "title": "Retiring and seasonal sets 30-40% off at LEGO.com Australia",
+   "store": "LEGO.com Australia",
+   "url": "https://www.lego.com/en-au/page/lego-offers-promotions",
+   "sets": [
+    { "n": "10340", "price": 118.99, "was": 169.99 },
+    { "n": "40743", "price": 48.99, "was": 69.99 },
+    { "n": "80118", "price": 77.99, "was": 129.99 },
+    { "n": "77077", "price": 89.99, "was": 149.99 },
+    { "n": "77076", "price": 53.99, "was": 89.99 },
+    { "n": "40791", "price": 55.99, "was": 79.99 },
+    { "n": "40802", "price": 27.99, "was": 39.99 },
+    { "n": "40814", "price": 34.99, "was": 49.99 },
+    { "n": "75636", "price": 34.99, "was": 49.99 },
+    { "n": "40884", "price": 27.99, "was": 39.99 },
+    { "n": "43033", "price": 27.99, "was": 39.99 }
+   ],
+   "note": "Online at LEGO.com, real price cuts (30%, or 40% on the Fortnite and Fortune Firecracker sets), no end date shown; several are retiring soon.",
+   "source": { "title": "LEGO.com Australia offers page (checked 6 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
+   "found": "2026-12-07"
   }
  ]
 }
