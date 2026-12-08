@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BrickCollect Market · Buy LEGO and brick sets from collectors</title>
-<meta name="description" content="Buy LEGO and other brick sets from collectors. Pay with PayPal, posted with Australia Post.">
+<meta name="description" content="Buy LEGO and other brick sets from collectors. Send the seller your list, pay by PayPal, posted with Australia Post.">
 <meta property="og:site_name" content="BrickCollect">
 <meta property="og:title" content="BrickCollect Market">
-<meta property="og:description" content="Buy LEGO and other brick sets from collectors. Pay with PayPal, posted with Australia Post.">
+<meta property="og:description" content="Buy LEGO and other brick sets from collectors. Send the seller your list, pay by PayPal, posted with Australia Post.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://brickcollect.app/market">
 <meta property="og:url" content="https://brickcollect.app/market">
@@ -109,7 +109,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer
 .msg{margin-top:10px;font-size:13px;color:var(--coral)}
 .msg.ok{color:var(--good)}
 .fine{margin-top:10px;color:var(--faint);font-size:12px}
-#paypal{margin-top:12px;min-height:10px}
+.send{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.send .btn{flex:1 1 auto;justify-content:center;text-align:center}
 .empty{color:var(--muted);font-size:13.5px}
 .done h3{margin:0 0 6px;font-size:17px;font-weight:500;color:var(--good)}
 footer.bot{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:12.5px}
@@ -135,10 +136,9 @@ footer.bot .grow{flex:1 1 300px}
 </div></header>
 
 <main class="wrap">
-  <p class="test" id="test" hidden>Test mode: payments use PayPal’s sandbox. No real money changes hands.</p>
-  <section class="hero">
+    <section class="hero">
     <h1>BrickCollect Market</h1>
-    <p>Sets and minifigures from collectors’ BrickCollect lists. Pay securely with PayPal (PayPal Buyer Protection applies), posted with Australia Post within Australia.</p>
+    <p>Sets and minifigures from collectors’ BrickCollect lists. Add what you’d like, see the postage, and send the seller your request. They’ll confirm and send you a PayPal payment request. Posted with Australia Post within Australia.</p>
     <p class="sellnote">Selling? Mark your sets in <a href="/collection#sell">Sell or trade</a>, or open <a href="/selling">My sale or trade list</a>.</p>
   </section>
   <div class="tools" id="tools" hidden>
@@ -194,7 +194,6 @@ footer.bot .grow{flex:1 1 300px}
 
   async function load() {
     try { data = await api('list'); } catch { $('state').textContent = 'Couldn’t load the Market. Check your connection and try again.'; return; }
-    $('test').hidden = data.env === 'live';
     if (!data.items.length) { $('state').textContent = 'Nothing for sale right now. Check back soon.'; return; }
     const brands = [...new Set(data.items.map(x => x.b).filter(Boolean))].sort((a, b) => (a === 'LEGO' ? -1 : b === 'LEGO' ? 1 : a.localeCompare(b)));
     $('brands').innerHTML = brands.length > 1 ? [`<button class="chip" type="button" data-b="" aria-pressed="true">All brands</button>`, ...brands.map(b => `<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`)].join('') : '';
@@ -263,15 +262,16 @@ footer.bot .grow{flex:1 1 300px}
       <div class="opts" id="opts">${options ? options.map(o => `<label class="opt"><input type="radio" name="svc" value="${esc(o.code)}" ${o.code === service ? 'checked' : ''}><span>${esc(o.name)}</span><span>${esc(fmt(o.price))}</span></label>`).join('') : ''}</div>
       <div class="tot"><span>Items</span><span>${esc(fmt(items))}</span></div>
       <div class="tot"><span>Postage</span><span>${opt ? esc(fmt(opt.price)) : '—'}</span></div>
-      <div class="tot big"><span>Total</span><span>${opt ? esc(fmt(items + opt.price)) : '—'}</span></div>
+      <div class="tot big"><span>Estimated total</span><span>${opt ? esc(fmt(items + opt.price)) : '—'}</span></div>
       <div class="msg" id="msg" hidden></div>
-      <div id="paypal"></div>
-      <p class="fine">You pay the seller through PayPal. Use the same postcode at PayPal as above, or the postage may differ.</p>`;
+      ${opt && cart.every(itemOf) ? `<div class="send"><a class="btn primary" id="sendReq" href="${esc(mailto(opt))}">Email my request to the seller</a><button class="btn" type="button" id="copyReq">Copy request</button></div>` : ''}
+      <p class="fine">This is an estimate. The seller confirms what’s available and the final postage, then sends you a PayPal payment request. Nothing is paid until then.</p>`;
     const pc = $('pc');
     pc.addEventListener('input', () => { pc.value = pc.value.replace(/\D/g, '').slice(0, 4); if (pc.value.length === 4 && pc.value !== postcode) { postcode = pc.value; try { localStorage.setItem('bc-market-postcode', postcode); } catch { /* ignore */ } quote(); } });
     $('opts').addEventListener('change', e => { service = e.target.value; paintCart(); });
     if (postcode.length === 4 && !options) quote();
-    if (opt && cart.every(itemOf)) mountPaypal();
+    const sr = $('sendReq'); if (sr) sr.addEventListener('click', () => track('market_request', { total: items + opt.price }));
+    const cr = $('copyReq'); if (cr) cr.addEventListener('click', async () => { try { await navigator.clipboard.writeText(requestText(opt)); toast('Request copied. Paste it into an email to ' + sellerOf().email); } catch { toast('Couldn’t copy. Use the email button instead.'); } });
   }
   const say = (t, ok) => { const m = $('msg'); if (!m) return toast(t); m.textContent = t; m.className = ok ? 'msg ok' : 'msg'; m.hidden = !t; };
 
@@ -282,40 +282,13 @@ footer.bot .grow{flex:1 1 300px}
   }
   async function refresh() { try { data = await api('list'); paintGrid(); paintCart(); } catch { /* keep what we have */ } }
 
-  function loadPaypal() {
-    if (ppReady) return ppReady;
-    ppReady = new Promise((ok, fail) => {
-      const s = document.createElement('script');
-      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(data.clientId)}&currency=AUD&intent=capture&components=buttons&disable-funding=paylater`;
-      s.onload = ok; s.onerror = () => { ppReady = null; fail(new Error('PayPal didn’t load.')); };
-      document.head.append(s);
-    });
-    return ppReady;
+  const sellerOf = () => data.sellers.find(x => x.id === cart[0]?.s) || { email: 'brickcollectapp@gmail.com' };
+  function requestText(opt) {
+    const items = cart.reduce((t, l) => t + l.p * l.q, 0);
+    const lines = cart.map(l => { const x = itemOf(l); return `- ${l.q} × ${x ? `${x.n} ${x.nm}` : l.x} (${COND[l.c] || l.c}) at ${fmt(l.p)}`; });
+    return `Hi${sellerOf().name ? ' ' + sellerOf().name : ''},\n\nI'd like to buy these from your BrickCollect Market list:\n\n${lines.join('\n')}\n\nItems: ${fmt(items)}\nPostage estimate (${opt.name} to ${postcode}): ${fmt(opt.price)}\nEstimated total: ${fmt(items + opt.price)}\n\nPlease confirm and send me a PayPal payment request.\n\nMy name:\nMy postal address:\n\nThanks!`;
   }
-  async function mountPaypal() {
-    const box = $('paypal'); if (!box || !data.clientId) return;
-    try { await loadPaypal(); } catch (e) { say(e.message + ' Refresh to try again.'); return; }
-    if (!$('paypal') || $('paypal').childElementCount) return;
-    window.paypal.Buttons({
-      style: { layout: 'vertical', label: 'pay', height: 42 },
-      createOrder: async () => {
-        say('');
-        try { const r = await api('order', { cart, postcode, service }); track('market_checkout', { total: cart.reduce((t, l) => t + l.p * l.q, 0) }); return r.id; }
-        catch (e) { say(e.message); if (e.code === 'changed' || e.code === 'sold') refresh(); throw e; }
-      },
-      onApprove: async (d, actions) => {
-        say('Finishing your payment…', true);
-        try {
-          const r = await api('capture', { id: d.orderID });
-          if (r.retry) return actions.restart();
-          done = r.order; cart = []; options = null; saveCart(); paintCart(); refresh();
-          track('market_paid', { value: done.total, currency: 'AUD' });
-        } catch (e) { say(e.message); }
-      },
-      onCancel: () => say('Payment cancelled. Your cart is still here.'),
-      onError: e => { console.warn(e); say('PayPal had a problem. Try again.'); },
-    }).render('#paypal');
-  }
+  const mailto = opt => `mailto:${sellerOf().email}?subject=${encodeURIComponent('BrickCollect Market request')}&body=${encodeURIComponent(requestText(opt))}`;
 
   $('cartBody').addEventListener('click', e => {
     const t = e.target.closest('[data-inc],[data-dec],[data-rm]'); if (!t) return;

@@ -4,6 +4,9 @@
 //   private/market = { sellers: { <shopId>: { from: '2444', payee: 'seller@paypal.email' (optional) } }, flat: 15 }
 //   from  = the seller's sending postcode. payee = whose PayPal gets the money (live only; blank = the PayPal app's own account).
 //   flat  = postage when Australia Post can't be reached (AUD, default 15).
+//   email = where buyers' requests go (default brickcollectapp@gmail.com).
+// Buyers send the seller a request with an estimated total; the seller replies with a PayPal request.
+// The PayPal checkout routes (order, capture) are kept but not used by the page.
 // Secrets/params: PAYPAL_CLIENT_ID, PAYPAL_SECRET, PAYPAL_ENV ('sandbox' | 'live'), AUSPOST_KEY.
 //
 // Sold copies: the seller's list is republished from their collection, so a sale can't just edit shops/<id>.
@@ -154,7 +157,7 @@ async function list() {
   for (const sid of Object.keys(cfg.sellers)) {
     const shop = (await fs.doc(`shops/${sid}`).get()).data();
     if (!shop || (shop.cur || 'AUD') !== 'AUD') continue;
-    sellers.push({ id: sid, name: shop.name || '', place: shop.place || '' });
+    sellers.push({ id: sid, name: shop.name || '', place: shop.place || '', email: cfg.sellers[sid].email || 'brickcollectapp@gmail.com' });
     for (const r of available(shop, sid, entries)) if (r.avail > 0 && r.p > 0)
       items.push({ s: sid, x: String(r.x || r.n), n: r.n, k: r.k, b: r.b, nm: r.nm, y: r.y, pc: r.pc, th: r.th, im: r.im, c: r.c, d: r.d, p: r.p, avail: r.avail });
   }
