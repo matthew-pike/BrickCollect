@@ -50,18 +50,24 @@ export function available(shop, sid, entries, skip) {
   });
 }
 
-/* ---------- parcel size from what's in the cart ---------- */
-// Rough box per item from its piece count (sets) or a small padded bag (minifigures), stacked, plus packing.
+/* ---------- parcel size and weight from what's in the cart ---------- */
+// Weight: a boxed set is about 0.2 kg + 1.3 g per piece; a minifigure 30 g; plus 200 g of packing.
+// Size (only matters over 5 kg): rough box per set from its piece count, stacked.
 export function parcel(lines) {
-  let L = 0, W = 0, H = 0, kg = 0.3;
+  let L = 0, W = 0, H = 0, kg = 0.2;
   for (const l of lines) for (let i = 0; i < l.q; i++) {
     const pc = l.pc || 0;
-    const [bl, bw, bh, bkg] = l.k === 'm' ? [12, 8, 3, 0.05]
-      : pc < 150 ? [26, 19, 6, 0.25] : pc < 500 ? [38, 26, 7, 0.6] : pc < 1200 ? [48, 38, 9, 1.3] : pc < 2500 ? [58, 48, 12, 2.6] : [70, 50, 16, 4.5];
-    L = Math.max(L, bl); W = Math.max(W, bw); H += bh; kg += bkg;
+    if (l.k === 'm') { kg += 0.03; L = Math.max(L, 12); W = Math.max(W, 8); H += 2; continue; }
+    kg += 0.2 + pc * 0.0013;
+    const [bl, bw, bh] = pc < 150 ? [19, 14, 5] : pc < 500 ? [28, 19, 6] : pc < 1200 ? [38, 26, 7] : pc < 2500 ? [48, 38, 9] : [58, 48, 14];
+    L = Math.max(L, bl); W = Math.max(W, bw); H += bh;
   }
   return { length: L + 4, width: W + 4, height: Math.min(H + 4, 105), weight: Math.round(kg * 100) / 100 };
 }
+// Australia Post's fixed national prices up to 5 kg (cents): [max kg, Parcel Post, Express Post].
+// Matt's figures, 8 Dec 2026. Change here when Australia Post changes its prices.
+export const TIERS = [[0.25, 1020, 1320], [0.5, 1170, 1520], [1, 1600, 2000], [3, 2025, 2475], [5, 2445, 3295]];
+export const tierFor = kg => TIERS.find(t => kg <= t[0]) || null;
 
 /* ---------- Australia Post (Postage Assessment Calculator) ---------- */
 const SERVICES = { AUS_PARCEL_REGULAR: 'Parcel Post', AUS_PARCEL_EXPRESS: 'Express Post' };
@@ -81,7 +87,9 @@ async function auspost(from, to, p) {
   } catch (e) { console.log('auspost failed', e.message); return null; }
 }
 async function postageOptions(seller, flat, to, lines) {
-  const p = parcel(lines);
+  const p = parcel(lines), t = tierFor(p.weight);
+  // Up to 5 kg: the fixed national prices. Over 5 kg: Australia Post's live price by distance and size.
+  if (t) return [{ code: 'AUS_PARCEL_REGULAR', name: 'Parcel Post', price: t[1] }, { code: 'AUS_PARCEL_EXPRESS', name: 'Express Post', price: t[2] }];
   const ap = seller.from ? await auspost(seller.from, to, p) : null;
   return ap || [{ code: 'FLAT', name: 'Standard post', price: cents(flat) }];
 }
