@@ -237,7 +237,7 @@ footer.bot .grow{flex:1}
 
   function money(p) {
     if (!(p > 0)) return null;
-    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: shop.cur || 'AUD' }).format(p); }
+    try { const c = shop.cur || 'AUD'; return new Intl.NumberFormat(c === 'AUD' ? 'en-AU' : undefined, { style: 'currency', currency: c }).format(p); }
     catch { return `${(shop.cur || '')} ${p.toFixed(2)}`; }
   }
   const isUrl = s => /^https?:\/\/[^\s]+$/i.test(s);
@@ -260,7 +260,7 @@ footer.bot .grow{flex:1}
   }
   // "Ask about this": copies a ready message, then opens the seller's contact (Instagram can't pre-fill a message).
   async function ask(it) {
-    const msg = `Hi! Is ${it.nm} (${it.n}, ${COND[it.c] || it.c}) from your BrickCollect store still available?`;
+    const msg = `Hi! Is ${it.nm} (${it.n}, ${COND[it.c] || it.c}) from your BrickCollect store still available, and what's your price?`;
     const c = (shop.contact || '').trim();
     track('sale_contact', { how: shop.ig ? 'instagram' : isMail(c) ? 'email' : isUrl(c) ? 'link' : 'text', from: 'item' });
     if (!shop.ig && isMail(c)) { location.href = `mailto:${c}?subject=${encodeURIComponent(`${it.nm} (${it.n})`)}&body=${encodeURIComponent(msg)}`; return; }
@@ -343,7 +343,7 @@ footer.bot .grow{flex:1}
           <span class="line"><span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}</span>
         </div>
         <div class="lprice">${m ? `<span class="price">${esc(m)}</span>` : '<span class="price ask">Ask for price</span>'}${x.q > 1 ? `<span class="q">× ${x.q} available</span>` : ''}</div>
-        <span class="lbtns">${addBtn(x, i)}<button class="btn mini" type="button" data-ask="${i}">Ask about this</button></span>
+        <span class="lbtns">${addBtn(x, i)}${x.p > 0 && mc ? '' : `<button class="btn mini" type="button" data-ask="${i}">Ask for price</button>`}</span>
       </div>`;
     }).join('');
     else $('grid').innerHTML = rows.map((x, i) => {
@@ -356,7 +356,7 @@ footer.bot .grow{flex:1}
           ${x.th || x.pc ? `<span class="th">${esc([x.th, x.pc ? `${Number(x.pc).toLocaleString()} pieces` : ''].filter(Boolean).join(' · '))}</span>` : ''}
           <span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>
           ${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}
-          <div class="foot">${m ? `<span class="price">${esc(m)}</span>` : '<span class="price ask">Ask for price</span>'}<span class="lbtns">${addBtn(x, i)}<button class="btn mini" type="button" data-ask="${i}">Ask about this</button></span></div>
+          <div class="foot">${m ? `<span class="price">${esc(m)}</span>` : '<span class="price ask">Ask for price</span>'}<span class="lbtns">${addBtn(x, i)}${x.p > 0 && mc ? '' : `<button class="btn mini" type="button" data-ask="${i}">Ask for price</button>`}</span></div>
         </div></article>`;
     }).join('');
     $('grid').querySelectorAll('img').forEach(im => im.addEventListener('error', () => { im.replaceWith(Object.assign(document.createElement('span'), { className: 'ph', textContent: 'No picture' })); }, { once: true }));
