@@ -61,7 +61,8 @@ header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
 .mkbar{display:flex;justify-content:flex-end;gap:8px;margin:12px 0 4px}
 .btn.mini{padding:5px 10px;font-size:13px}
 .cartbtn .n,#cartBtn .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;min-width:20px;text-align:center}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0;position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;box-shadow:0 6px 8px -8px rgba(0,0,0,.25)}
+#cartBtn{margin-left:auto}
 .inp,select{background:var(--panel);border:1px solid var(--line-2);color:var(--fg);border-radius:8px;padding:8px 12px;font:inherit}
 .tools .inp{flex:1 1 260px}
 select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238693ae' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
@@ -148,7 +149,6 @@ footer.bot .grow{flex:1 1 300px}
     <p class="sellnote">Selling? Mark your sets in <a href="/collection#sell">Sell or trade</a>, or open <a href="/selling">My store</a>.</p>
   </section>
   <!-- market:start -->
-  <div class="mkbar"><a class="btn mini" href="/selling">My store</a><button class="btn primary mini" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button></div>
   <section class="storesWrap" id="storesWrap" hidden>
     <div class="sh"><h2>Stores</h2><span class="count" id="storeCount"></span></div>
     <div class="stores" id="stores"></div>
@@ -164,7 +164,8 @@ footer.bot .grow{flex:1 1 300px}
       <option value="name">Name</option>
     </select>
     <div class="chips" id="brands"></div>
-    <span class="count" id="count"></span>
+    <span class="count" id="count" hidden></span>
+    <button class="btn primary" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button>
   </div>
   <div class="state" id="state">Loading the Market…</div>
   <div id="layout" hidden>
@@ -201,6 +202,8 @@ footer.bot .grow{flex:1 1 300px}
     const brands = [...new Set(data.items.map(x => x.b).filter(Boolean))].sort((a, b) => (a === 'LEGO' ? -1 : b === 'LEGO' ? 1 : a.localeCompare(b)));
     $('brands').innerHTML = brands.length > 1 ? [`<button class="chip" type="button" data-b="" aria-pressed="true">All brands</button>`, ...brands.map(b => `<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`)].join('') : '';
     paintStores();
+    const nI = data.items.reduce((t, x) => t + (x.avail || 1), 0), nS = data.sellers.length;
+    if ($('mkTotal')) $('mkTotal').textContent = `${nI.toLocaleString()} ${nI === 1 ? 'listing' : 'listings'} · ${nS} ${nS === 1 ? 'store' : 'stores'}`;
     $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false; $('storesWrap').hidden = false;
     $('cartN').textContent = cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
   }
@@ -226,6 +229,7 @@ footer.bot .grow{flex:1 1 300px}
     const st = store && sellerOf(store);
     $('listH').textContent = st ? (st.store || (st.name ? st.name + '’s store' : 'This store')) : 'All listings';
     $('count').innerHTML = `<b>${rows.length.toLocaleString()}</b> ${rows.length === 1 ? 'listing' : 'listings'}`;
+    $('count').hidden = rows.length === data.items.length;
     $('none').hidden = rows.length > 0;
     $('grid').innerHTML = rows.map(x => {
       const cc = x.c === 'new' ? 'new' : x.c === 'used-inc' ? 'inc' : '', inCart = cart.has(x), s = sellerOf(x.s);
