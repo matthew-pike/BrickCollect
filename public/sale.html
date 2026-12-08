@@ -130,9 +130,6 @@ footer.bot .grow{flex:1}
   .lrow .btn{grid-column:2 / 4;justify-self:start}
   .linfo .desc{font-size:12px}
 }
-.minebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 0;padding:10px 12px 10px 16px;border:1px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--panel));font-size:14px}
-.minebar b{font-weight:500}
-.minebar .mbtns{display:flex;gap:8px}
 #mcHead .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px}
 .mklink{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
 .lbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -292,10 +289,6 @@ footer.bot .grow{flex:1}
     $('state').hidden = true; $('list').hidden = false;
     if (shop.idx) $('robotsMeta')?.remove();
     setupCart();
-    // From My sale or trade list (/selling): this is your own page, as buyers see it.
-    let seen = false; try { seen = localStorage.getItem('bc-minebar') === '1'; } catch { /* ignore */ }
-    if (MINE && !seen && !$('mineBar')) { const b = document.createElement('div'); b.id = 'mineBar'; b.className = 'minebar'; b.innerHTML = '<span><b>This is your store</b>, as buyers see it.</span><span class="mbtns"><a class="btn" href="/collection#sell">Edit in My collection</a><button class="btn" type="button" id="mineX" aria-label="Don’t show this again">Got it</button></span>'; $('main').prepend(b);
-      $('mineX').onclick = () => { b.remove(); try { localStorage.setItem('bc-minebar', '1'); } catch { /* ignore */ } }; }
     if (!items.length) { $('grid').innerHTML = ''; $('none').hidden = false; $('none').textContent = 'Nothing listed right now. Check back later.'; $('q').parentElement.hidden = true; return; }
     // ?q=75192 (from "For sale by collectors" in someone's Wanted list) opens the list searched for that set.
     const q0 = new URLSearchParams(location.search).get('q');
