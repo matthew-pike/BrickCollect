@@ -20,8 +20,6 @@
 .mc-send .btn{flex:1 1 auto;justify-content:center;text-align:center}
 .mc-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:13.5px;z-index:50}
 /* Drawer on store pages (/sale/<id>) */
-.mc-fab{position:fixed;right:18px;bottom:18px;z-index:41;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.mc-fab .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px}
 .mc-drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:43;padding:16px;overflow:auto;transform:translateX(105%);transition:transform .2s}
 .mc-drawer.open{transform:none}
 .mc-drawer h2{margin:0 0 10px;font-size:18px;font-weight:500;display:flex;justify-content:space-between;align-items:center}

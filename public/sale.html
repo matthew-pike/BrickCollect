@@ -172,7 +172,6 @@ footer.bot .grow{flex:1}
     <div class="promo"><span><b>Collect bricks too?</b> Track your sets free in BrickCollect, find out their value, and open your own store like this one.</span><a class="btn" href="/" id="ctaBottom">Try BrickCollect</a></div>
   </div>
 </main>
-<button class="btn primary mc-fab" id="mcFab" type="button" hidden>Cart<span class="n" id="mcN">0</span></button>
 <div class="mc-scrim" id="mcScrim"></div>
 <aside class="mc-drawer" id="mcDrawer" aria-label="Cart"><h2>Your cart <button class="btn mini" type="button" id="mcClose">Close</button></h2><div id="mcBody"></div></aside>
 
@@ -304,9 +303,8 @@ footer.bot .grow{flex:1}
     seller = seller || { store: shop.store || '', name: shop.name || '', ig: shop.ig || '', email: isMail(shop.contact || '') ? shop.contact : '', link: isUrl(shop.contact || '') ? shop.contact : '' };
     const open = on => { $('mcDrawer').classList.toggle('open', on); $('mcScrim').classList.toggle('open', on); };
     mc = MarketCart({ box: $('mcBody'), items: () => (shop.items || []).filter(x => x.p > 0).map(cartItem), seller: s => (s === id ? seller : null),
-      onChange: () => { $('mcN').textContent = mc.count(); if ($('mcHeadN')) $('mcHeadN').textContent = mc.count(); paintGrid(); } });
-    $('mcN').textContent = mc.count();
-    $('mcFab').onclick = () => open(true); $('mcClose').onclick = $('mcScrim').onclick = () => open(false);
+      onChange: () => { if ($('mcHeadN')) $('mcHeadN').textContent = mc.count(); paintGrid(); } });
+    $('mcClose').onclick = $('mcScrim').onclick = () => open(false);
     $('sContact').innerHTML = `<button class="btn primary" type="button" id="mcHead">Cart <span class="n" id="mcHeadN">${mc.count()}</span></button>`;
     $('mcHead').onclick = () => open(true);
     mc.paint(); paintGrid();
