@@ -83,7 +83,9 @@ export const refreshUsage = onRequest({ timeoutSeconds: 120, invoker: 'public', 
 // BrickCollect Market (/market): list, Australia Post postage, PayPal order and capture. The site reaches it at /api/market/*.
 // Secrets: firebase functions:secrets:set PAYPAL_SECRET (and AUSPOST_KEY). PAYPAL_CLIENT_ID and PAYPAL_ENV are in
 // functions/.env (public values). Sellers and postcodes: private/market (see jobs/market.mjs).
-const MARKET_SECRETS = ['PAYPAL_SECRET', 'AUSPOST_KEY', 'GMAIL_APP_PASSWORD'].map(defineSecret);
+// GMAIL_APP_PASSWORD left out until it's set in Firebase (deploys fail without it); cart requests answer 503 'mail_setup' meanwhile.
+// Once set: add 'GMAIL_APP_PASSWORD' back to this list.
+const MARKET_SECRETS = ['PAYPAL_SECRET', 'AUSPOST_KEY'].map(defineSecret);
 defineString('PAYPAL_CLIENT_ID');
 defineString('PAYPAL_ENV');
 export const market = onRequest({ secrets: MARKET_SECRETS, timeoutSeconds: 30, invoker: 'public', maxInstances: 2 }, marketHandler);
