@@ -60,7 +60,6 @@ button,input,select{font:inherit;color:inherit}
 .hmenu nav{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:210px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);box-shadow:0 12px 32px rgb(0 0 0/.25)}
 .hmenu nav a{padding:10px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-weight:500;font-size:14px}
 .hmenu nav a:hover{background:var(--panel-2);color:var(--accent)}
-.hmenu nav a.hm-admin,.hmenu nav a.hm-admin:hover{color:var(--accent)}
 /* ☰ menu: an icon on each link, and Sign in as a button at the top when signed out */
 .hmenu nav a{display:flex;align-items:center;gap:10px}
 .hmenu nav a>svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);transition:color .15s}
