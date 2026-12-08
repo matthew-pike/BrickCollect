@@ -136,6 +136,11 @@ footer.bot .grow{flex:1}
 #mcHead .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px}
 .mklink{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
 .lbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Store header: the BrickCollect look (gradient, faded studs on the right), same size as before */
+.seller{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel) 60%)}
+.seller::after{content:"";position:absolute;top:0;right:0;bottom:0;width:52%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10' fill='none' stroke='%236b7888' stroke-width='1.6'/%3E%3Cpath d='M11.5 14.5a6.5 6.5 0 0 1 5-4.4' fill='none' stroke='%236b7888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat right 6px top 6px/34px 34px;opacity:.55;-webkit-mask:radial-gradient(ellipse 85% 120% at 100% 0,#000 15%,rgba(0,0,0,.35) 45%,transparent 75%);mask:radial-gradient(ellipse 85% 120% at 100% 0,#000 15%,rgba(0,0,0,.35) 45%,transparent 75%);pointer-events:none}
+.seller > *{position:relative;z-index:1}
 </style>
 <link rel="stylesheet" href="/market-cart.css">
 </head>
