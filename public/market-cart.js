@@ -31,14 +31,13 @@
       const lines = cart.map(l => { const x = itemOf(l); return `- ${l.q} × ${x ? `${x.n} ${x.nm}` : l.x} (${COND[l.c] || l.c}) at ${fmt(l.p)}`; });
       return `Hi${s.name ? ' ' + s.name : ''},\n\nI'd like to buy these from your BrickCollect store${s.store ? ` (${s.store})` : ''}:\n\n${lines.join('\n')}\n\nItems: ${fmt(sum)}\n`
         + (tbc ? `Postage to ${postcode}: please let me know (it's over 5 kg)\n` : `Postage estimate (${opt.name} to ${postcode}): ${fmt(opt.price)}\nEstimated total: ${fmt(sum + opt.price)}\n`)
-        + `\nPlease confirm and let me know how you'd like to be paid.\n\nMy name:\nMy postal address:\n\nThanks!`;
+        + `\nPlease confirm and send me a payment request.\n\nMy name:\nMy postal address:\n\nThanks!`;
     }
     function sendHtml(opt) {
       const s = store();
       if (s.email) return `<a class="btn primary" data-mc="mail" href="mailto:${esc(s.email)}?subject=${encodeURIComponent('BrickCollect Market request')}&body=${encodeURIComponent(text(opt))}">Email my request to the seller</a><button class="btn" type="button" data-mc="copy">Copy request</button>`;
-      const to = s.ig ? `https://ig.me/m/${encodeURIComponent(s.ig)}` : s.link;
-      return `<button class="btn primary" type="button" data-mc="copy">Copy my request</button>${to ? `<a class="btn" data-mc="contact" href="${esc(to)}" target="_blank" rel="noopener nofollow">Contact seller</a>` : ''}`
-        + (s.text ? `<p class="mc-fine">Contact the seller: ${esc(s.text)}</p>` : '');
+      const where = s.ig ? `@${s.ig} on Instagram` : s.link ? s.link : s.text;
+      return `<button class="btn primary" type="button" data-mc="copy">Copy my request</button>` + (where ? `<p class="mc-fine">Send it to the seller: ${esc(where)}</p>` : '');
     }
 
     function paint() {
@@ -58,7 +57,7 @@
         <div class="mc-tot big"><span>Estimated total</span><span>${opt ? esc(fmt(sum + (opt.price || 0))) + (opt.code === 'TBC' ? ' + postage' : '') : '—'}</span></div>
         <div class="mc-msg" hidden></div>
         ${opt && ok ? `<div class="mc-send">${sendHtml(opt)}</div>` : ''}
-        <p class="mc-fine">This is an estimate. The seller confirms what’s available and the final postage, and you arrange payment between you, using a method that protects you.</p>`;
+        <p class="mc-fine">This is an estimate. The seller confirms what’s available and the final postage, then sends you a payment request. Nothing is paid until then.</p>`;
       const pc = box.querySelector('#mcPc');
       pc.addEventListener('input', () => { pc.value = pc.value.replace(/\D/g, '').slice(0, 4); if (pc.value.length === 4 && pc.value !== postcode) { postcode = pc.value; put('bc-market-postcode', postcode); quote(); } });
       if (postcode.length === 4 && !options && !quoting) quote();
@@ -79,7 +78,7 @@
       const t = e.target.closest('[data-inc],[data-dec],[data-rm],[data-mc]'); if (!t) return;
       const opt = options?.find(o => o.code === service);
       if (t.dataset.mc === 'copy') {
-        try { await navigator.clipboard.writeText(text(opt)); const s = store(); toast(s.email ? `Request copied. Paste it into an email to ${s.email}` : 'Request copied. Tap Contact seller and paste it in.'); } catch { toast('Couldn’t copy. Select the text and copy it yourself.'); }
+        try { await navigator.clipboard.writeText(text(opt)); const s = store(); toast(s.email ? `Request copied. Paste it into an email to ${s.email}` : 'Request copied. Paste it into a message to the seller.'); } catch { toast('Couldn’t copy. Select the text and copy it yourself.'); }
         track('market_request', { how: 'copy' }); return;
       }
       if (t.dataset.mc) { track('market_request', { how: t.dataset.mc }); return; }

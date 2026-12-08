@@ -196,7 +196,7 @@ footer.bot .grow{flex:1 1 300px}
   const lkey = l => `${l.s}|${l.x}|${l.c}|${l.p}`;
   let data = null, brand = '', sort = 'brand', store = new URLSearchParams(location.search).get('store') || '';
   const sellerOf = id => data?.sellers.find(x => x.id === id);
-  const cart = MarketCart({ box: $('mcBody'), items: () => data?.items || [], seller: sellerOf, onChange: () => { $('cartN').textContent = $('mcN').textContent = cart.count(); $('mcFab').hidden = !cart.count(); paintGrid(); } });
+  const cart = MarketCart({ box: $('mcBody'), items: () => data?.items || [], seller: sellerOf, onChange: () => { $('cartN').textContent = $('mcN').textContent = cart.count(); paintGrid(); } });
 
   async function load() {
     try { const r = await fetch('/api/market/list'); if (!r.ok) throw 0; data = await r.json(); } catch { $('state').textContent = 'Couldn’t load the Market. Check your connection and try again.'; return; }
@@ -205,7 +205,7 @@ footer.bot .grow{flex:1 1 300px}
     $('brands').innerHTML = brands.length > 1 ? [`<button class="chip" type="button" data-b="" aria-pressed="true">All brands</button>`, ...brands.map(b => `<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`)].join('') : '';
     paintStores();
     $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false; $('storesWrap').hidden = false;
-    $('cartN').textContent = $('mcN').textContent = cart.count(); $('mcFab').hidden = !cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
+    $('cartN').textContent = $('mcN').textContent = cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
   }
 
   function paintStores() {
