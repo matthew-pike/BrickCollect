@@ -132,6 +132,7 @@ footer.bot .grow{flex:1}
 }
 .minebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 0;padding:10px 12px 10px 16px;border:1px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--panel));font-size:14px}
 .minebar b{font-weight:500}
+#mcHead .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px}
 .mklink{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
 .lbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 </style>
@@ -307,9 +308,11 @@ footer.bot .grow{flex:1}
     seller = seller || { name: shop.name || '', ig: shop.ig || '', email: isMail(shop.contact || '') ? shop.contact : '', link: isUrl(shop.contact || '') ? shop.contact : '' };
     const open = on => { $('mcDrawer').classList.toggle('open', on); $('mcScrim').classList.toggle('open', on); };
     mc = MarketCart({ box: $('mcBody'), items: () => (shop.items || []).filter(x => x.p > 0).map(cartItem), seller: s => (s === id ? seller : null),
-      onChange: () => { $('mcN').textContent = mc.count(); $('mcFab').hidden = !mc.count(); paintGrid(); } });
+      onChange: () => { $('mcN').textContent = mc.count(); if ($('mcHeadN')) $('mcHeadN').textContent = mc.count(); $('mcFab').hidden = !mc.count(); paintGrid(); } });
     $('mcN').textContent = mc.count(); $('mcFab').hidden = !mc.count() || mc.store() !== id;
     $('mcFab').onclick = () => open(true); $('mcClose').onclick = $('mcScrim').onclick = () => open(false);
+    $('sContact').innerHTML = `<button class="btn primary" type="button" id="mcHead">Cart <span class="n" id="mcHeadN">${mc.count()}</span></button>`;
+    $('mcHead').onclick = () => open(true);
     mc.paint(); paintGrid();
   }
 
