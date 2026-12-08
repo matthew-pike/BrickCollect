@@ -134,6 +134,16 @@ footer.bot .grow{flex:1}
 .mklink{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
 .lbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
+/* Sticky search bar: header colours, cart on the right, totals as icon boxes */
+.tools{position:sticky;top:0;z-index:30;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel) 60%);box-shadow:0 6px 10px -8px rgba(0,0,0,.3)}
+.tools .inp,.tools select,.tools .views,.tools .pill,#mcHead{height:42px;border-radius:10px;box-sizing:border-box}
+.tools .inp,.tools select{padding-top:0;padding-bottom:0}
+.tools .views button{height:40px;padding:0 12px}
+.tools .count{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.tools .pill{display:inline-flex;align-items:center;gap:7px;padding:0 12px;border:1px solid var(--line-2);background:var(--panel);color:var(--muted);font-size:13.5px;white-space:nowrap}
+.tools .pill b{color:var(--fg);font-weight:500}
+#mcHead{padding:0 16px}
+#mcHead .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;min-width:20px;text-align:center}
 /* Store header: the BrickCollect look (gradient, faded studs on the right), same size as before */
 .seller{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel) 60%)}
 .seller::after{content:"";position:absolute;top:0;right:0;bottom:0;width:52%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10' fill='none' stroke='%236b7888' stroke-width='1.6'/%3E%3Cpath d='M11.5 14.5a6.5 6.5 0 0 1 5-4.4' fill='none' stroke='%236b7888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat right 6px top 6px/34px 34px;opacity:.55;-webkit-mask:radial-gradient(ellipse 85% 120% at 100% 0,#000 15%,rgba(0,0,0,.35) 45%,transparent 75%);mask:radial-gradient(ellipse 85% 120% at 100% 0,#000 15%,rgba(0,0,0,.35) 45%,transparent 75%);pointer-events:none}
@@ -169,6 +179,7 @@ footer.bot .grow{flex:1}
       </div>
       <div class="chips" id="brands"></div>
       <span class="count" id="count"></span>
+      <span id="cartSlot"></span>
     </div>
     <div class="grid" id="grid"></div>
     <p class="empty" id="none" hidden>Nothing matches. Try a different search.</p>
@@ -308,7 +319,7 @@ footer.bot .grow{flex:1}
     mc = MarketCart({ box: $('mcBody'), items: () => (shop.items || []).filter(x => x.p > 0).map(cartItem), seller: s => (s === id ? seller : null),
       onChange: () => { if ($('mcHeadN')) $('mcHeadN').textContent = mc.count(); paintGrid(); } });
     $('mcClose').onclick = $('mcScrim').onclick = () => open(false);
-    $('sContact').innerHTML = `<button class="btn primary" type="button" id="mcHead">Cart <span class="n" id="mcHeadN">${mc.count()}</span></button>`;
+    $('sContact').innerHTML = ''; $('cartSlot').innerHTML = `<button class="btn primary" type="button" id="mcHead">Cart <span class="n" id="mcHeadN">${mc.count()}</span></button>`;
     $('mcHead').onclick = () => open(true);
     mc.paint(); paintGrid();
   }
@@ -329,9 +340,15 @@ footer.bot .grow{flex:1}
     // Totals for what's showing: sets, minifigures, copies and the asking total (items with Ask for price left out and counted).
     const nS = new Set(rows.filter(x => x.k !== 'm').map(x => x.x || x.n)).size, nM = new Set(rows.filter(x => x.k === 'm').map(x => x.x || x.n)).size;
     const tot = rows.reduce((t, x) => t + (x.p > 0 ? x.p * (x.q || 1) : 0), 0), ask = rows.filter(x => !(x.p > 0)).reduce((t, x) => t + (x.q || 1), 0);
-    const pl = (n, a, b) => `<b>${n.toLocaleString()}</b> ${n === 1 ? a : b}`;
-    $('count').innerHTML = [nS && pl(nS, 'set', 'sets'), nM && pl(nM, 'minifigure', 'minifigures'), copies !== nS + nM && pl(copies, 'item', 'items'),
-      tot > 0 && `Total <b>${esc(money(tot))}</b>${ask ? ` <span class="faint">(+${ask.toLocaleString()} ask for price)</span>` : ''}`].filter(Boolean).join(' · ');
+    const ic = d => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const I = { set: ic('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'), fig: ic('<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>'),
+      item: ic('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+      tot: ic('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>') };
+    const pill = (icon, val, t) => `<span class="pill" title="${esc(t)}">${icon}<b>${val}</b></span>`;
+    const pl = (n, a, b) => `${n.toLocaleString()} ${n === 1 ? a : b}`;
+    $('count').innerHTML = [nS && pill(I.set, nS.toLocaleString(), pl(nS, 'set', 'sets')), nM && pill(I.fig, nM.toLocaleString(), pl(nM, 'minifigure', 'minifigures')),
+      copies !== nS + nM && pill(I.item, copies.toLocaleString(), pl(copies, 'item', 'items')),
+      tot > 0 && pill(I.tot, esc(money(tot)) + (ask ? ` <span class="faint">+${ask.toLocaleString()} ask</span>` : ''), 'Total' + (ask ? ` (+${ask.toLocaleString()} ask for price)` : ''))].filter(Boolean).join('');
     $('none').hidden = rows.length > 0;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     $('grid').className = view === 'list' ? 'list' : 'grid';
