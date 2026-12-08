@@ -31,7 +31,7 @@
       const lines = cart.map(l => { const x = itemOf(l); return `- ${l.q} × ${x ? `${x.n} ${x.nm}` : l.x} (${COND[l.c] || l.c}) at ${fmt(l.p)}`; });
       return `Hi${s.name ? ' ' + s.name : ''},\n\nI'd like to buy these from your BrickCollect store${s.store ? ` (${s.store})` : ''}:\n\n${lines.join('\n')}\n\nItems: ${fmt(sum)}\n`
         + (tbc ? `Postage to ${postcode}: please let me know (it's over 5 kg)\n` : `Postage estimate (${opt.name} to ${postcode}): ${fmt(opt.price)}\nEstimated total: ${fmt(sum + opt.price)}\n`)
-        + `\nPlease confirm and send me a PayPal payment request.\n\nMy name:\nMy postal address:\n\nThanks!`;
+        + `\nPlease confirm and let me know how you'd like to be paid.\n\nMy name:\nMy postal address:\n\nThanks!`;
     }
     function sendHtml(opt) {
       const s = store();
@@ -58,7 +58,7 @@
         <div class="mc-tot big"><span>Estimated total</span><span>${opt ? esc(fmt(sum + (opt.price || 0))) + (opt.code === 'TBC' ? ' + postage' : '') : '—'}</span></div>
         <div class="mc-msg" hidden></div>
         ${opt && ok ? `<div class="mc-send">${sendHtml(opt)}</div>` : ''}
-        <p class="mc-fine">This is an estimate. The seller confirms what’s available and the final postage, then sends you a PayPal payment request. Nothing is paid until then.</p>`;
+        <p class="mc-fine">This is an estimate. The seller confirms what’s available and the final postage, and you arrange payment between you, using a method that protects you.</p>`;
       const pc = box.querySelector('#mcPc');
       pc.addEventListener('input', () => { pc.value = pc.value.replace(/\D/g, '').slice(0, 4); if (pc.value.length === 4 && pc.value !== postcode) { postcode = pc.value; put('bc-market-postcode', postcode); quote(); } });
       if (postcode.length === 4 && !options && !quoting) quote();

@@ -169,14 +169,12 @@ footer.bot .grow{flex:1 1 300px}
     <span class="count" id="count"></span>
   </div>
   <div class="state" id="state">Loading the Market…</div>
-  <div class="layout" id="layout" hidden>
-    <div><div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p></div>
-    <aside class="cart" id="cart" aria-label="Cart">
-      <h2>Your cart <button class="btn mini mkx" id="cartClose" type="button">Close</button></h2>
-      <div id="cartBody"></div>
-    </aside>
+  <div id="layout" hidden>
+    <div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p>
   </div>
-  <div class="scrim" id="scrim"></div>
+  <button class="btn primary mc-fab" id="mcFab" type="button" hidden>Cart<span class="n" id="mcN">0</span></button>
+  <div class="mc-scrim" id="mcScrim"></div>
+  <aside class="mc-drawer" id="mcDrawer" aria-label="Cart"><h2>Your cart <button class="btn mini" type="button" id="mcClose">Close</button></h2><div id="mcBody"></div></aside>
   <!-- market:end -->
 </main>
 
@@ -198,7 +196,7 @@ footer.bot .grow{flex:1 1 300px}
   const lkey = l => `${l.s}|${l.x}|${l.c}|${l.p}`;
   let data = null, brand = '', sort = 'brand', store = new URLSearchParams(location.search).get('store') || '';
   const sellerOf = id => data?.sellers.find(x => x.id === id);
-  const cart = MarketCart({ box: $('cartBody'), items: () => data?.items || [], seller: sellerOf, onChange: () => { $('cartN').textContent = cart.count(); paintGrid(); } });
+  const cart = MarketCart({ box: $('mcBody'), items: () => data?.items || [], seller: sellerOf, onChange: () => { $('cartN').textContent = $('mcN').textContent = cart.count(); $('mcFab').hidden = !cart.count(); paintGrid(); } });
 
   async function load() {
     try { const r = await fetch('/api/market/list'); if (!r.ok) throw 0; data = await r.json(); } catch { $('state').textContent = 'Couldn’t load the Market. Check your connection and try again.'; return; }
@@ -207,7 +205,7 @@ footer.bot .grow{flex:1 1 300px}
     $('brands').innerHTML = brands.length > 1 ? [`<button class="chip" type="button" data-b="" aria-pressed="true">All brands</button>`, ...brands.map(b => `<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`)].join('') : '';
     paintStores();
     $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false; $('storesWrap').hidden = false;
-    $('cartN').textContent = cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
+    $('cartN').textContent = $('mcN').textContent = cart.count(); $('mcFab').hidden = !cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
   }
 
   function paintStores() {
@@ -258,9 +256,9 @@ footer.bot .grow{flex:1 1 300px}
     const u = new URL(location.href); if (store) u.searchParams.set('store', store); else u.searchParams.delete('store'); history.replaceState(null, '', u);
     paintStores(); paintGrid(); $('listH').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  const openCart = on => { $('cart').classList.toggle('open', on); $('scrim').classList.toggle('open', on); };
-  $('cartBtn').onclick = () => { if (matchMedia('(max-width:900px)').matches) openCart(true); else $('cart').scrollIntoView({ behavior: 'smooth' }); };
-  $('cartClose').onclick = $('scrim').onclick = () => openCart(false);
+  const openCart = on => { $('mcDrawer').classList.toggle('open', on); $('mcScrim').classList.toggle('open', on); };
+  $('cartBtn').onclick = $('mcFab').onclick = () => openCart(true);
+  $('mcClose').onclick = $('mcScrim').onclick = () => openCart(false);
   $('q').addEventListener('input', paintGrid);
   $('sort').addEventListener('change', e => { sort = e.target.value; paintGrid(); });
   $('brands').addEventListener('click', e => {
