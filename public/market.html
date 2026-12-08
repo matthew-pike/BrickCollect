@@ -55,16 +55,11 @@ header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
 .btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
 .btn.mini{padding:5px 10px;font-size:12.5px}
 
-.top .sellbtn{margin-left:auto}
-.top .cartbtn{margin-left:8px}
-@media (max-width:560px){.top .sellbtn{display:none}}
+/* market */
 .mk{color:var(--accent)}
-.cartbtn .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;min-width:20px;text-align:center}
-.test{margin:16px 0 0;padding:8px 12px;border:1px dashed var(--coral);border-radius:8px;color:var(--coral);font-size:13px}
-.hero{margin:22px 0 14px}
-.hero h1{margin:0 0 6px;font-size:26px;font-weight:500}
-.hero p{margin:0;color:var(--muted)}
-.hero .sellnote{margin-top:6px;font-size:13.5px}
+.mkbar{display:flex;justify-content:flex-end;gap:8px;margin:4px 0 12px;position:sticky;top:8px;z-index:30}
+.btn.mini{padding:5px 10px;font-size:13px}
+.cartbtn .n,#cartBtn .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;min-width:20px;text-align:center}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
 .inp,select{background:var(--panel);border:1px solid var(--line-2);color:var(--fg);border-radius:8px;padding:8px 12px;font:inherit}
 .tools .inp{flex:1 1 260px}
@@ -76,23 +71,23 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer
 .state{padding:40px 0;text-align:center;color:var(--muted)}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;margin-bottom:40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
-.pic{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center;position:relative}
-.pic img{max-width:92%;max-height:92%;object-fit:contain}
+.mkcard{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.mkpic{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center;position:relative}
+.mkpic img{max-width:92%;max-height:92%;object-fit:contain}
 .ph{color:#8693ae;font-size:12px}
 .body{padding:12px;display:flex;flex-direction:column;gap:5px;flex:1}
-.sub{color:var(--muted);font-size:12px}
+.mksub{color:var(--muted);font-size:12px}
 .name{font-weight:500;line-height:1.3}
 .th,.desc{color:var(--muted);font-size:12.5px}
 .cond{align-self:flex-start;font-size:11.5px;font-weight:500;border-radius:6px;padding:2px 8px;border:1px solid var(--line-2)}
-.cond.new{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}
+.cond.new{border-color:color-mix(in srgb,var(--good,#3fb27f) 55%,transparent);color:var(--good,#3fb27f)}
 .cond.inc{border-color:color-mix(in srgb,var(--coral) 55%,transparent);color:var(--coral)}
 .foot{margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .price{font-size:18px;font-weight:500}
 .left{color:var(--muted);font-size:12px}
 .cart{position:sticky;top:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}
 .cart h2{margin:0 0 10px;font-size:18px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
-.cart .x{display:none}
+.cart .mkx{display:none}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .line .meta{color:var(--muted);font-size:12px}
 .line .qty{display:flex;align-items:center;gap:6px;grid-column:1/3}
@@ -107,40 +102,60 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer
 .tot{display:flex;justify-content:space-between;margin-top:6px;font-size:13.5px}
 .tot.big{font-size:17px;font-weight:500;margin-top:10px}
 .msg{margin-top:10px;font-size:13px;color:var(--coral)}
-.msg.ok{color:var(--good)}
+.msg.ok{color:var(--good,#3fb27f)}
 .fine{margin-top:10px;color:var(--faint);font-size:12px}
 .send{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .send .btn{flex:1 1 auto;justify-content:center;text-align:center}
 .empty{color:var(--muted);font-size:13.5px}
-.done h3{margin:0 0 6px;font-size:17px;font-weight:500;color:var(--good)}
+.done h3{margin:0 0 6px;font-size:17px;font-weight:500;color:var(--good,#3fb27f)}
 footer.bot{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:12.5px}
 footer.bot .wrap{display:flex;flex-wrap:wrap;gap:8px 16px}
 footer.bot .grow{flex:1 1 300px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:13.5px;z-index:50}
 .scrim{display:none}
+.storesWrap{margin:6px 0 18px}
+.sh{display:flex;align-items:baseline;gap:10px}
+.sh h2,.listH{margin:0 0 10px;font-size:19px;font-weight:500}
+.listH{margin-top:8px;scroll-margin-top:12px}
+.stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.store{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.store.on{border-color:var(--accent)}
+.sims{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#fff;height:78px}
+.sims img{width:100%;height:78px;object-fit:contain;background:#fff}
+.sims .ph{grid-column:1/5;display:flex;align-items:center;justify-content:center}
+.sbody{padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.srow{display:flex;gap:6px;margin-top:6px}
+.from{font-size:12.5px;color:var(--accent);text-decoration:none}
+
 @media (max-width:900px){
   .layout{grid-template-columns:1fr}
   .cart{position:fixed;inset:auto 0 0 0;top:auto;max-height:88vh;overflow:auto;border-radius:14px 14px 0 0;z-index:40;transform:translateY(105%);transition:transform .2s}
   .cart.open{transform:none}
-  .cart .x{display:inline-flex}
+  .cart .mkx{display:inline-flex}
   .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:39}
   .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 }
 </style>
+<link rel="stylesheet" href="/market-cart.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/logo.svg" alt=""><span>BrickCollect <span class="mk">Market</span></span></a>
-  <a class="btn mini sellbtn" href="/selling">My store</a>
-  <button class="btn primary cartbtn" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button>
 </div></header>
 
 <main class="wrap">
     <section class="hero">
     <h1>BrickCollect Market</h1>
-    <p>Sets and minifigures from collectors’ BrickCollect lists. Add what you’d like, see the postage, and send the seller your request. They’ll confirm and send you a PayPal payment request. Posted with Australia Post within Australia.</p>
+    <p>Every BrickCollect store with sets and minifigures for sale, in one place. Add what you’d like from a store, see the postage, and send the seller your request. They’ll confirm and send you a PayPal payment request. Posted with Australia Post within Australia.</p>
     <p class="sellnote">Selling? Mark your sets in <a href="/collection#sell">Sell or trade</a>, or open <a href="/selling">My store</a>.</p>
   </section>
+  <!-- market:start -->
+  <div class="mkbar"><a class="btn mini" href="/selling">My store</a><button class="btn primary mini" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button></div>
+  <section class="storesWrap" id="storesWrap" hidden>
+    <div class="sh"><h2>Stores</h2><span class="count" id="storeCount"></span></div>
+    <div class="stores" id="stores"></div>
+  </section>
+  <h2 class="listH" id="listH">All listings</h2>
   <div class="tools" id="tools" hidden>
     <input class="inp" id="q" type="search" placeholder="Search by name, number or theme" aria-label="Search">
     <select id="sort" aria-label="Sort">
@@ -157,12 +172,13 @@ footer.bot .grow{flex:1 1 300px}
   <div class="layout" id="layout" hidden>
     <div><div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p></div>
     <aside class="cart" id="cart" aria-label="Cart">
-      <h2>Your cart <button class="btn mini x" id="cartClose" type="button">Close</button></h2>
+      <h2>Your cart <button class="btn mini mkx" id="cartClose" type="button">Close</button></h2>
       <div id="cartBody"></div>
     </aside>
   </div>
+  <div class="scrim" id="scrim"></div>
+  <!-- market:end -->
 </main>
-<div class="scrim" id="scrim"></div>
 
 <footer class="bot"><div class="wrap">
   <span class="grow">BrickCollect Market is part of BrickCollect, an Art of Bricks project. LEGO® is a trademark of the LEGO Group, which doesn’t sponsor or endorse this site.</span>
@@ -171,37 +187,40 @@ footer.bot .grow{flex:1 1 300px}
 </div></footer>
 <div class="toast" id="toast" hidden></div>
 
+<script src="/market-cart.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const track = (name, p = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, p); } catch { /* ignore */ } };
-  const toast = msg => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); };
   const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
   const fmt = v => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(v);
-  const api = async (route, body) => {
-    const r = await fetch(`/api/market/${route}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(j.message || 'Something went wrong. Try again.'), { code: j.code });
-    return j;
-  };
   const lkey = l => `${l.s}|${l.x}|${l.c}|${l.p}`;
-  let data = null, brand = '', sort = 'brand', postcode = '', options = null, service = '', ppReady = null, done = null;
-  let cart = (() => { try { const c = JSON.parse(localStorage.getItem('bc-market-cart') || '[]'); return Array.isArray(c) ? c : []; } catch { return []; } })();
-  try { postcode = localStorage.getItem('bc-market-postcode') || ''; } catch { /* ignore */ }
-  const saveCart = () => { try { localStorage.setItem('bc-market-cart', JSON.stringify(cart)); } catch { /* ignore */ } };
-  const itemOf = l => data?.items.find(x => lkey(x) === lkey(l));
+  let data = null, brand = '', sort = 'brand', store = new URLSearchParams(location.search).get('store') || '';
+  const sellerOf = id => data?.sellers.find(x => x.id === id);
+  const cart = MarketCart({ box: $('cartBody'), items: () => data?.items || [], seller: sellerOf, onChange: () => { $('cartN').textContent = cart.count(); paintGrid(); } });
 
   async function load() {
-    try { data = await api('list'); } catch { $('state').textContent = 'Couldn’t load the Market. Check your connection and try again.'; return; }
+    try { const r = await fetch('/api/market/list'); if (!r.ok) throw 0; data = await r.json(); } catch { $('state').textContent = 'Couldn’t load the Market. Check your connection and try again.'; return; }
     if (!data.items.length) { $('state').textContent = 'Nothing for sale right now. Check back soon.'; return; }
     const brands = [...new Set(data.items.map(x => x.b).filter(Boolean))].sort((a, b) => (a === 'LEGO' ? -1 : b === 'LEGO' ? 1 : a.localeCompare(b)));
     $('brands').innerHTML = brands.length > 1 ? [`<button class="chip" type="button" data-b="" aria-pressed="true">All brands</button>`, ...brands.map(b => `<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`)].join('') : '';
-    $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false;
-    paintGrid(); paintCart(); track('market_view', { items: data.items.length });
+    paintStores();
+    $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false; $('storesWrap').hidden = false;
+    $('cartN').textContent = cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
+  }
+
+  function paintStores() {
+    $('storeCount').textContent = `${data.sellers.length} ${data.sellers.length === 1 ? 'store' : 'stores'}`;
+    $('stores').innerHTML = data.sellers.map(s => `<article class="store${s.id === store ? ' on' : ''}">
+      <div class="sims">${(s.ims.length ? s.ims : ['']).map(im => im ? `<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph">No pictures</span>').join('')}</div>
+      <div class="sbody"><b>${esc(s.name ? `${s.name}’s store` : 'A collector’s store')}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale</span>
+        <div class="srow"><a class="btn primary mini" href="/sale/${esc(s.id)}">Visit store</a><button class="btn mini" type="button" data-store="${esc(s.id)}">${s.id === store ? 'Show all stores' : 'Show here'}</button></div></div></article>`).join('');
+    $('stores').querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove(), { once: true }));
   }
 
   function paintGrid() {
+    if (!data) return;
     const q = $('q').value.trim().toLowerCase();
     const byNum = (a, b) => String(a.n).localeCompare(String(b.n), undefined, { numeric: true });
     const cmp = {
@@ -209,20 +228,22 @@ footer.bot .grow{flex:1 1 300px}
       low: (a, b) => a.p - b.p || byNum(a, b), high: (a, b) => b.p - a.p || byNum(a, b),
       year: (a, b) => (b.y || 0) - (a.y || 0) || byNum(a, b), name: (a, b) => (a.nm || '').localeCompare(b.nm || ''),
     }[sort];
-    const rows = data.items.filter(x => (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort(cmp);
+    const rows = data.items.filter(x => (!store || x.s === store) && (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort(cmp);
+    const st = store && sellerOf(store);
+    $('listH').textContent = st ? `${st.name ? st.name + '’s store' : 'This store'}` : 'All listings';
     $('count').innerHTML = `<b>${rows.length.toLocaleString()}</b> ${rows.length === 1 ? 'listing' : 'listings'}`;
     $('none').hidden = rows.length > 0;
     $('grid').innerHTML = rows.map(x => {
-      const cc = x.c === 'new' ? 'new' : x.c === 'used-inc' ? 'inc' : '';
-      const inCart = cart.find(l => lkey(l) === lkey(x))?.q || 0;
-      return `<article class="card">
-        <div class="pic">${x.im ? `<img src="${esc(x.im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph">No picture</span>'}</div>
+      const cc = x.c === 'new' ? 'new' : x.c === 'used-inc' ? 'inc' : '', inCart = cart.has(x), s = sellerOf(x.s);
+      return `<article class="mkcard">
+        <div class="mkpic">${x.im ? `<img src="${esc(x.im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph">No picture</span>'}</div>
         <div class="body">
-          <span class="sub">${esc([x.b, x.n, x.y || ''].filter(Boolean).join(' · '))}</span>
+          <span class="mksub">${esc([x.b, x.n, x.y || ''].filter(Boolean).join(' · '))}</span>
           <span class="name">${esc(x.nm)}</span>
           ${x.th || x.pc ? `<span class="th">${esc([x.th, x.pc ? `${Number(x.pc).toLocaleString()} pieces` : ''].filter(Boolean).join(' · '))}</span>` : ''}
           <span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>
           ${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}
+          ${!store && s ? `<a class="from" href="/sale/${esc(x.s)}">${esc(s.name ? s.name + '’s store' : 'Visit store')}</a>` : ''}
           <div class="foot"><span><span class="price">${esc(fmt(x.p))}</span>${x.avail > 1 ? `<br><span class="left">${x.avail} available</span>` : ''}</span>
             <button class="btn ${inCart ? '' : 'primary '}mini" type="button" data-add="${esc(lkey(x))}" ${inCart >= x.avail ? 'disabled' : ''}>${inCart ? `In cart (${inCart})` : 'Add to cart'}</button></div>
         </div></article>`;
@@ -230,73 +251,13 @@ footer.bot .grow{flex:1 1 300px}
     $('grid').querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.replaceWith(Object.assign(document.createElement('span'), { className: 'ph', textContent: 'No picture' })), { once: true }));
   }
 
-  function add(k) {
-    const x = data.items.find(y => lkey(y) === k); if (!x) return;
-    if (cart.length && cart[0].s !== x.s) { toast('Please check out one seller at a time.'); return; }
-    const l = cart.find(y => lkey(y) === k);
-    if (l) { if (l.q >= x.avail) return; l.q++; } else cart.push({ s: x.s, x: x.x, c: x.c, p: x.p, q: 1 });
-    done = null; options = null; saveCart(); paintGrid(); paintCart(); toast(`${x.nm} added to your cart`);
-    track('market_add', { set: x.n });
-  }
-
-  function paintCart() {
-    $('cartN').textContent = cart.reduce((t, l) => t + l.q, 0);
-    const b = $('cartBody');
-    if (done) {
-      b.innerHTML = `<div class="done"><h3>Thanks! Your order is paid.</h3>
-        <p>Order ${esc(done.id)} · ${esc(fmt(done.total))} including ${esc(fmt(done.postage))} postage.</p>
-        ${done.lines.map(l => `<div class="line"><span>${esc(l.n)} ${esc(l.nm)} · ${esc(COND[l.c] || l.c)}</span><span>${l.q} × ${esc(fmt(l.p))}</span></div>`).join('')}
-        <p class="fine">PayPal has emailed you a receipt. The seller has your postal address from PayPal and will post your order with Australia Post.</p></div>`;
-      return;
-    }
-    if (!cart.length) { b.innerHTML = '<p class="empty">Your cart is empty. Add a set to get started.</p>'; return; }
-    const items = cart.reduce((t, l) => t + l.p * l.q, 0);
-    const opt = options?.find(o => o.code === service);
-    b.innerHTML = cart.map(l => {
-      const x = itemOf(l);
-      return `<div class="line${x ? '' : ' bad'}"><span>${esc(x ? `${x.n} ${x.nm}` : l.x)}<br><span class="meta">${esc(COND[l.c] || l.c)}${x ? '' : ' · no longer available'}</span></span><span>${esc(fmt(l.p * l.q))}</span>
-        <span class="qty"><button type="button" data-dec="${esc(lkey(l))}" aria-label="One fewer">−</button>${l.q}<button type="button" data-inc="${esc(lkey(l))}" aria-label="One more" ${x && l.q < x.avail ? '' : 'disabled'}>+</button><button class="rm" type="button" data-rm="${esc(lkey(l))}">Remove</button></span></div>`;
-    }).join('') + `
-      <div class="sect"><label for="pc">Postcode for delivery (Australia only)</label>
-        <input class="inp" id="pc" inputmode="numeric" maxlength="4" placeholder="e.g. 2000" value="${esc(postcode)}" style="width:120px"></div>
-      <div class="opts" id="opts">${options ? options.map(o => `<label class="opt"><input type="radio" name="svc" value="${esc(o.code)}" ${o.code === service ? 'checked' : ''}><span>${esc(o.name)}</span><span>${esc(fmt(o.price))}</span></label>`).join('') : ''}</div>
-      <div class="tot"><span>Items</span><span>${esc(fmt(items))}</span></div>
-      <div class="tot"><span>Postage</span><span>${opt ? esc(fmt(opt.price)) : '—'}</span></div>
-      <div class="tot big"><span>Estimated total</span><span>${opt ? esc(fmt(items + opt.price)) : '—'}</span></div>
-      <div class="msg" id="msg" hidden></div>
-      ${opt && cart.every(itemOf) ? `<div class="send"><a class="btn primary" id="sendReq" href="${esc(mailto(opt))}">Email my request to the seller</a><button class="btn" type="button" id="copyReq">Copy request</button></div>` : ''}
-      <p class="fine">This is an estimate. The seller confirms what’s available and the final postage, then sends you a PayPal payment request. Nothing is paid until then.</p>`;
-    const pc = $('pc');
-    pc.addEventListener('input', () => { pc.value = pc.value.replace(/\D/g, '').slice(0, 4); if (pc.value.length === 4 && pc.value !== postcode) { postcode = pc.value; try { localStorage.setItem('bc-market-postcode', postcode); } catch { /* ignore */ } quote(); } });
-    $('opts').addEventListener('change', e => { service = e.target.value; paintCart(); });
-    if (postcode.length === 4 && !options) quote();
-    const sr = $('sendReq'); if (sr) sr.addEventListener('click', () => track('market_request', { total: items + opt.price }));
-    const cr = $('copyReq'); if (cr) cr.addEventListener('click', async () => { try { await navigator.clipboard.writeText(requestText(opt)); toast('Request copied. Paste it into an email to ' + sellerOf().email); } catch { toast('Couldn’t copy. Use the email button instead.'); } });
-  }
-  const say = (t, ok) => { const m = $('msg'); if (!m) return toast(t); m.textContent = t; m.className = ok ? 'msg ok' : 'msg'; m.hidden = !t; };
-
-  async function quote() {
-    options = null; say('Getting Australia Post prices…', true);
-    try { const r = await api('postage', { cart, postcode }); options = r.options; service = options.find(o => o.code === service) ? service : options[0].code; paintCart(); }
-    catch (e) { say(e.message); if (e.code === 'changed' || e.code === 'sold') refresh(); }
-  }
-  async function refresh() { try { data = await api('list'); paintGrid(); paintCart(); } catch { /* keep what we have */ } }
-
-  const sellerOf = () => data.sellers.find(x => x.id === cart[0]?.s) || { email: 'brickcollectapp@gmail.com' };
-  function requestText(opt) {
-    const items = cart.reduce((t, l) => t + l.p * l.q, 0);
-    const lines = cart.map(l => { const x = itemOf(l); return `- ${l.q} × ${x ? `${x.n} ${x.nm}` : l.x} (${COND[l.c] || l.c}) at ${fmt(l.p)}`; });
-    return `Hi${sellerOf().name ? ' ' + sellerOf().name : ''},\n\nI'd like to buy these from your BrickCollect Market list:\n\n${lines.join('\n')}\n\nItems: ${fmt(items)}\nPostage estimate (${opt.name} to ${postcode}): ${fmt(opt.price)}\nEstimated total: ${fmt(items + opt.price)}\n\nPlease confirm and send me a PayPal payment request.\n\nMy name:\nMy postal address:\n\nThanks!`;
-  }
-  const mailto = opt => `mailto:${sellerOf().email}?subject=${encodeURIComponent('BrickCollect Market request')}&body=${encodeURIComponent(requestText(opt))}`;
-
-  $('cartBody').addEventListener('click', e => {
-    const t = e.target.closest('[data-inc],[data-dec],[data-rm]'); if (!t) return;
-    const k = t.dataset.inc || t.dataset.dec || t.dataset.rm, l = cart.find(y => lkey(y) === k); if (!l) return;
-    if (t.dataset.inc) l.q++; else if (t.dataset.dec) l.q--; else l.q = 0;
-    cart = cart.filter(y => y.q > 0); options = null; saveCart(); paintGrid(); paintCart();
+  $('grid').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; const x = data.items.find(y => lkey(y) === b.dataset.add); if (x) cart.add(x); });
+  $('stores').addEventListener('click', e => {
+    const b = e.target.closest('[data-store]'); if (!b) return;
+    store = store === b.dataset.store ? '' : b.dataset.store;
+    const u = new URL(location.href); if (store) u.searchParams.set('store', store); else u.searchParams.delete('store'); history.replaceState(null, '', u);
+    paintStores(); paintGrid(); $('listH').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('grid').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(b.dataset.add); });
   const openCart = on => { $('cart').classList.toggle('open', on); $('scrim').classList.toggle('open', on); };
   $('cartBtn').onclick = () => { if (matchMedia('(max-width:900px)').matches) openCart(true); else $('cart').scrollIntoView({ behavior: 'smooth' }); };
   $('cartClose').onclick = $('scrim').onclick = () => openCart(false);

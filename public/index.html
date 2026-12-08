@@ -1313,8 +1313,10 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
     </div>
       <label class="cdchk shidx"><input type="checkbox" id="shFind"> Let collectors who want these sets find my list</label>
     <p class="fine shnote shfnote">When a BrickCollect collector has one of your sets on their Wanted list, they see “for sale” beside it, with your condition, price and country, and a link to your page.</p>
+      <label class="cdchk shidx"><input type="checkbox" id="shMk" checked> List my store on <a href="/market" target="_blank" rel="noopener">BrickCollect Market</a></label>
+    <p class="fine shnote">On unless you turn it off. Buyers browsing the Market see your store and the items you’ve marked for sale (prices in AUD).</p>
       <label class="cdchk shidx"><input type="checkbox" id="shIdx"> Let Google and other search engines find my page</label>
-    <p class="fine shnote">Both are off unless you turn them on. Everything above is shown on the page. Your email address, private notes and stockroom choices never are.</p>
+    <p class="fine shnote">These two are off unless you turn them on. Everything above is shown on the page. Your email address, private notes and stockroom choices never are.</p>
     <div class="acct-actions"><button class="btn primary" type="button" id="shGo">Create my link</button></div>
     <p class="shstop" id="shStopP" hidden><button class="linkbtn" type="button" id="shStop">Stop sharing</button> <span class="fine">takes the page down; sharing again gives you a new link</span></p>
   </div>
@@ -3862,7 +3864,7 @@ function shareItems() {
 async function sharePublish(force) {
   if (!share?.on || !share.id || !db || !uid || saveMode !== 'cloud') return;
   if (!CAT) { clearTimeout(shareT); shareT = setTimeout(() => sharePublish(force).catch(e => console.warn('share', e)), 2000); return; }
-  const body = { owner: uid, v: 1, name: share.name || '', place: share.place || '', ig: share.ig || '', contact: share.contact || '', cur: cur(), idx: !!share.idx, items: shareItems() };
+  const body = { owner: uid, v: 1, name: share.name || '', place: share.place || '', ig: share.ig || '', contact: share.contact || '', cur: cur(), idx: !!share.idx, mk: share.mk !== false, items: shareItems() };
   const sig = JSON.stringify(body);
   if (!force && sig === shareLast) return;
   await db.doc(`shops/${share.id}`).set({ ...body, updatedAt: Date.now() });
@@ -3972,7 +3974,7 @@ function shOpen() {
 }
 function shPaint(fill) {
   const on = !!(share?.on && share.id);
-  if (fill) { $('shName').value = share?.name || ''; $('shPlace').value = share?.place || ''; $('shIg').value = share?.ig ? '@' + share.ig : ''; $('shContact').value = share?.contact || ''; $('shIdx').checked = !!share?.idx; $('shFind').checked = !!share?.find; shCtyFill(share?.cty ?? CTY_FOR_LOC[priceRegion()] ?? ''); }
+  if (fill) { $('shName').value = share?.name || ''; $('shPlace').value = share?.place || ''; $('shIg').value = share?.ig ? '@' + share.ig : ''; $('shContact').value = share?.contact || ''; $('shIdx').checked = !!share?.idx; $('shMk').checked = share?.mk !== false; $('shFind').checked = !!share?.find; shCtyFill(share?.cty ?? CTY_FOR_LOC[priceRegion()] ?? ''); }
   $('shLinkBox').hidden = !on; $('shStopP').hidden = !on;
   $('shGo').textContent = on ? 'Save changes' : 'Create my link';
   if (!on) return;
@@ -3982,7 +3984,7 @@ function shPaint(fill) {
 }
 function shRead() {
   const t = (id, max) => $(id).value.replace(/\s+/g, ' ').trim().slice(0, max);
-  return { name: t('shName', 40), place: t('shPlace', 60), ig: t('shIg', 60).replace(/^.*instagram\.com\//i, '').replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), contact: t('shContact', 200), idx: $('shIdx').checked, find: $('shFind').checked, cty: $('shCty').value };
+  return { name: t('shName', 40), place: t('shPlace', 60), ig: t('shIg', 60).replace(/^.*instagram\.com\//i, '').replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), contact: t('shContact', 200), idx: $('shIdx').checked, mk: $('shMk').checked, find: $('shFind').checked, cty: $('shCty').value };
 }
 $('shGo').onclick = async () => {
   const f = shRead();
@@ -4001,7 +4003,7 @@ $('shStop').onclick = async () => {
   if (!share?.on || !share.id) return;
   try {
     await db.doc(`shops/${share.id}`).delete();
-    share = { name: share.name || '', place: share.place || '', ig: share.ig || '', contact: share.contact || '', idx: !!share.idx, find: !!share.find, cty: share.cty || '', on: false };
+    share = { name: share.name || '', place: share.place || '', ig: share.ig || '', contact: share.contact || '', idx: !!share.idx, mk: share.mk !== false, find: !!share.find, cty: share.cty || '', on: false };
     await db.doc(`data/users/${uid}/share`).set(share);
     shareLast = ''; shPaint(); toast('Sharing stopped. That link no longer works.'); track('share_sale', { action: 'stop' });
   } catch (e) { console.warn('share stop', e); toast('Couldn’t stop sharing. Try again.'); }

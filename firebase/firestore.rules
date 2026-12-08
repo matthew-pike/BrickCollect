@@ -57,8 +57,10 @@ service cloud.firestore {
     function validShop() {
       let d = request.resource.data;
       // idx: the seller lets search engines find the page (off unless they turn it on).
-      return d.keys().hasOnly(['owner', 'v', 'name', 'place', 'ig', 'contact', 'cur', 'items', 'updatedAt', 'idx'])
+      // mk: false hides the store from BrickCollect Market (listed unless the seller turns it off).
+      return d.keys().hasOnly(['owner', 'v', 'name', 'place', 'ig', 'contact', 'cur', 'items', 'updatedAt', 'idx', 'mk'])
         && d.get('idx', false) is bool
+        && d.get('mk', true) is bool
         && d.owner == request.auth.uid
         && d.items is list && d.items.size() <= 1000
         && d.get('name', '') is string && d.get('name', '').size() <= 40

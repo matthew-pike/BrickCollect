@@ -1,7 +1,8 @@
 // BrickCollect Market: buy from collectors' shared sale lists (shops/<id>) with PayPal, posted with Australia Post.
 //
 // Phase 1: only sellers named in private/market can sell (the site can't read or change /private):
-//   private/market = { sellers: { <shopId>: { from: '2444', payee: 'seller@paypal.email' (optional) } }, flat: 15 }
+//   private/market = { sellers: { <shopId>: { from: '2444', email: 'where requests go' } }, flat: 15 } (all optional)
+// The Market lists every shared store with items for sale in AUD unless shops/<id>.mk is false.
 //   from  = the seller's sending postcode. payee = whose PayPal gets the money (live only; blank = the PayPal app's own account).
 //   flat  = postage when Australia Post can't be reached (AUD, default 15).
 //   email = where buyers' requests go (default brickcollectapp@gmail.com).
@@ -93,7 +94,8 @@ async function postageOptions(seller, flat, to, lines) {
   const p = parcel(lines), t = tierFor(p.weight);
   // Up to 5 kg: the fixed national prices. Over 5 kg: Australia Post's live price by distance and size.
   if (t) return [{ code: 'AUS_PARCEL_REGULAR', name: 'Parcel Post', price: t[1] }, { code: 'AUS_PARCEL_EXPRESS', name: 'Express Post', price: t[2] }];
-  const ap = seller.from ? await auspost(seller.from, to, p) : null;
+  if (!seller.from) return [{ code: 'TBC', name: 'Over 5 kg: the seller will confirm postage', price: 0 }];
+  const ap = await auspost(seller.from, to, p);
   return ap || [{ code: 'FLAT', name: 'Standard post', price: cents(flat) }];
 }
 
@@ -150,26 +152,50 @@ async function sellerShop(cfg, sid) {
 }
 
 /* ---------- routes ---------- */
+// How buyers send a request: an email if we have one (seller settings, or an email the seller shows), else their Instagram or link.
+const isMail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || '');
+function contactOf(sid, shop, cfg) {
+  const c = String(shop.contact || '').trim();
+  return { name: shop.name || '', email: cfg.sellers[sid]?.email || (isMail(c) ? c : ''), ig: shop.ig || '', link: /^https?:\/\//i.test(c) ? c : '', text: !isMail(c) && !/^https?:\/\//i.test(c) ? c : '' };
+}
+const forSale = r => r.p > 0 && (r.q || 1) > 0;
+const onMarket = shop => shop && shop.mk !== false && (shop.cur || 'AUD') === 'AUD' && (shop.items || []).some(forSale);
+
+// Every shared store with items for sale in AUD, unless the seller turned off "List my store on BrickCollect Market".
+let cache = null;
 async function list() {
+  if (cache && Date.now() - cache.at < 60e3) return cache.v;
   const cfg = await config();
   const entries = live((await fs.doc('private/market-ledger').get()).data()?.e);
   const sellers = [], items = [];
-  for (const sid of Object.keys(cfg.sellers)) {
-    const shop = (await fs.doc(`shops/${sid}`).get()).data();
-    if (!shop || (shop.cur || 'AUD') !== 'AUD') continue;
-    sellers.push({ id: sid, name: shop.name || '', place: shop.place || '', email: cfg.sellers[sid].email || 'brickcollectapp@gmail.com' });
-    for (const r of available(shop, sid, entries)) if (r.avail > 0 && r.p > 0)
-      items.push({ s: sid, x: String(r.x || r.n), n: r.n, k: r.k, b: r.b, nm: r.nm, y: r.y, pc: r.pc, th: r.th, im: r.im, c: r.c, d: r.d, p: r.p, avail: r.avail });
+  for (const d of (await fs.collection('shops').get()).docs) {
+    const sid = d.id, shop = d.data();
+    if (!onMarket(shop)) continue;
+    const mine = available(shop, sid, entries).filter(r => r.avail > 0 && r.p > 0);
+    if (!mine.length) continue;
+    sellers.push({ id: sid, ...contactOf(sid, shop, cfg), count: mine.reduce((t, r) => t + r.avail, 0), ims: mine.filter(r => r.im).slice(0, 4).map(r => r.im), updatedAt: shop.updatedAt || 0 });
+    for (const r of mine) items.push({ s: sid, x: String(r.x || r.n), n: r.n, k: r.k, b: r.b, nm: r.nm, y: r.y, pc: r.pc, th: r.th, im: r.im, c: r.c, d: r.d, p: r.p, avail: r.avail });
   }
-  return { env: env(), clientId: process.env.PAYPAL_CLIENT_ID || '', cur: 'AUD', sellers, items };
+  sellers.sort((a, b) => b.count - a.count);
+  cache = { at: Date.now(), v: { cur: 'AUD', sellers, items } };
+  return cache.v;
+}
+// One store's contact, for the cart on its own page (/sale/<id>), listed on the Market or not.
+async function store(id) {
+  if (!/^[a-z0-9]{6,24}$/.test(id)) throw new Oops(400, 'bad_id', 'Unknown store.');
+  const shop = (await fs.doc(`shops/${id}`).get()).data();
+  if (!shop) throw new Oops(404, 'bad_id', 'Unknown store.');
+  return { id, cur: shop.cur || 'AUD', ...contactOf(id, shop, await config()) };
 }
 
 async function postage(body) {
   const cart = cartOf(body), to = postcodeOf(body), cfg = await config();
-  const { seller, shop } = await sellerShop(cfg, cart[0].s);
+  const shop = (await fs.doc(`shops/${cart[0].s}`).get()).data();
+  if (!shop) throw new Oops(404, 'seller', 'This store isn’t shared any more.');
+  if ((shop.cur || 'AUD') !== 'AUD') throw new Oops(409, 'currency', 'Postage estimates are for stores with prices in AUD.');
   const entries = live((await fs.doc('private/market-ledger').get()).data()?.e);
   const lines = priced(cart, available(shop, cart[0].s, entries));
-  return { options: (await postageOptions(seller, cfg.flat, to, lines)).map(o => ({ ...o, price: Number(money(o.price)) })) };
+  return { options: (await postageOptions(cfg.sellers[cart[0].s] || {}, cfg.flat, to, lines)).map(o => ({ ...o, price: Number(money(o.price)) })) };
 }
 
 async function order(body) {
@@ -236,6 +262,7 @@ export default async function market(req, res) {
   const route = String(req.path || '').replace(/\/+$/, '').split('/').pop();
   try {
     if (route === 'list' && req.method === 'GET') return res.json(await list());
+    if (route === 'store' && req.method === 'GET') return res.json(await store(String(req.query.id || '')));
     if (req.method !== 'POST') return res.status(405).json({ code: 'method', message: 'Not allowed.' });
     const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.rawBody || '{}');
     if (route === 'postage') return res.json(await postage(body));
