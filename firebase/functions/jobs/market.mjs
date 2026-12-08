@@ -14,6 +14,8 @@
 // private/market-ledger keeps holds (20 minutes while a buyer pays) and sales. A sale stops counting once the
 // seller's list has dropped by those copies (they marked them sold in My collection), so nothing is taken off twice.
 import { fs } from '../lib/common.mjs';
+import { getAuth } from 'firebase-admin/auth';
+import nodemailer from 'nodemailer';
 
 const HOLD_MS = 20 * 60e3;
 const MAX_LINES = 40;
@@ -256,6 +258,56 @@ async function capture(body) {
 }
 const summary = (id, o) => ({ id, total: Number(money(o.total)), postage: Number(money(o.postage)), lines: o.lines.map(l => ({ n: l.n, nm: l.nm, c: l.c, q: l.q, p: Number(money(l.p)) })) });
 
+/* ---------- buyer's request, emailed to the seller ---------- */
+// Sent from brickcollectapp@gmail.com (secret GMAIL_APP_PASSWORD, a Google app password), Reply-To the buyer, with a copy to the buyer.
+// The seller's address: private/market seller email, else an email shown on their store, else their account email (never shown to buyers).
+const FROM = 'brickcollectapp@gmail.com';
+let mailer = null;
+const mail = () => mailer || (mailer = nodemailer.createTransport({ service: 'gmail', auth: { user: FROM, pass: process.env.GMAIL_APP_PASSWORD } }));
+const hits = new Map(); // simple per-instance limit: 5 requests an hour per buyer email or IP
+function limited(k) { const now = Date.now(), a = (hits.get(k) || []).filter(t => now - t < 3600e3); a.push(now); hits.set(k, a); return a.length > 5; }
+const clean = (v, n) => String(v || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
+const htmlEsc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function sellerEmail(sid, shop, cfg) {
+  const c = String(shop.contact || '').trim();
+  if (cfg.sellers[sid]?.email) return cfg.sellers[sid].email;
+  if (isMail(c)) return c;
+  try { return (await getAuth().getUser(shop.owner)).email || ''; } catch { return ''; }
+}
+
+async function request(body, ip) {
+  if (!process.env.GMAIL_APP_PASSWORD) throw new Oops(503, 'mail_setup', 'Requests can’t be sent right now. Try again later.');
+  const cart = cartOf(body), to = postcodeOf(body), cfg = await config(), sid = cart[0].s;
+  const b = body.buyer || {};
+  const buyer = { name: clean(b.name, 80), email: clean(b.email, 120).toLowerCase(), address: clean(b.address, 300), message: clean(b.message, 1000) };
+  if (!buyer.name) throw new Oops(400, 'name', 'Please add your name.');
+  if (!isMail(buyer.email)) throw new Oops(400, 'email', 'Please add a valid email so the seller can reply.');
+  if (limited(buyer.email) || limited(ip || '?')) throw new Oops(429, 'slow', 'You’ve sent a few requests already. Please wait a while and try again.');
+  const shop = (await fs.doc(`shops/${sid}`).get()).data();
+  if (!shop) throw new Oops(404, 'seller', 'This store isn’t shared any more.');
+  const entries = live((await fs.doc('private/market-ledger').get()).data()?.e);
+  const lines = priced(cart, available(shop, sid, entries));
+  const opts = await postageOptions(cfg.sellers[sid] || {}, cfg.flat, to, lines);
+  const ship = opts.find(o => o.code === body.service) || opts[0], tbc = ship.code === 'TBC';
+  const items = lines.reduce((t, l) => t + l.p * l.q, 0);
+  const sellerTo = await sellerEmail(sid, shop, cfg);
+  if (!sellerTo) throw new Oops(409, 'no_email', 'This seller can’t get requests by email yet. Use their contact details on the store page.');
+  const storeName = shop.store || (shop.name ? `${shop.name}’s store` : 'your BrickCollect store');
+  const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
+  const rows = lines.map(l => `${l.q} × ${l.n} ${l.nm} (${COND[l.c] || l.c}) at $${money(l.p)}`);
+  const sum = [`Items: $${money(items)}`, tbc ? `Postage to ${to}: to be confirmed by you (over 5 kg)` : `Postage estimate (${ship.name} to ${to}): $${money(ship.price)}`, tbc ? '' : `Estimated total: $${money(items + ship.price)}`].filter(Boolean);
+  const text = [`New request from BrickCollect Market for ${storeName}.`, '', ...rows, '', ...sum, '', `From: ${buyer.name} <${buyer.email}>`, buyer.address ? `Postal address: ${buyer.address}` : '', buyer.message ? `Message: ${buyer.message}` : '', '',
+    'Reply to this email to answer the buyer. Confirm what’s available and the final postage, then send them a payment request.', '', `Your store: https://brickcollect.app/sale/${sid}`].filter(v => v !== null).join('\n');
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${text.split('\n').map(l => l ? htmlEsc(l) : '&nbsp;').join('<br>')}</div>`;
+  const ref = await fs.collection('private/market-requests/r').add({ at: Date.now(), s: sid, buyer, postcode: to, service: ship.code, postage: ship.price, items, lines: lines.map(l => ({ x: l.x, n: l.n, nm: l.nm, c: l.c, p: l.p, q: l.q })) });
+  await mail().sendMail({ from: `BrickCollect Market <${FROM}>`, to: sellerTo, replyTo: `${buyer.name} <${buyer.email}>`, subject: `BrickCollect Market request: ${rows.length === 1 ? `${lines[0].n} ${lines[0].nm}` : `${rows.length} items`} from ${buyer.name}`, text, html });
+  const copy = [`Thanks ${buyer.name}, your request has been sent to ${storeName}.`, '', ...rows, '', ...sum, '', 'The seller will reply to this email address to confirm what’s available and the final postage, then send you a payment request. Nothing is paid until then.', '', 'BrickCollect Market · https://brickcollect.app/market'].join('\n');
+  await mail().sendMail({ from: `BrickCollect Market <${FROM}>`, to: buyer.email, subject: `Your request to ${storeName}`, text: copy, html: `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${copy.split('\n').map(l => l ? htmlEsc(l) : '&nbsp;').join('<br>')}</div>` }).catch(e => console.log('buyer copy failed', e.message));
+  await ref.update({ sent: true });
+  return { ok: true };
+}
+
 // Firebase onRequest handler (Express-style req/res), reached at /api/market/<route>.
 export default async function market(req, res) {
   res.set('Cache-Control', 'no-store');
@@ -268,6 +320,7 @@ export default async function market(req, res) {
     if (route === 'postage') return res.json(await postage(body));
     if (route === 'order') return res.json(await order(body));
     if (route === 'capture') return res.json(await capture(body));
+    if (route === 'request') return res.json(await request(body, String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim()));
     return res.status(404).json({ code: 'route', message: 'Not found.' });
   } catch (e) {
     if (e instanceof Oops) return res.status(e.status).json({ code: e.code, message: e.message });

@@ -25,3 +25,10 @@
 .mc-drawer h2{margin:0 0 10px;font-size:18px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
 .mc-scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:42}
 .mc-scrim.open{display:block}
+.mc-form{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mc-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.mc-form textarea{resize:vertical;font:inherit}
+.mc-form .btn{margin-top:4px}
+.mc-opt-l{color:var(--faint);font-size:12px}
+.mc-done h3{margin:0 0 6px;font-size:17px;font-weight:500;color:var(--good,#3fb27f)}
+.mc-done p{margin:0;font-size:13.5px;color:var(--muted)}

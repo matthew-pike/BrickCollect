@@ -1,7 +1,7 @@
 /* BrickCollect Market cart, shared by /market and each store page (/sale/<id>).
    One cart in this browser (localStorage bc-market-cart), one store at a time. The buyer enters a postcode for an
    Australia Post estimate (/api/market/postage), then sends the seller a request with the estimated total: by email
-   when the store has one, otherwise copied to paste into Instagram or the seller's link. No payment happens here.
+   sent from a form: BrickCollect emails the seller (Reply-To the buyer) and the buyer gets a copy. No payment happens here.
    Use: const cart = MarketCart({ box, items: () => [...], seller: id => ({ name, email, ig, link, text }), onChange });
         cart.add(item); cart.count(); cart.has(item); cart.paint(); */
 (() => {
@@ -26,22 +26,22 @@
     const itemOf = l => items().find(x => key(x) === key(l));
     const store = () => (cart.length ? seller(cart[0].s) || {} : {});
 
-    function text(opt) {
-      const s = store(), sum = cart.reduce((t, l) => t + l.p * l.q, 0), tbc = opt.code === 'TBC';
-      const lines = cart.map(l => { const x = itemOf(l); return `- ${l.q} × ${x ? `${x.n} ${x.nm}` : l.x} (${COND[l.c] || l.c}) at ${fmt(l.p)}`; });
-      return `Hi${s.name ? ' ' + s.name : ''},\n\nI'd like to buy these from your BrickCollect store${s.store ? ` (${s.store})` : ''}:\n\n${lines.join('\n')}\n\nItems: ${fmt(sum)}\n`
-        + (tbc ? `Postage to ${postcode}: please let me know (it's over 5 kg)\n` : `Postage estimate (${opt.name} to ${postcode}): ${fmt(opt.price)}\nEstimated total: ${fmt(sum + opt.price)}\n`)
-        + `\nPlease confirm and send me a payment request.\n\nMy name:\nMy postal address:\n\nThanks!`;
+    // The request form: sent to the seller by email from BrickCollect (they reply straight to the buyer).
+    const me = (() => { try { return JSON.parse(get('bc-market-me') || '{}') || {}; } catch { return {}; } })();
+    function formHtml() {
+      return `<form class="mc-form" id="mcForm" novalidate>
+        <label>Your name<input class="inp" name="name" maxlength="80" autocomplete="name" value="${esc(me.name || '')}" required></label>
+        <label>Your email<input class="inp" name="email" type="email" maxlength="120" autocomplete="email" value="${esc(me.email || '')}" required></label>
+        <label>Postal address <span class="mc-opt-l">(optional)</span><textarea class="inp" name="address" rows="2" maxlength="300" autocomplete="street-address">${esc(me.address || '')}</textarea></label>
+        <label>Message <span class="mc-opt-l">(optional)</span><textarea class="inp" name="message" rows="2" maxlength="1000" placeholder="e.g. Can I pick up instead?"></textarea></label>
+        <button class="btn primary" type="submit">Send request to the seller</button>
+      </form>`;
     }
-    function sendHtml(opt) {
-      const s = store();
-      if (s.email) return `<a class="btn primary" data-mc="mail" href="mailto:${esc(s.email)}?subject=${encodeURIComponent('BrickCollect Market request')}&body=${encodeURIComponent(text(opt))}">Email my request to the seller</a><button class="btn" type="button" data-mc="copy">Copy request</button>`;
-      const where = s.ig ? `@${s.ig} on Instagram` : s.link ? s.link : s.text;
-      return `<button class="btn primary" type="button" data-mc="copy">Copy my request</button>` + (where ? `<p class="mc-fine">Send it to the seller: ${esc(where)}</p>` : '');
-    }
+    let sent = null;
 
     function paint() {
       if (!box) return;
+      if (sent) { box.innerHTML = `<div class="mc-done"><h3>Request sent</h3><p>${esc(sent)} has your request and will reply to your email to confirm what’s available and the final postage, then send you a payment request. A copy is in your inbox.</p></div>`; return; }
       if (!cart.length) { box.innerHTML = '<p class="mc-empty">Your cart is empty. Add a set to get started.</p>'; return; }
       const sum = cart.reduce((t, l) => t + l.p * l.q, 0), opt = options?.find(o => o.code === service), ok = cart.every(itemOf), s = store();
       box.innerHTML = `${s.store || s.name ? `<p class="mc-store">From <b>${esc(s.store || s.name + '’s store')}</b></p>` : ''}` + cart.map(l => {
@@ -56,11 +56,28 @@
         <div class="mc-tot"><span>Postage</span><span>${opt ? (opt.code === 'TBC' ? 'To confirm' : esc(fmt(opt.price))) : '—'}</span></div>
         <div class="mc-tot big"><span>Estimated total</span><span>${opt ? esc(fmt(sum + (opt.price || 0))) + (opt.code === 'TBC' ? ' + postage' : '') : '—'}</span></div>
         <div class="mc-msg" hidden></div>
-        ${opt && ok ? `<div class="mc-send">${sendHtml(opt)}</div>` : ''}
+        ${opt && ok ? formHtml() : ''}
         <p class="mc-fine">This is an estimate. The seller confirms what’s available and the final postage, then sends you a payment request. Nothing is paid until then.</p>`;
       const pc = box.querySelector('#mcPc');
       pc.addEventListener('input', () => { pc.value = pc.value.replace(/\D/g, '').slice(0, 4); if (pc.value.length === 4 && pc.value !== postcode) { postcode = pc.value; put('bc-market-postcode', postcode); quote(); } });
       if (postcode.length === 4 && !options && !quoting) quote();
+      const f = box.querySelector('#mcForm');
+      if (f) f.addEventListener('submit', async e => {
+        e.preventDefault();
+        const v = Object.fromEntries(new FormData(f)), btn = f.querySelector('button');
+        if (!v.name.trim()) { say('Please add your name.'); f.name.focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) { say('Please add a valid email so the seller can reply.'); f.email.focus(); return; }
+        put('bc-market-me', JSON.stringify({ name: v.name.trim(), email: v.email.trim(), address: v.address.trim() }));
+        btn.disabled = true; btn.textContent = 'Sending…'; say('');
+        try {
+          const r = await fetch('/api/market/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cart, postcode, service, buyer: v }) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.message || 'Couldn’t send your request. Try again.');
+          const s = store(); sent = s.store || (s.name ? `${s.name}’s store` : 'The seller');
+          track('market_request', { how: 'form', lines: cart.length });
+          cart = []; options = null; save(); paint();
+        } catch (err) { say(err.message); btn.disabled = false; btn.textContent = 'Send request to the seller'; }
+      });
     }
     const say = (t, ok) => { const m = box?.querySelector('.mc-msg'); if (!m) return; m.textContent = t; m.className = ok ? 'mc-msg ok' : 'mc-msg'; m.hidden = !t; };
 
@@ -75,13 +92,7 @@
     }
 
     box?.addEventListener('click', async e => {
-      const t = e.target.closest('[data-inc],[data-dec],[data-rm],[data-mc]'); if (!t) return;
-      const opt = options?.find(o => o.code === service);
-      if (t.dataset.mc === 'copy') {
-        try { await navigator.clipboard.writeText(text(opt)); const s = store(); toast(s.email ? `Request copied. Paste it into an email to ${s.email}` : 'Request copied. Paste it into a message to the seller.'); } catch { toast('Couldn’t copy. Select the text and copy it yourself.'); }
-        track('market_request', { how: 'copy' }); return;
-      }
-      if (t.dataset.mc) { track('market_request', { how: t.dataset.mc }); return; }
+      const t = e.target.closest('[data-inc],[data-dec],[data-rm]'); if (!t) return;
       const k = t.dataset.inc || t.dataset.dec || t.dataset.rm, l = cart.find(y => key(y) === k); if (!l) return;
       if (t.dataset.inc) l.q++; else if (t.dataset.dec) l.q--; else l.q = 0;
       cart = cart.filter(y => y.q > 0); options = null; save(); paint();
@@ -96,7 +107,7 @@
         }
         const l = cart.find(y => key(y) === key(x)), max = x.avail || x.q || 1;
         if (l) { if (l.q >= max) return false; l.q++; } else cart.push({ s: x.s, x: x.x, c: x.c, p: x.p, q: 1 });
-        options = null; save(); paint(); toast(`${x.nm || x.n} added to your cart`); track('market_add', { set: x.n });
+        sent = null; options = null; save(); paint(); toast(`${x.nm || x.n} added to your cart`); track('market_add', { set: x.n });
         return true;
       },
       has: x => cart.find(l => key(l) === key(x))?.q || 0,
