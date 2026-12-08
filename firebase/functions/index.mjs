@@ -81,9 +81,9 @@ export const refreshUsage = onRequest({ timeoutSeconds: 120, invoker: 'public', 
 });
 
 // BrickCollect Market (/market): list, Australia Post postage, PayPal order and capture. The site reaches it at /api/market/*.
-// Secrets: firebase functions:secrets:set PAYPAL_SECRET (and AUSPOST_KEY). PAYPAL_CLIENT_ID and PAYPAL_ENV are asked for on deploy
-// (or set in functions/.env). Sellers and postcodes: private/market (see jobs/market.mjs).
+// Secrets: firebase functions:secrets:set PAYPAL_SECRET (and AUSPOST_KEY). PAYPAL_CLIENT_ID and PAYPAL_ENV are in
+// functions/.env (public values). Sellers and postcodes: private/market (see jobs/market.mjs).
 const MARKET_SECRETS = ['PAYPAL_SECRET', 'AUSPOST_KEY'].map(defineSecret);
-defineString('PAYPAL_CLIENT_ID', { default: 'BAACCv6bBbeFmzrFOFYfH1N3X_dw2HkNcisdxlfgmtE21-LhP2J48oLeLv3qFVbtQlrkgYMFBpULXHb9AQ' });
-defineString('PAYPAL_ENV', { default: 'sandbox' });
+defineString('PAYPAL_CLIENT_ID');
+defineString('PAYPAL_ENV');
 export const market = onRequest({ secrets: MARKET_SECRETS, timeoutSeconds: 30, invoker: 'public', maxInstances: 2 }, marketHandler);
