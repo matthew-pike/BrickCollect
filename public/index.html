@@ -1285,7 +1285,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
   <button class="icon-btn dlg-x" type="button" id="blClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </dialog>
 <dialog class="dlg shx" id="shDlg" aria-labelledby="shH">
-  <h2 id="shH">Share your sale or trade list</h2>
+  <h2 id="shH">Share your store</h2>
   <p>Post your whole list in one go. Instead of a separate post for every set, share one link in Facebook groups, on Instagram or in a message. It opens a page with everything you’re selling or trading, any brand, with pictures, condition, details and your prices.</p>
   <details class="shhow"><summary>How it works</summary><ol>
     <li><b>Mark what you’re letting go.</b> Click a set’s condition chip and choose how many copies are for sale or trade. Add details and your own price under Listing details if you like.</li>
@@ -3996,6 +3996,7 @@ $('shGo').onclick = async () => {
     await db.doc(`data/users/${uid}/share`).set(next);
     share = next; await sharePublish(true); shPaint(true);
     toast(first ? 'Your link is ready: copy it and share it anywhere' : 'Saved');
+    if (!first) shDlg.close();
     track('share_sale', { action: first ? 'create' : 'save', copies: saleCopies(), ig: !!f.ig, contact: !!f.contact, search: !!f.idx, find: !!f.find, cty: f.cty || 'none' });
   } catch (e) { console.warn('share', e); toast('Couldn’t save that. Try again.'); }
   finally { $('shGo').disabled = false; }
