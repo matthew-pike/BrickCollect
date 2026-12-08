@@ -4,6 +4,7 @@
    so it's there when My collection opens; signed-in collectors (and anyone past the 10 free items) go to My collection instead. */
 (() => {
   const $ = id => document.getElementById(id);
+  try { if (localStorage.getItem('bc-store') === '1') document.getElementById('storeBtn').hidden = false; } catch { /* ignore */ }
   const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const track = (name, p = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, p); } catch {} };

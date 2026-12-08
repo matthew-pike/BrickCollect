@@ -1027,6 +1027,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
     </label>
     <div class="top-actions">
       <a class="icon-btn" id="collBtn" href="/collection" title="My collection" aria-label="My collection"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="1.5"/><rect x="6" y="5.5" width="4.5" height="3.5" rx=".8"/><rect x="13.5" y="5.5" width="4.5" height="3.5" rx=".8"/></svg></a><a class="icon-btn" id="wantBtn" href="/wanted" title="Wanted list" aria-label="Wanted list"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></a>
+      <a class="icon-btn" id="mktBtn" href="/market" title="BrickCollect Market" aria-label="BrickCollect Market"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-4h4v4"/></svg></a><a class="icon-btn" id="storeBtn" href="/selling" title="My store" aria-label="My store" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></a>
       <button class="icon-btn" id="themeBtn" title="Switch between dark, mid and light" aria-label="Switch theme"><svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
       <button class="icon-btn" id="showWelcome" hidden title="Getting started" aria-label="Getting started"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
       <button class="btn acct" id="acctBtn" type="button">Sign in</button>
@@ -3889,6 +3890,7 @@ async function sharePublish(force) {
 function shareQueue() { if (!share?.on) return; clearTimeout(shareT); shareT = setTimeout(() => sharePublish().catch(e => console.warn('share', e)), 1500); }
 async function shareLoad() {
   try { const s = await db.doc(`data/users/${uid}/share`).get(); share = s.exists ? (s.data() || null) : null; } catch (e) { console.warn('share settings', e); }
+  { const on = !!(share?.on && share.id); try { localStorage.setItem('bc-store', on ? '1' : '0'); } catch { /* ignore */ } if ($('storeBtn')) $('storeBtn').hidden = !on; }
   shareLoad.done = true;
   // Once per visit, after prices and rates have had time to arrive.
   if (share?.on) { clearTimeout(shareT); shareT = setTimeout(() => sharePublish(true).catch(e => console.warn('share', e)), 8000); }
@@ -3990,6 +3992,7 @@ function shOpen() {
 }
 function shPaint(fill) {
   const on = !!(share?.on && share.id);
+  try { localStorage.setItem('bc-store', on ? '1' : '0'); } catch { /* ignore */ } if ($('storeBtn')) $('storeBtn').hidden = !on;
   if (fill) { $('shStore').value = share?.store || ''; $('shName').value = share?.name || ''; $('shPlace').value = share?.place || ''; $('shIg').value = share?.ig ? '@' + share.ig : ''; $('shContact').value = share?.contact || ''; $('shIdx').checked = !!share?.idx; $('shMk').checked = share?.mk !== false; $('shFind').checked = !!share?.find; shCtyFill(share?.cty ?? CTY_FOR_LOC[priceRegion()] ?? ''); }
   $('shLinkBox').hidden = !on; $('shStopP').hidden = !on;
   $('shGo').textContent = on ? 'Save changes' : 'Create my link';
@@ -4942,7 +4945,7 @@ $('socialBtns').addEventListener('click', async e => {
   // Still here after a popup (closed it, or it failed): the button works again. A redirect has already left the page.
   setTimeout(() => { b.disabled = false; b.textContent = label; }, 400);
 });
-$('signOutBtn').onclick = async () => { await BC.auth.signOut(); location.reload(); };
+$('signOutBtn').onclick = async () => { await BC.auth.signOut(); try { localStorage.removeItem('bc-store'); } catch { /* ignore */ } location.reload(); };
 // Delete my account: confirm in the dialog, optionally keep a copy here, then delete the saved collection and the account.
 $('delStart').onclick = () => { $('delBox').hidden = !BC.auth.deleteAccount; $('delStart').hidden = !!BC.auth.deleteAccount; if (!BC.auth.deleteAccount) toast('Email brickcollectapp@gmail.com to delete your account.'); };
 $('delCancel').onclick = () => { $('delBox').hidden = true; $('delStart').hidden = false; };
@@ -4968,6 +4971,7 @@ const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4
 const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
 const HALF = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>';
 const THEMES = ['dark', 'mid', 'light'], THEME_NAME = { dark: 'Dark', mid: 'Mid', light: 'Light' }, THEME_ICON = { dark: MOON, mid: HALF, light: SUN };
+try { if (localStorage.getItem('bc-store') === '1') document.getElementById('storeBtn').hidden = false; } catch { /* ignore */ }
 const curTheme = () => document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 const isDark = () => curTheme() !== 'light';
 function paintThemeBtn() {
@@ -5001,7 +5005,7 @@ function linkAction() {
   // From /account's Delete button, or back from the delete-confirmation email link: the account panel with Delete already open.
   if (location.hash === '#delete') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { openAuth(); if (uid) { $('delStart').click(); $('delBox').scrollIntoView({ block: 'nearest' }); } }, 1500); }
   // Sign out from the menu on the other pages: sign out here, then back to Home.
-  if (location.hash === '#signout') { history.replaceState(null, '', location.pathname + location.search); (async () => { try { await BC.auth.signOut(); } catch {} try { localStorage.removeItem('bc-acct'); localStorage.removeItem('bc-admin'); } catch {} location.replace('/?home'); })(); return; }
+  if (location.hash === '#signout') { history.replaceState(null, '', location.pathname + location.search); (async () => { try { await BC.auth.signOut(); } catch {} try { localStorage.removeItem('bc-store'); } catch {} try { localStorage.removeItem('bc-acct'); localStorage.removeItem('bc-admin'); } catch {} location.replace('/?home'); })(); return; }
   if (location.hash === '#news') { history.replaceState(null, '', location.pathname + location.search); setTimeout(openNews, 300); }
   // Old links to /collection#wanted go to the Wanted list page.
   const goWanted = () => { if (location.hash === '#wanted' && !WANT_PAGE) location.replace('/wanted' + location.search); };
