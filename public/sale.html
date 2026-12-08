@@ -270,7 +270,7 @@ footer.bot .grow{flex:1}
     document.title = `${shop.name ? shop.name + '’s' : 'A collector’s'} sale or trade list · BrickCollect`;
     $('sTitle').textContent = `${shop.name ? shop.name + '’s' : 'A collector’s'} sale or trade list`;
     const when = shop.updatedAt ? new Date(shop.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    $('sMeta').innerHTML = [shop.place ? esc(shop.place) : '', `${copies.toLocaleString()} ${copies === 1 ? 'item' : 'items'}`, when ? `Updated ${esc(when)}` : ''].filter(Boolean).join(' · ');
+    $('sMeta').innerHTML = [`${copies.toLocaleString()} ${copies === 1 ? 'item' : 'items'}`, when ? `Updated ${esc(when)}` : ''].filter(Boolean).join(' · ');
     $('sContact').innerHTML = contactHtml();
     $('sContact').onclick = e => { const a = e.target.closest('[data-how]'); if (a) track('sale_contact', { how: a.dataset.how, from: 'header' }); };
     $('sCur').textContent = shop.cur || 'AUD';
