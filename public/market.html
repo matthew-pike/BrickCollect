@@ -55,13 +55,16 @@ header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
 .btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
 .btn.mini{padding:5px 10px;font-size:12.5px}
 
-.top .cartbtn{margin-left:auto}
+.top .sellbtn{margin-left:auto}
+.top .cartbtn{margin-left:8px}
+@media (max-width:560px){.top .sellbtn{display:none}}
 .mk{color:var(--accent)}
 .cartbtn .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;min-width:20px;text-align:center}
 .test{margin:16px 0 0;padding:8px 12px;border:1px dashed var(--coral);border-radius:8px;color:var(--coral);font-size:13px}
 .hero{margin:22px 0 14px}
 .hero h1{margin:0 0 6px;font-size:26px;font-weight:500}
 .hero p{margin:0;color:var(--muted)}
+.hero .sellnote{margin-top:6px;font-size:13.5px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
 .inp,select{background:var(--panel);border:1px solid var(--line-2);color:var(--fg);border-radius:8px;padding:8px 12px;font:inherit}
 .tools .inp{flex:1 1 260px}
@@ -127,6 +130,7 @@ footer.bot .grow{flex:1 1 300px}
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/logo.svg" alt=""><span>BrickCollect <span class="mk">Market</span></span></a>
+  <a class="btn mini sellbtn" href="/selling">My sale or trade list</a>
   <button class="btn primary cartbtn" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button>
 </div></header>
 
@@ -135,6 +139,7 @@ footer.bot .grow{flex:1 1 300px}
   <section class="hero">
     <h1>BrickCollect Market</h1>
     <p>Sets and minifigures from collectors’ BrickCollect lists. Pay securely with PayPal (PayPal Buyer Protection applies), posted with Australia Post within Australia.</p>
+    <p class="sellnote">Selling? Mark your sets in <a href="/collection#sell">Sell or trade</a>, or open <a href="/selling">My sale or trade list</a>.</p>
   </section>
   <div class="tools" id="tools" hidden>
     <input class="inp" id="q" type="search" placeholder="Search by name, number or theme" aria-label="Search">
