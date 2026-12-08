@@ -144,6 +144,8 @@ footer.bot .grow{flex:1}
 .tools .pill b{color:var(--fg);font-weight:500}
 #mcHead{padding:0 16px}
 #mcHead .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;min-width:20px;text-align:center}
+.crumbs{margin:18px 0 0;font-size:13px;color:var(--muted)}.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--accent)}.crumbs .sep{margin:0 6px;color:var(--faint)}
+.crumbs + .state, .crumbs + .state + #list .seller{margin-top:14px}
 /* Store header: the BrickCollect look (gradient, faded studs on the right), same size as before */
 .seller{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel) 60%)}
 .seller::after{content:"";position:absolute;top:0;right:0;bottom:0;width:52%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10' fill='none' stroke='%236b7888' stroke-width='1.6'/%3E%3Cpath d='M11.5 14.5a6.5 6.5 0 0 1 5-4.4' fill='none' stroke='%236b7888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat right 6px top 6px/34px 34px;opacity:.55;-webkit-mask:radial-gradient(ellipse 85% 120% at 100% 0,#000 15%,rgba(0,0,0,.35) 45%,transparent 75%);mask:radial-gradient(ellipse 85% 120% at 100% 0,#000 15%,rgba(0,0,0,.35) 45%,transparent 75%);pointer-events:none}
@@ -158,6 +160,7 @@ footer.bot .grow{flex:1}
 </div></header>
 
 <main class="wrap" id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/market">BrickCollect Market</a><span class="sep">›</span><span id="crumbName">Store</span></nav>
   <div class="state" id="state"><p>Loading the list…</p></div>
   <div id="list" hidden>
     <section class="seller">
@@ -288,7 +291,7 @@ footer.bot .grow{flex:1}
     const items = Array.isArray(shop.items) ? shop.items : [];
     const copies = items.reduce((t, x) => t + (x.q || 1), 0);
     document.title = `${shop.store || (shop.name ? shop.name + '’s store' : 'My Store')} · BrickCollect`;
-    $('sTitle').textContent = shop.store || 'My Store';
+    $('sTitle').textContent = shop.store || 'My Store'; $('crumbName').textContent = $('sTitle').textContent;
     const when = shop.updatedAt ? new Date(shop.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     const listed = shop.mk !== false && (shop.cur || 'AUD') === 'AUD' && items.some(x => x.p > 0);
     $('sMeta').innerHTML = [`${copies.toLocaleString()} ${copies === 1 ? 'item' : 'items'}`, when ? `Updated ${esc(when)}` : '',
