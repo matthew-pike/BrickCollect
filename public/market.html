@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BrickCollect Market · Buy LEGO and brick sets from collectors</title>
+<meta name="description" content="Buy LEGO and other brick sets from collectors. Pay with PayPal, posted with Australia Post.">
+<meta property="og:site_name" content="BrickCollect">
+<meta property="og:title" content="BrickCollect Market">
+<meta property="og:description" content="Buy LEGO and other brick sets from collectors. Pay with PayPal, posted with Australia Post.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://brickcollect.app/og-image.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a1120">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+  // Same colour theme as the main page (Dark / Mid / Light), if this browser has chosen one.
+  try { const t = (JSON.parse(localStorage.getItem('bc-prefs') || '{}') || {}).theme; if (t === 'dark' || t === 'mid' || t === 'light') document.documentElement.dataset.theme = t; } catch { /* ignore */ }
+</script>
+<script src="/config.js"></script>
+<script src="/analytics.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#0a1120; --panel:#0f192d; --panel-2:#131f37; --line:#1e2b47; --line-2:#2a3a5c;
+  --fg:#e5ebf6; --muted:#8693ae; --faint:#5b6886; --accent:#1fb3e5; --accent-ink:#04121b; --coral:#ff6b57; --good:#2fcf7c; --violet:#a98bff;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]):not([data-theme="mid"]){
+  --bg:#eef2f8; --panel:#ffffff; --panel-2:#f5f8fc; --line:#dbe2ee; --line-2:#c6d0e1;
+  --fg:#0f1a2e; --muted:#56637d; --faint:#8592ab; --accent:#0a86b8; --accent-ink:#ffffff; --coral:#e8513d; --good:#14915a; --violet:#6d4fd8; color-scheme:light}}
+:root[data-theme="mid"]{--bg:#1f2838; --panel:#273244; --panel-2:#2d394d; --line:#38465e; --line-2:#475771; --fg:#edf1f7; --muted:#aab5c8; --faint:#8190a8; --accent:#2bbdeb; --accent-ink:#04121b; --violet:#b9a3ff; color-scheme:dark}
+:root[data-theme="light"]{--bg:#eef2f8; --panel:#ffffff; --panel-2:#f5f8fc; --line:#dbe2ee; --line-2:#c6d0e1; --fg:#0f1a2e; --muted:#56637d; --faint:#8592ab; --accent:#0a86b8; --accent-ink:#ffffff; --coral:#e8513d; --good:#14915a; --violet:#6d4fd8; color-scheme:light}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Roboto",system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);background:var(--panel)}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-size:20px;font-weight:500}
+.brand img{width:36px;height:36px}
+.top .cta{margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg);border-radius:8px;padding:8px 14px;font:inherit;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.mini{padding:5px 10px;font-size:12.5px}
+
+.top .cartbtn{margin-left:auto}
+.mk{color:var(--accent)}
+.cartbtn .n{background:var(--accent-ink);color:var(--accent);border-radius:10px;padding:0 7px;font-size:12px;min-width:20px;text-align:center}
+.test{margin:16px 0 0;padding:8px 12px;border:1px dashed var(--coral);border-radius:8px;color:var(--coral);font-size:13px}
+.hero{margin:22px 0 14px}
+.hero h1{margin:0 0 6px;font-size:26px;font-weight:500}
+.hero p{margin:0;color:var(--muted);max-width:760px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.inp,select{background:var(--panel);border:1px solid var(--line-2);color:var(--fg);border-radius:8px;padding:8px 12px;font:inherit}
+.tools .inp{flex:1 1 260px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line-2);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+.state{padding:40px 0;text-align:center;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center;position:relative}
+.pic img{max-width:92%;max-height:92%;object-fit:contain}
+.ph{color:#8693ae;font-size:12px}
+.body{padding:12px;display:flex;flex-direction:column;gap:5px;flex:1}
+.sub{color:var(--muted);font-size:12px}
+.name{font-weight:500;line-height:1.3}
+.th,.desc{color:var(--muted);font-size:12.5px}
+.cond{align-self:flex-start;font-size:11.5px;font-weight:500;border-radius:6px;padding:2px 8px;border:1px solid var(--line-2)}
+.cond.new{border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good)}
+.cond.inc{border-color:color-mix(in srgb,var(--coral) 55%,transparent);color:var(--coral)}
+.foot{margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-size:18px;font-weight:500}
+.left{color:var(--muted);font-size:12px}
+.cart{position:sticky;top:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}
+.cart h2{margin:0 0 10px;font-size:18px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.cart .x{display:none}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.line .meta{color:var(--muted);font-size:12px}
+.line .qty{display:flex;align-items:center;gap:6px;grid-column:1/3}
+.line .qty button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--fg);cursor:pointer}
+.line .rm{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline}
+.line.bad{opacity:.6}
+.sect{margin:12px 0 0}
+.sect label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opt{display:flex;gap:8px;align-items:center;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13.5px}
+.opt span:last-child{margin-left:auto;font-weight:500}
+.tot{display:flex;justify-content:space-between;margin-top:6px;font-size:13.5px}
+.tot.big{font-size:17px;font-weight:500;margin-top:10px}
+.msg{margin-top:10px;font-size:13px;color:var(--coral)}
+.msg.ok{color:var(--good)}
+.fine{margin-top:10px;color:var(--faint);font-size:12px}
+#paypal{margin-top:12px;min-height:10px}
+.empty{color:var(--muted);font-size:13.5px}
+.done h3{margin:0 0 6px;font-size:17px;font-weight:500;color:var(--good)}
+footer.bot{border-top:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:12.5px}
+footer.bot .wrap{display:flex;flex-wrap:wrap;gap:8px 16px}
+footer.bot .grow{flex:1 1 300px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:13.5px;z-index:50}
+.scrim{display:none}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .cart{position:fixed;inset:auto 0 0 0;top:auto;max-height:88vh;overflow:auto;border-radius:14px 14px 0 0;z-index:40;transform:translateY(105%);transition:transform .2s}
+  .cart.open{transform:none}
+  .cart .x{display:inline-flex}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:39}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="">BrickCollect <span class="mk">Market</span></a>
+  <button class="btn primary cartbtn" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button>
+</div></header>
+
+<main class="wrap">
+  <p class="test" id="test" hidden>Test mode: payments use PayPal’s sandbox. No real money changes hands.</p>
+  <section class="hero">
+    <h1>BrickCollect Market</h1>
+    <p>Sets and minifigures from collectors’ BrickCollect lists. Pay securely with PayPal (PayPal Buyer Protection applies), posted with Australia Post within Australia.</p>
+  </section>
+  <div class="tools" id="tools" hidden>
+    <input class="inp" id="q" type="search" placeholder="Search by name, number or theme" aria-label="Search">
+    <select id="sort" aria-label="Sort">
+      <option value="brand">Brand and theme</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+      <option value="year">Newest first</option>
+      <option value="name">Name</option>
+    </select>
+    <div class="chips" id="brands"></div>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="state" id="state">Loading the Market…</div>
+  <div class="layout" id="layout" hidden>
+    <div><div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p></div>
+    <aside class="cart" id="cart" aria-label="Cart">
+      <h2>Your cart <button class="btn mini x" id="cartClose" type="button">Close</button></h2>
+      <div id="cartBody"></div>
+    </aside>
+  </div>
+</main>
+<div class="scrim" id="scrim"></div>
+
+<footer class="bot"><div class="wrap">
+  <span class="grow">BrickCollect Market is part of BrickCollect, an Art of Bricks project. LEGO® is a trademark of the LEGO Group, which doesn’t sponsor or endorse this site.</span>
+  <a href="mailto:brickcollectapp@gmail.com?subject=BrickCollect%20Market">Contact</a>
+  <a href="/privacy">Privacy</a>
+</div></footer>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const track = (name, p = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, p); } catch { /* ignore */ } };
+  const toast = msg => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); };
+  const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
+  const fmt = v => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(v);
+  const api = async (route, body) => {
+    const r = await fetch(`/api/market/${route}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.message || 'Something went wrong. Try again.'), { code: j.code });
+    return j;
+  };
+  const lkey = l => `${l.s}|${l.x}|${l.c}|${l.p}`;
+  let data = null, brand = '', sort = 'brand', postcode = '', options = null, service = '', ppReady = null, done = null;
+  let cart = (() => { try { const c = JSON.parse(localStorage.getItem('bc-market-cart') || '[]'); return Array.isArray(c) ? c : []; } catch { return []; } })();
+  try { postcode = localStorage.getItem('bc-market-postcode') || ''; } catch { /* ignore */ }
+  const saveCart = () => { try { localStorage.setItem('bc-market-cart', JSON.stringify(cart)); } catch { /* ignore */ } };
+  const itemOf = l => data?.items.find(x => lkey(x) === lkey(l));
+
+  async function load() {
+    try { data = await api('list'); } catch { $('state').textContent = 'Couldn’t load the Market. Check your connection and try again.'; return; }
+    $('test').hidden = data.env === 'live';
+    if (!data.items.length) { $('state').textContent = 'Nothing for sale right now. Check back soon.'; return; }
+    const brands = [...new Set(data.items.map(x => x.b).filter(Boolean))].sort((a, b) => (a === 'LEGO' ? -1 : b === 'LEGO' ? 1 : a.localeCompare(b)));
+    $('brands').innerHTML = brands.length > 1 ? [`<button class="chip" type="button" data-b="" aria-pressed="true">All brands</button>`, ...brands.map(b => `<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`)].join('') : '';
+    $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false;
+    paintGrid(); paintCart(); track('market_view', { items: data.items.length });
+  }
+
+  function paintGrid() {
+    const q = $('q').value.trim().toLowerCase();
+    const byNum = (a, b) => String(a.n).localeCompare(String(b.n), undefined, { numeric: true });
+    const cmp = {
+      brand: (a, b) => (a.b === b.b ? 0 : a.b === 'LEGO' ? -1 : b.b === 'LEGO' ? 1 : String(a.b).localeCompare(b.b)) || (a.th || '').localeCompare(b.th || '') || byNum(a, b),
+      low: (a, b) => a.p - b.p || byNum(a, b), high: (a, b) => b.p - a.p || byNum(a, b),
+      year: (a, b) => (b.y || 0) - (a.y || 0) || byNum(a, b), name: (a, b) => (a.nm || '').localeCompare(b.nm || ''),
+    }[sort];
+    const rows = data.items.filter(x => (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort(cmp);
+    $('count').innerHTML = `<b>${rows.length.toLocaleString()}</b> ${rows.length === 1 ? 'listing' : 'listings'}`;
+    $('none').hidden = rows.length > 0;
+    $('grid').innerHTML = rows.map(x => {
+      const cc = x.c === 'new' ? 'new' : x.c === 'used-inc' ? 'inc' : '';
+      const inCart = cart.find(l => lkey(l) === lkey(x))?.q || 0;
+      return `<article class="card">
+        <div class="pic">${x.im ? `<img src="${esc(x.im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph">No picture</span>'}</div>
+        <div class="body">
+          <span class="sub">${esc([x.b, x.n, x.y || ''].filter(Boolean).join(' · '))}</span>
+          <span class="name">${esc(x.nm)}</span>
+          ${x.th || x.pc ? `<span class="th">${esc([x.th, x.pc ? `${Number(x.pc).toLocaleString()} pieces` : ''].filter(Boolean).join(' · '))}</span>` : ''}
+          <span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>
+          ${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}
+          <div class="foot"><span><span class="price">${esc(fmt(x.p))}</span>${x.avail > 1 ? `<br><span class="left">${x.avail} available</span>` : ''}</span>
+            <button class="btn ${inCart ? '' : 'primary '}mini" type="button" data-add="${esc(lkey(x))}" ${inCart >= x.avail ? 'disabled' : ''}>${inCart ? `In cart (${inCart})` : 'Add to cart'}</button></div>
+        </div></article>`;
+    }).join('');
+    $('grid').querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.replaceWith(Object.assign(document.createElement('span'), { className: 'ph', textContent: 'No picture' })), { once: true }));
+  }
+
+  function add(k) {
+    const x = data.items.find(y => lkey(y) === k); if (!x) return;
+    if (cart.length && cart[0].s !== x.s) { toast('Please check out one seller at a time.'); return; }
+    const l = cart.find(y => lkey(y) === k);
+    if (l) { if (l.q >= x.avail) return; l.q++; } else cart.push({ s: x.s, x: x.x, c: x.c, p: x.p, q: 1 });
+    done = null; options = null; saveCart(); paintGrid(); paintCart(); toast(`${x.nm} added to your cart`);
+    track('market_add', { set: x.n });
+  }
+
+  function paintCart() {
+    $('cartN').textContent = cart.reduce((t, l) => t + l.q, 0);
+    const b = $('cartBody');
+    if (done) {
+      b.innerHTML = `<div class="done"><h3>Thanks! Your order is paid.</h3>
+        <p>Order ${esc(done.id)} · ${esc(fmt(done.total))} including ${esc(fmt(done.postage))} postage.</p>
+        ${done.lines.map(l => `<div class="line"><span>${esc(l.n)} ${esc(l.nm)} · ${esc(COND[l.c] || l.c)}</span><span>${l.q} × ${esc(fmt(l.p))}</span></div>`).join('')}
+        <p class="fine">PayPal has emailed you a receipt. The seller has your postal address from PayPal and will post your order with Australia Post.</p></div>`;
+      return;
+    }
+    if (!cart.length) { b.innerHTML = '<p class="empty">Your cart is empty. Add a set to get started.</p>'; return; }
+    const items = cart.reduce((t, l) => t + l.p * l.q, 0);
+    const opt = options?.find(o => o.code === service);
+    b.innerHTML = cart.map(l => {
+      const x = itemOf(l);
+      return `<div class="line${x ? '' : ' bad'}"><span>${esc(x ? `${x.n} ${x.nm}` : l.x)}<br><span class="meta">${esc(COND[l.c] || l.c)}${x ? '' : ' · no longer available'}</span></span><span>${esc(fmt(l.p * l.q))}</span>
+        <span class="qty"><button type="button" data-dec="${esc(lkey(l))}" aria-label="One fewer">−</button>${l.q}<button type="button" data-inc="${esc(lkey(l))}" aria-label="One more" ${x && l.q < x.avail ? '' : 'disabled'}>+</button><button class="rm" type="button" data-rm="${esc(lkey(l))}">Remove</button></span></div>`;
+    }).join('') + `
+      <div class="sect"><label for="pc">Postcode for delivery (Australia only)</label>
+        <input class="inp" id="pc" inputmode="numeric" maxlength="4" placeholder="e.g. 2000" value="${esc(postcode)}" style="width:120px"></div>
+      <div class="opts" id="opts">${options ? options.map(o => `<label class="opt"><input type="radio" name="svc" value="${esc(o.code)}" ${o.code === service ? 'checked' : ''}><span>${esc(o.name)}</span><span>${esc(fmt(o.price))}</span></label>`).join('') : ''}</div>
+      <div class="tot"><span>Items</span><span>${esc(fmt(items))}</span></div>
+      <div class="tot"><span>Postage</span><span>${opt ? esc(fmt(opt.price)) : '—'}</span></div>
+      <div class="tot big"><span>Total</span><span>${opt ? esc(fmt(items + opt.price)) : '—'}</span></div>
+      <div class="msg" id="msg" hidden></div>
+      <div id="paypal"></div>
+      <p class="fine">You pay the seller through PayPal. Use the same postcode at PayPal as above, or the postage may differ.</p>`;
+    const pc = $('pc');
+    pc.addEventListener('input', () => { pc.value = pc.value.replace(/\D/g, '').slice(0, 4); if (pc.value.length === 4 && pc.value !== postcode) { postcode = pc.value; try { localStorage.setItem('bc-market-postcode', postcode); } catch { /* ignore */ } quote(); } });
+    $('opts').addEventListener('change', e => { service = e.target.value; paintCart(); });
+    if (postcode.length === 4 && !options) quote();
+    if (opt && cart.every(itemOf)) mountPaypal();
+  }
+  const say = (t, ok) => { const m = $('msg'); if (!m) return toast(t); m.textContent = t; m.className = ok ? 'msg ok' : 'msg'; m.hidden = !t; };
+
+  async function quote() {
+    options = null; say('Getting Australia Post prices…', true);
+    try { const r = await api('postage', { cart, postcode }); options = r.options; service = options.find(o => o.code === service) ? service : options[0].code; paintCart(); }
+    catch (e) { say(e.message); if (e.code === 'changed' || e.code === 'sold') refresh(); }
+  }
+  async function refresh() { try { data = await api('list'); paintGrid(); paintCart(); } catch { /* keep what we have */ } }
+
+  function loadPaypal() {
+    if (ppReady) return ppReady;
+    ppReady = new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(data.clientId)}&currency=AUD&intent=capture&components=buttons&disable-funding=paylater`;
+      s.onload = ok; s.onerror = () => { ppReady = null; fail(new Error('PayPal didn’t load.')); };
+      document.head.append(s);
+    });
+    return ppReady;
+  }
+  async function mountPaypal() {
+    const box = $('paypal'); if (!box || !data.clientId) return;
+    try { await loadPaypal(); } catch (e) { say(e.message + ' Refresh to try again.'); return; }
+    if (!$('paypal') || $('paypal').childElementCount) return;
+    window.paypal.Buttons({
+      style: { layout: 'vertical', label: 'pay', height: 42 },
+      createOrder: async () => {
+        say('');
+        try { const r = await api('order', { cart, postcode, service }); track('market_checkout', { total: cart.reduce((t, l) => t + l.p * l.q, 0) }); return r.id; }
+        catch (e) { say(e.message); if (e.code === 'changed' || e.code === 'sold') refresh(); throw e; }
+      },
+      onApprove: async (d, actions) => {
+        say('Finishing your payment…', true);
+        try {
+          const r = await api('capture', { id: d.orderID });
+          if (r.retry) return actions.restart();
+          done = r.order; cart = []; options = null; saveCart(); paintCart(); refresh();
+          track('market_paid', { value: done.total, currency: 'AUD' });
+        } catch (e) { say(e.message); }
+      },
+      onCancel: () => say('Payment cancelled. Your cart is still here.'),
+      onError: e => { console.warn(e); say('PayPal had a problem. Try again.'); },
+    }).render('#paypal');
+  }
+
+  $('cartBody').addEventListener('click', e => {
+    const t = e.target.closest('[data-inc],[data-dec],[data-rm]'); if (!t) return;
+    const k = t.dataset.inc || t.dataset.dec || t.dataset.rm, l = cart.find(y => lkey(y) === k); if (!l) return;
+    if (t.dataset.inc) l.q++; else if (t.dataset.dec) l.q--; else l.q = 0;
+    cart = cart.filter(y => y.q > 0); options = null; saveCart(); paintGrid(); paintCart();
+  });
+  $('grid').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(b.dataset.add); });
+  const openCart = on => { $('cart').classList.toggle('open', on); $('scrim').classList.toggle('open', on); };
+  $('cartBtn').onclick = () => { if (matchMedia('(max-width:900px)').matches) openCart(true); else $('cart').scrollIntoView({ behavior: 'smooth' }); };
+  $('cartClose').onclick = $('scrim').onclick = () => openCart(false);
+  $('q').addEventListener('input', paintGrid);
+  $('sort').addEventListener('change', e => { sort = e.target.value; paintGrid(); });
+  $('brands').addEventListener('click', e => {
+    const b = e.target.closest('[data-b]'); if (!b) return;
+    brand = b.dataset.b; $('brands').querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); paintGrid();
+  });
+  load();
+})();
+</script>
+</body>
+</html>

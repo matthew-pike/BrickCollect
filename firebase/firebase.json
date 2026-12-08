@@ -96,6 +96,13 @@
         "destination": "/sale.html"
       },
       {
+        "source": "/api/market/**",
+        "function": {
+          "functionId": "market",
+          "region": "australia-southeast1"
+        }
+      },
+      {
         "source": "/api/sync-prices",
         "function": {
           "functionId": "syncPrices",

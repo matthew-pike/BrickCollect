@@ -2,7 +2,7 @@
 // Only three scheduled jobs, so they stay inside Cloud Scheduler's free allowance (the price sweep shares the hourly one).
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onRequest } from 'firebase-functions/v2/https';
-import { defineSecret } from 'firebase-functions/params';
+import { defineSecret, defineString } from 'firebase-functions/params';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import nightly from './jobs/nightly-prices.mjs';
 import rates from './jobs/rates.mjs';
@@ -12,6 +12,7 @@ import syncPricesHandler from './jobs/sync-prices.mjs';
 import priceSweep, { sweepTotal } from './jobs/price-sweep.mjs';
 import usageStats from './jobs/usage-stats.mjs';
 import forSale from './jobs/for-sale.mjs';
+import marketHandler from './jobs/market.mjs';
 import { readShared, blCalls, fs, getUser, can } from './lib/common.mjs';
 
 const BL = ['BRICKLINK_CONSUMER_KEY', 'BRICKLINK_CONSUMER_SECRET', 'BRICKLINK_TOKEN_VALUE', 'BRICKLINK_TOKEN_SECRET'].map(defineSecret);
@@ -78,3 +79,11 @@ export const refreshUsage = onRequest({ timeoutSeconds: 120, invoker: 'public', 
   await usageStats({ sweepTotal: prev?.health?.sweep?.total ?? null });
   res.json({ ok: true });
 });
+
+// BrickCollect Market (/market): list, Australia Post postage, PayPal order and capture. The site reaches it at /api/market/*.
+// Secrets: firebase functions:secrets:set PAYPAL_SECRET (and AUSPOST_KEY). PAYPAL_CLIENT_ID and PAYPAL_ENV are asked for on deploy
+// (or set in functions/.env). Sellers and postcodes: private/market (see jobs/market.mjs).
+const MARKET_SECRETS = ['PAYPAL_SECRET', 'AUSPOST_KEY'].map(defineSecret);
+defineString('PAYPAL_CLIENT_ID', { default: 'BAACCv6bBbeFmzrFOFYfH1N3X_dw2HkNcisdxlfgmtE21-LhP2J48oLeLv3qFVbtQlrkgYMFBpULXHb9AQ' });
+defineString('PAYPAL_ENV', { default: 'sandbox' });
+export const market = onRequest({ secrets: MARKET_SECRETS, timeoutSeconds: 30, invoker: 'public', maxInstances: 2 }, marketHandler);
