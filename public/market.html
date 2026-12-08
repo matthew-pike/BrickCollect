@@ -118,12 +118,9 @@ footer.bot .grow{flex:1 1 300px}
 .sh h2,.listH{margin:0 0 10px;font-size:19px;font-weight:500}
 .listH{margin-top:8px;scroll-margin-top:12px}
 .stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.store{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.store{padding:0}
 .store.on{border-color:var(--accent)}
-.sims{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#fff;height:78px}
-.sims img{width:100%;height:78px;object-fit:contain;background:#fff}
-.sims .ph{grid-column:1/5;display:flex;align-items:center;justify-content:center}
-.sbody{padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.sbody{position:relative;z-index:1;padding:12px 14px;display:flex;flex-direction:column;gap:3px;max-width:75%}
 .srow{display:flex;gap:6px;margin-top:6px}
 .from{font-size:12.5px;color:var(--accent);text-decoration:none}
 
@@ -209,9 +206,8 @@ footer.bot .grow{flex:1 1 300px}
 
   function paintStores() {
     $('storeCount').textContent = `${data.sellers.length} ${data.sellers.length === 1 ? 'store' : 'stores'}`;
-    $('stores').innerHTML = data.sellers.map(s => `<article class="store${s.id === store ? ' on' : ''}">
-      <div class="sims">${(s.ims.length ? s.ims : ['']).map(im => im ? `<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph">No pictures</span>').join('')}</div>
-      <div class="sbody"><b>${esc(s.store || (s.name ? `${s.name}’s store` : 'A collector’s store'))}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale</span>
+    $('stores').innerHTML = data.sellers.map(s => `<article class="tile store${s.id === store ? ' on' : ''}">${s.ims[0] ? `<img class="tp" src="${esc(s.ims[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+      <div class="sbody"><b class="cn">${esc(s.store || (s.name ? `${s.name}’s store` : 'A collector’s store'))}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale</span>
         <div class="srow"><a class="btn primary mini" href="/sale/${esc(s.id)}">Visit store</a><button class="btn mini" type="button" data-store="${esc(s.id)}">${s.id === store ? 'Show all stores' : 'Show here'}</button></div></div></article>`).join('');
     $('stores').querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove(), { once: true }));
   }
