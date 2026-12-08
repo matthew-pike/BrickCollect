@@ -276,7 +276,9 @@ footer.bot .grow{flex:1}
     document.title = `${shop.store || (shop.name ? shop.name + '’s store' : 'My Store')} · BrickCollect`;
     $('sTitle').textContent = shop.store || 'My Store';
     const when = shop.updatedAt ? new Date(shop.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    $('sMeta').innerHTML = [`${copies.toLocaleString()} ${copies === 1 ? 'item' : 'items'}`, when ? `Updated ${esc(when)}` : ''].filter(Boolean).join(' · ');
+    const listed = shop.mk !== false && (shop.cur || 'AUD') === 'AUD' && items.some(x => x.p > 0);
+    $('sMeta').innerHTML = [`${copies.toLocaleString()} ${copies === 1 ? 'item' : 'items'}`, when ? `Updated ${esc(when)}` : '',
+      listed ? 'Listed in the <a href="/market">BrickCollect Market</a>' : 'Not listed in the BrickCollect Market'].filter(Boolean).join(' · ');
     $('sContact').innerHTML = contactHtml();
     $('sContact').onclick = e => { const a = e.target.closest('[data-how]'); if (a) track('sale_contact', { how: a.dataset.how, from: 'header' }); };
     const brands = [...new Set(items.map(x => x.b).filter(Boolean))].sort((a, b) => (a === 'LEGO' ? -1 : b === 'LEGO' ? 1 : a.localeCompare(b)));
