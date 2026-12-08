@@ -135,7 +135,7 @@ footer.bot .grow{flex:1}
 .lbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
 /* Sticky search bar: header colours, cart on the right, totals as icon boxes */
-.tools{position:sticky;top:0;z-index:30;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel) 60%);box-shadow:0 6px 10px -8px rgba(0,0,0,.3)}
+.tools{position:sticky;top:0;z-index:4;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 6px 10px -8px rgba(0,0,0,.3)}
 .tools .inp,.tools select,.tools .views,.tools .pill,#mcHead{height:42px;border-radius:10px;box-sizing:border-box}
 .tools .inp,.tools select{padding-top:0;padding-bottom:0}
 .tools .views button{height:40px;padding:0 12px}
@@ -395,6 +395,12 @@ footer.bot .grow{flex:1}
   });
   load();
 })();
+</script>
+<script>
+// Sticky search bar sits just under the sticky site header (and below its menu).
+(() => { const fit = () => { const h = document.querySelector('header.top, .top'), t = document.querySelector('.tools');
+  if (!t) return; const s = h && getComputedStyle(h).position === 'sticky' ? h.getBoundingClientRect().height : 0; t.style.top = s + 'px'; };
+  addEventListener('load', fit); addEventListener('resize', fit); document.addEventListener('DOMContentLoaded', fit); })();
 </script>
 </body>
 </html>
