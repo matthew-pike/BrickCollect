@@ -186,7 +186,7 @@ ${head}<link rel="stylesheet" href="/pages.css?v=${CSS_V}">
 ${HEADER}
 <main class="wrap">
 ${notice ? NOTICE : ''}
-${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span>${crumbs.map((c, i) => i === crumbs.length - 1 ? `<span>${esc(c[0])}</span>` : `<a href="${esc(c[1])}">${esc(c[0])}</a>`).join('<span class="sep">›</span>')}</nav>` : ''}
+${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span>${crumbs.map((c, i) => i === crumbs.length - 1 ? `<span>${esc(c[0])}</span>` : `<a href="${esc(c[1])}">${esc(c[0])}</a>`).join('<span class="sep">›</span>')}</nav>` : path === '/' ? '<nav class="crumbs" aria-label="Breadcrumb"><span>Home</span></nav>' : ''}
 ${h1 ? `<h1>${h1}</h1>\n` : ''}${body}
 </main>
 <div class="wrap">${FOOTER}</div>
