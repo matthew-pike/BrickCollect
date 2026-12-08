@@ -156,7 +156,7 @@ async function sellerShop(cfg, sid) {
 const isMail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || '');
 function contactOf(sid, shop, cfg) {
   const c = String(shop.contact || '').trim();
-  return { name: shop.name || '', email: cfg.sellers[sid]?.email || (isMail(c) ? c : ''), ig: shop.ig || '', link: /^https?:\/\//i.test(c) ? c : '', text: !isMail(c) && !/^https?:\/\//i.test(c) ? c : '' };
+  return { store: shop.store || '', name: shop.name || '', email: cfg.sellers[sid]?.email || (isMail(c) ? c : ''), ig: shop.ig || '', link: /^https?:\/\//i.test(c) ? c : '', text: !isMail(c) && !/^https?:\/\//i.test(c) ? c : '' };
 }
 const forSale = r => r.p > 0 && (r.q || 1) > 0;
 const onMarket = shop => shop && shop.mk !== false && (shop.cur || 'AUD') === 'AUD' && (shop.items || []).some(forSale);

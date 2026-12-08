@@ -142,5 +142,7 @@ test('sale lists: anyone with the link reads one, only its owner writes it', asy
   await assertFails(setDoc(doc(alice(), 'shops/abc123'), shop('alice', { idx: 'yes' })));
   await assertSucceeds(setDoc(doc(alice(), 'shops/abc123'), shop('alice', { mk: false })));
   await assertFails(setDoc(doc(alice(), 'shops/abc123'), shop('alice', { mk: 'no' })));
+  await assertSucceeds(setDoc(doc(alice(), 'shops/abc123'), shop('alice', { store: 'The Art of Bricks' })));
+  await assertFails(setDoc(doc(alice(), 'shops/abc123'), shop('alice', { store: 'x'.repeat(51) })));
   await assertSucceeds(deleteDoc(doc(alice(), 'shops/abc123')));
 });

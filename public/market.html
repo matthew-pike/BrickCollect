@@ -214,7 +214,7 @@ footer.bot .grow{flex:1 1 300px}
     $('storeCount').textContent = `${data.sellers.length} ${data.sellers.length === 1 ? 'store' : 'stores'}`;
     $('stores').innerHTML = data.sellers.map(s => `<article class="store${s.id === store ? ' on' : ''}">
       <div class="sims">${(s.ims.length ? s.ims : ['']).map(im => im ? `<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph">No pictures</span>').join('')}</div>
-      <div class="sbody"><b>${esc(s.name ? `${s.name}’s store` : 'A collector’s store')}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale</span>
+      <div class="sbody"><b>${esc(s.store || (s.name ? `${s.name}’s store` : 'A collector’s store'))}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale</span>
         <div class="srow"><a class="btn primary mini" href="/sale/${esc(s.id)}">Visit store</a><button class="btn mini" type="button" data-store="${esc(s.id)}">${s.id === store ? 'Show all stores' : 'Show here'}</button></div></div></article>`).join('');
     $('stores').querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove(), { once: true }));
   }
@@ -230,7 +230,7 @@ footer.bot .grow{flex:1 1 300px}
     }[sort];
     const rows = data.items.filter(x => (!store || x.s === store) && (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort(cmp);
     const st = store && sellerOf(store);
-    $('listH').textContent = st ? `${st.name ? st.name + '’s store' : 'This store'}` : 'All listings';
+    $('listH').textContent = st ? (st.store || (st.name ? st.name + '’s store' : 'This store')) : 'All listings';
     $('count').innerHTML = `<b>${rows.length.toLocaleString()}</b> ${rows.length === 1 ? 'listing' : 'listings'}`;
     $('none').hidden = rows.length > 0;
     $('grid').innerHTML = rows.map(x => {
@@ -243,7 +243,7 @@ footer.bot .grow{flex:1 1 300px}
           ${x.th || x.pc ? `<span class="th">${esc([x.th, x.pc ? `${Number(x.pc).toLocaleString()} pieces` : ''].filter(Boolean).join(' · '))}</span>` : ''}
           <span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>
           ${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}
-          ${!store && s ? `<a class="from" href="/sale/${esc(x.s)}">${esc(s.name ? s.name + '’s store' : 'Visit store')}</a>` : ''}
+          ${!store && s ? `<a class="from" href="/sale/${esc(x.s)}">${esc(s.store || (s.name ? s.name + '’s store' : 'Visit store'))}</a>` : ''}
           <div class="foot"><span><span class="price">${esc(fmt(x.p))}</span>${x.avail > 1 ? `<br><span class="left">${x.avail} available</span>` : ''}</span>
             <button class="btn ${inCart ? '' : 'primary '}mini" type="button" data-add="${esc(lkey(x))}" ${inCart >= x.avail ? 'disabled' : ''}>${inCart ? `In cart (${inCart})` : 'Add to cart'}</button></div>
         </div></article>`;

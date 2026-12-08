@@ -276,8 +276,8 @@ footer.bot .grow{flex:1}
   function paint() {
     const items = Array.isArray(shop.items) ? shop.items : [];
     const copies = items.reduce((t, x) => t + (x.q || 1), 0);
-    document.title = `${shop.name ? shop.name + '’s store' : 'My Store'} · BrickCollect`;
-    $('sTitle').textContent = 'My Store';
+    document.title = `${shop.store || (shop.name ? shop.name + '’s store' : 'My Store')} · BrickCollect`;
+    $('sTitle').textContent = shop.store || 'My Store';
     const when = shop.updatedAt ? new Date(shop.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     $('sMeta').innerHTML = [`${copies.toLocaleString()} ${copies === 1 ? 'item' : 'items'}`, when ? `Updated ${esc(when)}` : ''].filter(Boolean).join(' · ');
     $('sContact').innerHTML = contactHtml();
@@ -305,7 +305,7 @@ footer.bot .grow{flex:1}
   async function setupCart() {
     if ((shop.cur || 'AUD') !== 'AUD' || !window.MarketCart || mc) return;
     try { const r = await fetch(`/api/market/store?id=${encodeURIComponent(id)}`); if (r.ok) seller = await r.json(); } catch { /* contact from the page */ }
-    seller = seller || { name: shop.name || '', ig: shop.ig || '', email: isMail(shop.contact || '') ? shop.contact : '', link: isUrl(shop.contact || '') ? shop.contact : '' };
+    seller = seller || { store: shop.store || '', name: shop.name || '', ig: shop.ig || '', email: isMail(shop.contact || '') ? shop.contact : '', link: isUrl(shop.contact || '') ? shop.contact : '' };
     const open = on => { $('mcDrawer').classList.toggle('open', on); $('mcScrim').classList.toggle('open', on); };
     mc = MarketCart({ box: $('mcBody'), items: () => (shop.items || []).filter(x => x.p > 0).map(cartItem), seller: s => (s === id ? seller : null),
       onChange: () => { $('mcN').textContent = mc.count(); if ($('mcHeadN')) $('mcHeadN').textContent = mc.count(); $('mcFab').hidden = !mc.count(); paintGrid(); } });

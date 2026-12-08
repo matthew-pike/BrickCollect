@@ -29,7 +29,7 @@
     function text(opt) {
       const s = store(), sum = cart.reduce((t, l) => t + l.p * l.q, 0), tbc = opt.code === 'TBC';
       const lines = cart.map(l => { const x = itemOf(l); return `- ${l.q} × ${x ? `${x.n} ${x.nm}` : l.x} (${COND[l.c] || l.c}) at ${fmt(l.p)}`; });
-      return `Hi${s.name ? ' ' + s.name : ''},\n\nI'd like to buy these from your BrickCollect store:\n\n${lines.join('\n')}\n\nItems: ${fmt(sum)}\n`
+      return `Hi${s.name ? ' ' + s.name : ''},\n\nI'd like to buy these from your BrickCollect store${s.store ? ` (${s.store})` : ''}:\n\n${lines.join('\n')}\n\nItems: ${fmt(sum)}\n`
         + (tbc ? `Postage to ${postcode}: please let me know (it's over 5 kg)\n` : `Postage estimate (${opt.name} to ${postcode}): ${fmt(opt.price)}\nEstimated total: ${fmt(sum + opt.price)}\n`)
         + `\nPlease confirm and send me a PayPal payment request.\n\nMy name:\nMy postal address:\n\nThanks!`;
     }
@@ -45,7 +45,7 @@
       if (!box) return;
       if (!cart.length) { box.innerHTML = '<p class="mc-empty">Your cart is empty. Add a set to get started.</p>'; return; }
       const sum = cart.reduce((t, l) => t + l.p * l.q, 0), opt = options?.find(o => o.code === service), ok = cart.every(itemOf), s = store();
-      box.innerHTML = `${s.name ? `<p class="mc-store">From <b>${esc(s.name)}</b>’s store</p>` : ''}` + cart.map(l => {
+      box.innerHTML = `${s.store || s.name ? `<p class="mc-store">From <b>${esc(s.store || s.name + '’s store')}</b></p>` : ''}` + cart.map(l => {
         const x = itemOf(l);
         return `<div class="mc-line${x ? '' : ' bad'}"><span>${esc(x ? `${x.n} ${x.nm}` : l.x)}<br><span class="mc-meta">${esc(COND[l.c] || l.c)}${x ? '' : ' · no longer available'}</span></span><span>${esc(fmt(l.p * l.q))}</span>
           <span class="mc-qty"><button type="button" data-dec="${esc(key(l))}" aria-label="One fewer">−</button>${l.q}<button type="button" data-inc="${esc(key(l))}" aria-label="One more" ${x && l.q < (x.avail || x.q || 1) ? '' : 'disabled'}>+</button><button class="mc-rm" type="button" data-rm="${esc(key(l))}">Remove</button></span></div>`;
