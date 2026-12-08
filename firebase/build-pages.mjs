@@ -566,10 +566,10 @@ write('./deals.html', shell({ path: '/deals', title: 'LEGO deals in Australia: s
   const css = src.slice(src.indexOf('/* market */'), src.indexOf('</style>'));
   const main = src.slice(src.indexOf('<!-- market:start -->'), src.indexOf('<!-- market:end -->'));
   const js = src.slice(src.indexOf('<script src="/market-cart.js">'), src.lastIndexOf('</script>') + 9);
-  write('./market.html', shell({ path: '/market', title: 'BrickCollect Market: buy LEGO and brick sets from collectors | BrickCollect', h1: '', crumbs: [['BrickCollect Market', '/market']],
+  write('./market.html', shell({ path: '/market', title: 'BrickCollect Market: buy LEGO and brick sets from collectors | BrickCollect', h1: '', crumbs: [['Market', '/market']],
     desc: 'Every BrickCollect store with LEGO and brick sets for sale, in one place. Add sets to your cart, see Australia Post postage, and send the seller your request.',
     head: `<link rel="stylesheet" href="/market-cart.css">\n<style>\n${css}</style>\n`,
-    body: `${slimHero('BrickCollect Market', 'Every BrickCollect store with sets and minifigures for sale, in one place. Add what you’d like from a store, see the postage, and send the seller your request. They confirm and send you a PayPal payment request.', ['Collectors’ stores', 'Australia Post estimate', 'Pay the seller by PayPal'])}<p class="sub">Selling? Mark your sets in <a href="/collection#sell">Sell or trade</a> and your store joins the Market. Open <a href="/selling">My store</a>.</p>\n${main}\n${js}` }));
+    body: `${slimHero('Market', 'Every BrickCollect store with sets and minifigures for sale, in one place. Add what you’d like from a store, see the postage, and send the seller your request. They confirm and send you a PayPal payment request.', ['Collectors’ stores', 'Australia Post estimate', 'Pay the seller by PayPal'])}<p class="sub">Selling? Mark your sets in <a href="/collection#sell">Sell or trade</a> and your store joins the Market. Open <a href="/selling">My store</a>.</p>\n${main}\n${js}` }));
 }
 
 /* ---------- About and Privacy: their text from public/about.html and public/privacy.html, in the site's page ---------- */
