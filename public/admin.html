@@ -64,6 +64,20 @@ main{max-width:1200px;margin:0 auto;padding:22px 24px 64px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 20px -12px rgba(0,0,0,.25)}
 .grid2 .box{margin-bottom:0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.grid3 .box{margin-bottom:0}
+@media (max-width:1000px){.grid3{grid-template-columns:1fr 1fr}.grid3 .box:last-child{grid-column:1/-1}}
+@media (max-width:680px){.grid3{grid-template-columns:1fr}}
+.donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut svg{width:132px;height:132px;flex:none}
+.donut circle{fill:none;stroke-width:16}
+.donut .tot{fill:var(--fg);font:700 22px var(--font);text-anchor:middle}
+.donut .tl{fill:var(--muted);font:11px var(--font);text-anchor:middle}
+.donut ul{list-style:none;margin:0;padding:0;flex:1;min-width:140px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.donut li{display:flex;align-items:center;gap:8px}
+.donut li i{width:10px;height:10px;border-radius:3px;flex:none}
+.donut li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.donut li b{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 .box h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;margin:0 0 3px}.box h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
 .box .sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;padding-left:12px}
 .chart{position:relative}
@@ -197,7 +211,7 @@ tr.owner td{color:var(--muted)}
       <div class="chart" id="perDay"></div>
     </section>
 
-    <div class="grid2">
+    <div class="grid3">
       <section class="box">
         <h2>Collection sizes</h2>
         <p class="sub">Accounts by how many sets they own</p>
@@ -208,13 +222,12 @@ tr.owner td{color:var(--muted)}
         <p class="sub">Accounts using each one</p>
         <dl class="kv" id="features"></dl>
       </section>
+      <section class="box">
+        <h2>Members by country</h2>
+        <p class="sub" title="From each device's time zone, saved when a member opens BrickCollect signed in. &quot;Not known yet&quot; fills in as members come back.">From each device's time zone</p>
+        <div class="donut" id="countries"></div>
+      </section>
     </div>
-
-    <section class="box">
-      <h2>Members by country</h2>
-      <p class="sub">From each device's time zone, saved when a member opens BrickCollect signed in. "Not known yet" fills in as members come back.</p>
-      <div class="hbars" id="countries"></div>
-    </section>
 
     <section class="box">
       <h2>Members</h2>
@@ -363,12 +376,27 @@ tr.owner td{color:var(--muted)}
 
   // Country codes (AU, US, GB…) → names in English; '?' = no time zone saved yet.
   const CNAME = (() => { try { const d = new Intl.DisplayNames(['en'], { type: 'region' }); return k => (k && k !== '?' && d.of(k)) || ''; } catch { return k => k || ''; } })();
+  // Donut: the top 5 countries, then Other, then Not known yet (grey).
+  const DCOL = ['var(--accent)', 'var(--violet)', 'var(--good)', 'var(--coral)', '#f2b84b', 'var(--faint)'];
+  const donut = list => {
+    if (!list.length) return '<p class="fine">Nothing yet.</p>';
+    const unk = list.find(r => r.label === 'Not known yet'), known = list.filter(r => r !== unk);
+    const rows = known.slice(0, 5).map((r, i) => ({ ...r, col: DCOL[i] }));
+    const rest = known.slice(5).reduce((t, r) => t + r.v, 0);
+    if (rest) rows.push({ label: 'Other', v: rest, col: DCOL[5] });
+    if (unk) rows.push({ ...unk, col: 'var(--line-2)' });
+    const tot = rows.reduce((t, r) => t + r.v, 0), C = 2 * Math.PI * 50;
+    let off = 0;
+    const arcs = rows.map(r => { const len = (r.v / tot) * C, a = `<circle r="50" cx="66" cy="66" stroke="${r.col}" stroke-dasharray="${Math.max(len - (rows.length > 1 ? 1.5 : 0), 0.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 66 66)"><title>${esc(r.label)}: ${fmt(r.v)} members (${Math.round(r.v / tot * 100)}%)</title></circle>`; off += len; return a; }).join('');
+    return `<svg viewBox="0 0 132 132" role="img" aria-label="Members by country">${arcs}<text class="tot" x="66" y="70">${fmt(tot)}</text><text class="tl" x="66" y="86">members</text></svg>`
+      + `<ul>${rows.map(r => `<li><i style="background:${r.col}"></i><span>${esc(r.label)}</span><b>${Math.round(r.v / tot * 100)}%</b></li>`).join('')}</ul>`;
+  };
   function paintCountries() {
     const c = U.totals?.countries;
     if (!c) { $('countries').innerHTML = '<p class="fine">Shows after the next hourly update (or Sync now).</p>'; return; }
     const list = Object.entries(c).filter(([k]) => k !== '?').sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: CNAME(k) || k, v }));
     if (c['?']) list.push({ label: 'Not known yet', v: c['?'] });
-    $('countries').innerHTML = hbars(list, 'members');
+    $('countries').innerHTML = donut(list);
   }
 
   function paintFeatures() {
