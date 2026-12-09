@@ -42,17 +42,16 @@ header h1 span{color:var(--accent);font-weight:500;font-size:12px;letter-spacing
 header .back{margin-left:auto;font-size:13px;text-decoration:none;border:1px solid var(--line-2);border-radius:8px;padding:6px 12px;color:var(--fg)}
 header .back:hover{border-color:var(--accent);color:var(--accent)}
 main{max-width:1200px;margin:0 auto;padding:22px 24px 64px}
-.statusrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.statusrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:8px 8px 8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .statusrow .fine{margin:0}
 .statusrow .warnc{color:var(--coral)}
-.sync{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;color:var(--fg);border:1px solid var(--line-2);border-radius:8px;padding:6px 12px;font:13px var(--font);cursor:pointer}
-.sync:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.sync{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#04121b;border:0;border-radius:9px;padding:8px 14px;font:500 13px var(--font);cursor:pointer;transition:filter .15s}:root[data-theme="light"] .sync{color:#fff}
+.sync:hover:not(:disabled){filter:brightness(1.1)}
 .sync:disabled{opacity:.6;cursor:default}
 .sync svg{width:14px;height:14px}
 .sync.busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.status{display:inline-block;font-size:13px;margin:0;padding:5px 12px;border-radius:999px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
-:root[data-theme="light"] .status{background:color-mix(in srgb,var(--accent) 12%,#fff);border-color:var(--accent)}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;margin:0;color:var(--fg)}.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 22%,transparent)}
 .msg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--muted);margin-top:30px}
 .msg h2{color:var(--fg);font-size:18px;font-weight:500;margin:0 0 6px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
