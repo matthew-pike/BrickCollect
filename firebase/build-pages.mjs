@@ -648,8 +648,8 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
 
 /* ---------- signed-in pages: /selling (your sale or trade list) and /account ---------- */
 const FB = ['app', 'auth', 'firestore'].map(m => `<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-${m}-compat.js"></script>`).join('\n') + '\n<script src="/config.js"></script>\n<script src="/backend-firebase.js"></script>\n';
-const userPage = (path, title, h1, crumb, body, script) => write(`.${path}.html`, shell({ path, title, desc: '', h1, crumbs: [[crumb, path]], robots: 'noindex', notice: false, head: FB,
-  body: `<div class="prose" id="pg"><section class="box" id="pgWait"><p>Loading…</p></section>${body}</div>\n<script>\n(async () => {\n  const $ = id => document.getElementById(id);\n  const show = id => { document.querySelectorAll('#pg > .box').forEach(b => { b.hidden = !b.matches(id); }); };\n  const BC = window.BC || {}; const uid = BC.user ? await BC.user.id() : null;\n  if (!uid) { if (location.hash === '#delete') history.replaceState(null, '', location.pathname + location.search); show('.out'); return; }\n${script}\n})();\n</script>` }));
+const userPage = (path, title, h1, crumb, body, script, cls = '') => write(`.${path}.html`, shell({ path, title, desc: '', h1, crumbs: [[crumb, path]], robots: 'noindex', notice: false, head: FB,
+  body: `<div class="prose${cls ? ' ' + cls : ''}" id="pg"><section class="box" id="pgWait"><p>Loading…</p></section>${body}</div>\n<script>\n(async () => {\n  const $ = id => document.getElementById(id);\n  const show = id => { document.querySelectorAll('#pg > .box').forEach(b => { b.hidden = !b.matches(id); }); };\n  const BC = window.BC || {}; const uid = BC.user ? await BC.user.id() : null;\n  if (!uid) { if (location.hash === '#delete') history.replaceState(null, '', location.pathname + location.search); show('.out'); return; }\n${script}\n})();\n</script>` }));
 
 userPage('/selling', 'My store · BrickCollect', 'My store', 'My store',
   `<section class="box out" hidden><h2>Sign in to see your sale or trade list</h2><p>Your sale or trade list is the page buyers see when you share it: everything you’re letting go, with pictures, condition and prices, from any brand.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
@@ -659,16 +659,16 @@ userPage('/selling', 'My store · BrickCollect', 'My store', 'My store',
 
 userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
   `<section class="box out" hidden><h2>Sign in to your account</h2><p>Save your collection to a free account and see it on your phone and computer.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
-<section class="box in" hidden><h2>Your account</h2><dl class="kv"><dt>Email</dt><dd id="aEmail">—</dd><dt>Member since</dt><dd id="aSince">—</dd><dt>Signed in with</dt><dd id="aHow">—</dd><dt id="aRoleK" hidden>Account type</dt><dd id="aRole" hidden></dd></dl></section>
-<section class="box in" hidden><h2>Your collection</h2><div class="stats"><div class="stat"><div class="k">Sets</div><div class="v" id="aSets">—</div></div><div class="stat"><div class="k">Minifigures</div><div class="v" id="aFigs">—</div></div><div class="stat"><div class="k">Wanted</div><div class="v" id="aWant">—</div></div><div class="stat"><div class="k">For sale or trade</div><div class="v" id="aSale">—</div></div></div><p class="row"><a class="btn primary" href="/collection">Open My collection</a><a class="btn" href="/collection#export">Export</a></p></section>
-<section class="box in" hidden><h2>Your store</h2><p id="aShare">—</p><p class="row"><a class="btn" href="/selling">My store</a></p></section>
-<section class="box in" hidden><h2>Sign out</h2><p>Your collection stays safe in your account. Sign in again any time to see it.</p><p class="row"><button class="btn" type="button" id="aOut">Sign out</button></p></section>
-<section class="box in danger" hidden><h2>Delete your account</h2><p>This removes your collection, your shared sale or trade list and your sign-in for good. It can’t be undone, so export your collection first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
+<section class="box in me" hidden><div class="me-row"><span class="me-av" id="aAv" aria-hidden="true">?</span><div class="me-who"><h2>My details</h2><p class="me-mail" id="aEmail">—</p><p class="me-meta"><span>Member since <b id="aSince">—</b></span><span>Signed in with <b id="aHow">—</b></span><span id="aRoleK" hidden><b id="aRole"></b></span></p></div><button class="btn" type="button" id="aOut">Sign out</button></div></section>
+<section class="box in coll" hidden><h2>My collection</h2><div class="stats"><a class="stat" href="/collection"><div class="k">Sets</div><div class="v" id="aSets">—</div></a><a class="stat" href="/collection"><div class="k">Minifigures</div><div class="v" id="aFigs">—</div></a><a class="stat" href="/wanted"><div class="k">Wanted</div><div class="v" id="aWant">—</div></a><a class="stat" href="/selling"><div class="k">For sale or trade</div><div class="v" id="aSale">—</div></a></div><p class="row"><a class="btn primary" href="/collection">Open My collection</a><a class="btn" href="/wanted">Wanted list</a><a class="btn" href="/collection#export">Export</a></p></section>
+<section class="box in store" hidden><h2>My store</h2><p id="aShare">—</p><p class="row"><a class="btn primary" href="/selling">Open My store</a><a class="btn" href="/market">Market</a></p></section>
+<section class="box in danger slim" hidden><h2>Delete your account</h2><p>Removes your collection, your store and your sign-in for good. Export first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
 <div class="delmore" id="delMore" inert><div><div class="delin"><p><b>Are you sure?</b> Your account and the collection saved to it are deleted straight away.</p><label class="keepbox"><input type="checkbox" id="delKeep" checked><span>Keep a copy of my collection in this browser</span></label><p class="row"><button class="btn" type="button" id="delCancel">Cancel</button><button class="btn warn" type="button" id="delGo">Delete permanently</button></p><p class="delmsg" id="delMsg" role="status"></p></div></div></div></section>`,
   `  show('.in');
   const fmt = n => Number(n || 0).toLocaleString();
   const u = window.firebase && firebase.auth().currentUser;
-  $('aEmail').textContent = (u && u.email) || (await BC.user.email()) || '—';
+  const mail = (u && u.email) || (await BC.user.email()) || '';
+  $('aEmail').textContent = mail || '—'; $('aAv').textContent = (mail || '?').slice(0, 1).toUpperCase();
   if (u && u.metadata && u.metadata.creationTime) $('aSince').textContent = new Date(u.metadata.creationTime).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
   const how = u && (u.providerData || []).map(p => p.providerId === 'google.com' ? 'Google' : p.providerId === 'password' || p.providerId === 'emailLink' ? 'Email link' : p.providerId).join(', ');
   $('aHow').textContent = how || 'Email link';
@@ -681,7 +681,7 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
     $('aSets').textContent = fmt(sets); $('aFigs').textContent = fmt(figs); $('aWant').textContent = fmt(want); $('aSale').textContent = fmt(sale);
   } catch (e) { console.warn(e); }
   try { const s = await BC.db.doc('data/users/' + uid + '/share').get(); const v = s.exists ? s.data() : null;
-    $('aShare').innerHTML = v && v.on && v.id ? 'Shared at <a href="/sale/' + v.id + '">brickcollect.app/sale/' + v.id + '</a>' + (v.idx ? ' · search engines can find it' : ' · hidden from search engines') + '.' : 'Not shared yet.'; } catch (e) { console.warn(e); }
+    $('aShare').innerHTML = v && v.on && v.id ? '<b>Open</b> at <a href="/sale/' + v.id + '">brickcollect.app/sale/' + v.id + '</a>' + (v.idx ? ' · search engines can find it' : ' · hidden from search engines') + '.' : 'Not open yet. Mark sets in Sell or trade and share your list to open your store.'; } catch (e) { console.warn(e); }
   $('aOut').onclick = async () => { try { await BC.auth.signOut(); } catch {} try { localStorage.removeItem('bc-acct'); localStorage.removeItem('bc-admin'); } catch {} location.href = '/'; };
   // Delete: the confirm step slides down inside the box (same steps as the account panel in My collection).
   const more = $('delMore'), start = $('delStart'), msg = $('delMsg');
@@ -708,7 +708,7 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
     }
   };
   // Back from the delete-confirmation email link (?del=1 → #delete): Delete already open.
-  if (location.hash === '#delete') { history.replaceState(null, '', location.pathname + location.search); openDel(true); }`);
+  if (location.hash === '#delete') { history.replaceState(null, '', location.pathname + location.search); openDel(true); }`, 'dash');
 
 /* ---------- 404: unknown addresses get the site's page with a way back ---------- */
 // A wall of bricks with one missing (drawn here, brand colours).
