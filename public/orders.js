@@ -11,7 +11,7 @@
   const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
   const open = o => !['done', 'declined'].includes(o.st || 'new');
   const ref = BC.db.doc('data/users/' + uid + '/requests');
-  let orders = [], tab = 'open', busy = false;
+  let orders = [], busy = false;
 
   const money = (o, c) => { try { return new Intl.NumberFormat(o.cur === 'AUD' || !o.cur ? 'en-AU' : undefined, { style: 'currency', currency: o.cur || 'AUD' }).format(c / 100); } catch { return (c / 100).toFixed(2); } };
   const when = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -33,31 +33,50 @@
     return `mailto:${encodeURIComponent(o.buyer.email)}?subject=${encodeURIComponent('Your BrickCollect order: ' + label[st])}&body=${encodeURIComponent(body)}`;
   }
 
+  // Table: click a heading to sort (again to reverse); the row under the headings filters each column.
+  const COLS = [
+    { k: 'at', t: 'Date', v: o => o.at, f: o => when(o.at) },
+    { k: 'buyer', t: 'Buyer', v: o => o.buyer.name.toLowerCase(), f: o => `${o.buyer.name} ${o.buyer.email} ${o.buyer.address || ''}` },
+    { k: 'items', t: 'Items', v: o => lines(o).join(' ').toLowerCase(), f: o => lines(o).join(' ') },
+    { k: 'total', t: 'Total', v: o => o.items + (o.tbc ? 0 : o.postage), f: o => totals(o) },
+    { k: 'st', t: 'Status', v: o => ST.findIndex(x => x[0] === (o.st || 'new')), f: o => o.st || 'new' },
+    { k: 'tr', t: 'Tracking', v: o => o.tr || '', f: o => o.tr || '' },
+    { k: 'note', t: 'Note', v: o => (o.note || '').toLowerCase(), f: o => `${o.note || ''} ${o.buyer.message || ''}` },
+  ];
+  let sortK = 'at', sortDir = -1; const filt = {};
+  try { Object.assign(filt, JSON.parse(localStorage.getItem('bc-orders-filter') || '{}')); } catch { /* ignore */ }
+  if (!('st' in filt)) filt.st = 'open';
+
+  function head() {
+    $('oHead').innerHTML = `<tr>${COLS.map(c => `<th><button type="button" class="osort" data-sort="${c.k}">${c.t}${sortK === c.k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}<th></th></tr>
+      <tr class="ofilt">${COLS.map(c => c.k === 'st'
+        ? `<th><select class="inp" data-f="st"><option value="open">Open</option><option value="">All</option>${ST.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}<option value="closed">Completed or declined</option></select></th>`
+        : `<th><input class="inp" data-f="${c.k}" placeholder="Filter" value="${esc(filt[c.k] || '')}"></th>`).join('')}<th></th></tr>`;
+    $('oHead').querySelector('[data-f="st"]').value = filt.st;
+  }
+  function rows() {
+    return orders.filter(o => COLS.every(c => {
+      const q = (filt[c.k] || '').trim().toLowerCase(); if (!q) return true;
+      if (c.k === 'st') { const st = o.st || 'new'; return q === 'open' ? open(o) : q === 'closed' ? !open(o) : st === q; }
+      return c.f(o).toLowerCase().includes(q);
+    })).sort((a, b) => { const c = COLS.find(x => x.k === sortK), x = c.v(a), y = c.v(b); return (x > y ? 1 : x < y ? -1 : 0) * sortDir || b.at - a.at; });
+  }
   function paint() {
-    const n = { open: orders.filter(open).length, closed: orders.filter(o => !open(o)).length, all: orders.length };
-    $('oTabs').innerHTML = [['open', 'Open'], ['closed', 'Completed and declined'], ['all', 'All']].map(([k, t]) => `<button class="chip" type="button" data-tab="${k}" aria-pressed="${k === tab}">${t} <b>${n[k]}</b></button>`).join('');
-    const list = orders.filter(o => tab === 'all' || (tab === 'open' ? open(o) : !open(o)));
-    $('oList').innerHTML = list.length ? list.map(o => {
+    const list = rows();
+    $('oCount').textContent = `${list.length} of ${orders.length} ${orders.length === 1 ? 'order' : 'orders'}`;
+    $('oBody').innerHTML = list.length ? list.map(o => {
       const st = o.st || 'new';
-      return `<article class="ord st-${st}" data-id="${esc(o.id)}">
-        <header><div><b>${esc(o.buyer.name)}</b> <a href="mailto:${esc(o.buyer.email)}">${esc(o.buyer.email)}</a><span class="ow">${esc(when(o.at))}</span></div>
-          <span class="obadge">${esc(label[st])}</span></header>
-        <ul>${lines(o).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        <p class="otot">${esc(totals(o))}</p>
-        ${o.buyer.address ? `<p><span class="ok">Post to</span> ${esc(o.buyer.address)}</p>` : ''}
-        ${o.buyer.message ? `<p><span class="ok">Message</span> ${esc(o.buyer.message)}</p>` : ''}
-        <div class="orow">
-          <label>Status <select class="inp" data-st>${ST.map(([k, t]) => `<option value="${k}" ${k === st ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-          ${['posted', 'done'].includes(st) ? `<label>Tracking number <input class="inp" data-tr maxlength="40" value="${esc(o.tr || '')}" placeholder="Australia Post tracking"></label>` : ''}
-          <label class="onote">Your note <input class="inp" data-note maxlength="200" value="${esc(o.note || '')}" placeholder="Only you see this"></label>
-        </div>
-        <div class="oacts"><a class="btn primary" href="${esc(mail(o))}">Email buyer</a>
-          ${o.tr ? `<a class="btn" href="${esc(trackUrl(o.tr))}" target="_blank" rel="noopener">Track parcel</a>` : ''}
-          ${st === 'paid' ? '<a class="btn" href="/collection#sell">Mark sold in My collection</a>' : ''}
-          <button class="btn odel" type="button" data-del>Delete</button></div>
-        ${o.stAt && st !== 'new' ? `<p class="ow">${esc(label[st])} ${esc(when(o.stAt))}</p>` : ''}
-      </article>`;
-    }).join('') : `<p class="oempty">${tab === 'open' ? 'No open orders. When a buyer sends a request from your store or BrickCollect Market, it shows up here.' : 'Nothing here yet.'}</p>`;
+      return `<tr class="st-${st}" data-id="${esc(o.id)}">
+        <td class="odate">${esc(when(o.at))}${o.stAt && st !== 'new' ? `<span class="ow">${esc(label[st])} ${esc(when(o.stAt))}</span>` : ''}</td>
+        <td><b>${esc(o.buyer.name)}</b><a class="ow" href="mailto:${esc(o.buyer.email)}">${esc(o.buyer.email)}</a>${o.buyer.address ? `<span class="ow">${esc(o.buyer.address)}</span>` : ''}</td>
+        <td><ul>${lines(o).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${o.buyer.message ? `<span class="ow">“${esc(o.buyer.message)}”</span>` : ''}</td>
+        <td class="onum">${esc(o.tbc ? money(o, o.items) : money(o, o.items + o.postage))}<span class="ow">${esc(o.tbc ? '+ postage' : `incl. ${money(o, o.postage)} ${o.ship || ''}${o.postcode ? ' to ' + o.postcode : ''}`)}</span></td>
+        <td><select class="inp" data-st>${ST.map(([k, t]) => `<option value="${k}" ${k === st ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+        <td><input class="inp" data-tr maxlength="40" value="${esc(o.tr || '')}" placeholder="—">${o.tr ? `<a class="ow" href="${esc(trackUrl(o.tr))}" target="_blank" rel="noopener">Track</a>` : ''}</td>
+        <td><input class="inp" data-note maxlength="200" value="${esc(o.note || '')}" placeholder="Only you see this"></td>
+        <td class="oacts"><div><a class="btn primary mini" href="${esc(mail(o))}">Email</a>${st === 'paid' ? '<a class="btn mini" href="/collection#sell" title="Take these off your store">Mark sold</a>' : ''}<button class="btn mini" type="button" data-del title="Delete this order">Delete</button></div></td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="8" class="oempty">${orders.length ? 'No orders match these filters.' : 'No orders yet. When a buyer sends a request from your store or BrickCollect Market, it shows up here.'}</td></tr>`;
   }
 
   async function save(change, what) {
@@ -67,14 +86,16 @@
     busy = false;
   }
 
-  $('oTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; paint(); } });
-  $('oList').addEventListener('change', e => {
+  $('oHead').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; if (sortK === b.dataset.sort) sortDir = -sortDir; else { sortK = b.dataset.sort; sortDir = sortK === 'at' || sortK === 'total' ? -1 : 1; } head(); paint(); });
+  const setF = e => { const k = e.target.dataset.f; if (!k) return; filt[k] = e.target.value; try { localStorage.setItem('bc-orders-filter', JSON.stringify(filt)); } catch { /* ignore */ } paint(); };
+  $('oHead').addEventListener('input', setF); $('oHead').addEventListener('change', setF);
+  $('oBody').addEventListener('change', e => {
     const card = e.target.closest('[data-id]'); if (!card) return; const id = card.dataset.id;
     if (e.target.matches('[data-st]')) save({ [id]: { st: e.target.value, stAt: Date.now() } }, 'status_' + e.target.value);
     if (e.target.matches('[data-tr]')) save({ [id]: { tr: e.target.value.trim().replace(/\s+/g, '') } }, 'tracking');
     if (e.target.matches('[data-note]')) save({ [id]: { note: e.target.value.trim() } }, 'note');
   });
-  $('oList').addEventListener('click', e => {
+  $('oBody').addEventListener('click', e => {
     const b = e.target.closest('[data-del]'); if (!b) return;
     if (confirm('Delete this order? It can’t be undone.')) save({ [b.closest('[data-id]').dataset.id]: null }, 'delete');
   });
@@ -84,5 +105,6 @@
     const top = orders[0]?.at || 0;
     try { if (top) localStorage.setItem('bc-req-seen-' + uid, String(top)); } catch { /* ignore */ }
     paint();
-  }, e => { console.warn(e); $('oList').innerHTML = '<p class="oempty">Couldn’t load your orders. Refresh to try again.</p>'; });
+  }, e => { console.warn(e); $('oBody').innerHTML = '<tr><td colspan="8" class="oempty">Couldn’t load your orders. Refresh to try again.</td></tr>'; });
+  head();
 })();

@@ -660,29 +660,28 @@ userPage('/selling', 'My store · BrickCollect', 'My store', 'My store',
 // Orders: buyers' requests with a status the seller updates (public/orders.js does the work). The bell in the top bar links here.
 userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
   `<style>
-.otabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.otabs .chip{border:1px solid var(--line-2);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-.otabs .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.ord{border:1px solid var(--line);border-left:4px solid var(--line-2);border-radius:12px;background:var(--panel);padding:14px 16px;margin:0 0 12px}
-.ord.st-new{border-left-color:var(--accent)}.ord.st-confirmed{border-left-color:#d9a400}.ord.st-paid{border-left-color:#7a5cd6}.ord.st-posted{border-left-color:#2f8fd8}.ord.st-done{border-left-color:#3fb27f}.ord.st-declined{border-left-color:#999;opacity:.8}
-.ord header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.ord header a{margin-left:6px;font-size:13.5px}
-.ow{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
-.obadge{border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
-.ord ul{margin:8px 0;padding-left:18px}
-.ord p{margin:4px 0}
-.otot{font-weight:500}
-.ok{color:var(--muted);margin-right:4px}
-.orow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.orow label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
-.orow .onote{flex:1 1 220px}
-.oacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.odel{margin-left:auto}
-.oempty{color:var(--muted)}
-.orow .inp{border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--fg);padding:7px 10px;font:inherit;font-size:13.5px;height:38px}
+#pg.prose{max-width:none}
+.otop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.otbl-w{overflow-x:auto}
+.otbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:980px}
+.otbl th,.otbl td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
+.otbl thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+.osort{background:none;border:0;padding:0;font:inherit;font-weight:500;color:var(--fg);cursor:pointer;white-space:nowrap}
+.ofilt th{padding-top:0}
+.otbl .inp{width:100%;min-width:90px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--fg);padding:6px 8px;font:inherit;font-size:13px;height:34px;box-sizing:border-box}
+.otbl ul{margin:0;padding-left:16px}
+.ow{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.odate{white-space:nowrap}
+.onum{white-space:nowrap;font-weight:500}
+.oacts div{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.btn.mini{padding:4px 10px;font-size:12.5px;text-align:center}
+.otbl tbody td:first-child{border-left:4px solid var(--line-2)}
+.otbl tbody .st-new td:first-child{border-left-color:var(--accent)}.otbl tbody .st-confirmed td:first-child{border-left-color:#d9a400}.otbl tbody .st-paid td:first-child{border-left-color:#7a5cd6}.otbl tbody .st-posted td:first-child{border-left-color:#2f8fd8}.otbl tbody .st-done td:first-child{border-left-color:#3fb27f}.otbl tbody .st-declined td:first-child{border-left-color:#999}.st-declined{opacity:.75}
+.oempty{color:var(--muted);padding:16px 8px}
 </style>
 <section class="box out" hidden><h2>Sign in to see your orders</h2><p>Requests from buyers on your store and BrickCollect Market show up here, with a status you can update as you go.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
-<section class="box list" hidden><p>Requests from buyers, newest first. Change the status as the order goes along, and use <b>Email buyer</b> for a message that fits each step.</p><div class="otabs" id="oTabs"></div><div id="oList"><p class="oempty">Loading…</p></div></section>`,
+<section class="box list" hidden><div class="otop"><p>Requests from buyers. Click a heading to sort, type under it to filter, and change the status as the order goes along. <b>Email</b> writes a message that fits each step.</p><span class="ow" id="oCount"></span></div>
+<div class="otbl-w"><table class="otbl"><thead id="oHead"></thead><tbody id="oBody"><tr><td colspan="8" class="oempty">Loading…</td></tr></tbody></table></div></section>`,
   `  window.BCuid = uid; show('.list');
   const sc = document.createElement('script'); sc.src = '/orders.js'; document.body.append(sc);`);
 
