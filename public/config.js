@@ -39,8 +39,8 @@ window.BC_CONFIG = {
     Brickcraft:   { label: 'BR', name: 'Brickcraft', title: 'Buy at Brickcraft', product: 'https://shopbrickcraft.com{path}', url: 'https://shopbrickcraft.com/search?q={num}' },
     // Reobrix's store (UeeShop) has no search address we can link to, so sets without a product page go to the full product list.
     Reobrix:      { label: 'RX', name: 'Reobrix', title: 'Buy at Reobrix', product: 'https://reobrix.com{path}', url: 'https://reobrix.com/products/' },
-    // Barweer: no affiliate code yet (add it to both addresses when you join their programme).
-    Barweer:      { label: 'BW', name: 'Barweer', title: 'Buy at Barweer', product: 'https://www.barweer.com{path}', url: 'https://www.barweer.com/search?q={num}' },
+    // Barweer: affiliate code DIST=QUJBHls= (URL-encoded as %3D).
+    Barweer:      { label: 'BW', name: 'Barweer', title: 'Buy at Barweer', product: 'https://www.barweer.com{path}?DIST=QUJBHls%3D', url: 'https://www.barweer.com/search?q={num}&DIST=QUJBHls%3D' },
     // Mattel Brick Shop: the US Mattel store. No affiliate code yet.
     'Mattel Brick Shop': { label: 'MB', name: 'Mattel Brick Shop', title: 'Buy at Mattel', product: 'https://shop.mattel.com{path}', url: 'https://shop.mattel.com/search?q={num}' },
   },
