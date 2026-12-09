@@ -30,6 +30,18 @@
    "found": "2026-12-07"
   },
   {
+   "id": "amazon-au-dec-2026-72168",
+   "title": "LEGO Pokémon Rayquaza on special at Amazon Australia",
+   "store": "Amazon Australia",
+   "url": "https://www.amazon.com.au/dp/B0GGT284M1",
+   "sets": [
+    { "n": "72168", "price": 149, "was": 229.99 }
+   ],
+   "note": "About 35% off RRP. No end date given; check the price at checkout as Amazon prices move.",
+   "source": { "title": "OzBargain: 72168 at Amazon AU (8 Dec)", "url": "https://www.ozbargain.com.au/node/987888" },
+   "found": "2026-12-09"
+  },
+  {
    "id": "bigw-dec-2026-60494",
    "title": "LEGO City Dump Truck & Front End Loader on special at Big W",
    "store": "Big W",
