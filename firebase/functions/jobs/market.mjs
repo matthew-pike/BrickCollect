@@ -161,9 +161,15 @@ function contactOf(sid, shop, cfg) {
   return { store: shop.store || '', name: shop.name || '', email: cfg.sellers[sid]?.email || (isMail(c) ? c : ''), ig: shop.ig || '', link: /^https?:\/\//i.test(c) ? c : '', text: !isMail(c) && !/^https?:\/\//i.test(c) ? c : '' };
 }
 const forSale = r => r.p > 0 && (r.q || 1) > 0;
-const onMarket = shop => shop && shop.mk !== false && (shop.cur || 'AUD') === 'AUD' && (shop.items || []).some(forSale);
+const onMarket = shop => shop && shop.mk !== false && (shop.items || []).some(forSale);
+// Each store sells within its own country: the seller's Country (Share box), else a guess from the store's currency.
+const CUR_CTY = { AUD: 'AU', NZD: 'NZ', USD: 'US', CAD: 'CA', GBP: 'GB', EUR: 'EU', SGD: 'SG', JPY: 'JP', HKD: 'HK', MYR: 'MY' };
+async function countryOf(shop) {
+  try { const c = (await fs.doc(`data/users/${shop.owner}/share`).get()).data()?.cty; if (c && c !== 'ZZ') return c; } catch { /* fall back */ }
+  return CUR_CTY[shop.cur || 'AUD'] || '';
+}
 
-// Every shared store with items for sale in AUD, unless the seller turned off "List my store on BrickCollect Market".
+// Every shared store with items for sale (any country and currency), unless the seller turned off "List my store on BrickCollect Market".
 let cache = null;
 async function list() {
   if (cache && Date.now() - cache.at < 60e3) return cache.v;
@@ -175,11 +181,11 @@ async function list() {
     if (!onMarket(shop)) continue;
     const mine = available(shop, sid, entries).filter(r => r.avail > 0 && r.p > 0);
     if (!mine.length) continue;
-    sellers.push({ id: sid, ...contactOf(sid, shop, cfg), count: mine.reduce((t, r) => t + r.avail, 0), ims: mine.filter(r => r.im).slice(0, 4).map(r => r.im), updatedAt: shop.updatedAt || 0 });
+    sellers.push({ id: sid, cty: await countryOf(shop), cur: shop.cur || 'AUD', ...contactOf(sid, shop, cfg), count: mine.reduce((t, r) => t + r.avail, 0), ims: mine.filter(r => r.im).slice(0, 4).map(r => r.im), updatedAt: shop.updatedAt || 0 });
     for (const r of mine) items.push({ s: sid, x: String(r.x || r.n), n: r.n, k: r.k, b: r.b, nm: r.nm, y: r.y, pc: r.pc, th: r.th, im: r.im, c: r.c, d: r.d, p: r.p, avail: r.avail });
   }
   sellers.sort((a, b) => b.count - a.count);
-  cache = { at: Date.now(), v: { cur: 'AUD', sellers, items } };
+  cache = { at: Date.now(), v: { sellers, items } };
   return cache.v;
 }
 // One store's contact, for the cart on its own page (/sale/<id>), listed on the Market or not.
@@ -187,14 +193,17 @@ async function store(id) {
   if (!/^[a-z0-9]{6,24}$/.test(id)) throw new Oops(400, 'bad_id', 'Unknown store.');
   const shop = (await fs.doc(`shops/${id}`).get()).data();
   if (!shop) throw new Oops(404, 'bad_id', 'Unknown store.');
-  return { id, cur: shop.cur || 'AUD', ...contactOf(id, shop, await config()) };
+  return { id, cur: shop.cur || 'AUD', cty: await countryOf(shop), ...contactOf(id, shop, await config()) };
 }
 
+const auStore = async shop => (shop.cur || 'AUD') === 'AUD' && ['AU', ''].includes(await countryOf(shop));
+
 async function postage(body) {
-  const cart = cartOf(body), to = postcodeOf(body), cfg = await config();
+  const cart = cartOf(body), cfg = await config();
   const shop = (await fs.doc(`shops/${cart[0].s}`).get()).data();
   if (!shop) throw new Oops(404, 'seller', 'This store isn’t shared any more.');
-  if ((shop.cur || 'AUD') !== 'AUD') throw new Oops(409, 'currency', 'Postage estimates are for stores with prices in AUD.');
+  if (!await auStore(shop)) return { options: [{ code: 'TBC', name: 'Postage confirmed by the seller', price: 0 }] };
+  const to = postcodeOf(body);
   const entries = live((await fs.doc('private/market-ledger').get()).data()?.e);
   const lines = priced(cart, available(shop, cart[0].s, entries));
   return { options: (await postageOptions(cfg.sellers[cart[0].s] || {}, cfg.flat, to, lines)).map(o => ({ ...o, price: Number(money(o.price)) })) };
@@ -278,7 +287,7 @@ async function sellerEmail(sid, shop, cfg) {
 
 async function request(body, ip) {
   if (!process.env.GMAIL_APP_PASSWORD) throw new Oops(503, 'mail_setup', 'Requests can’t be sent right now. Try again later.');
-  const cart = cartOf(body), to = postcodeOf(body), cfg = await config(), sid = cart[0].s;
+  const cart = cartOf(body), cfg = await config(), sid = cart[0].s;
   const b = body.buyer || {};
   const buyer = { name: clean(b.name, 80), email: clean(b.email, 120).toLowerCase(), address: clean(b.address, 300), message: clean(b.message, 1000) };
   if (!buyer.name) throw new Oops(400, 'name', 'Please add your name.');
@@ -286,17 +295,19 @@ async function request(body, ip) {
   if (limited(buyer.email) || limited(ip || '?')) throw new Oops(429, 'slow', 'You’ve sent a few requests already. Please wait a while and try again.');
   const shop = (await fs.doc(`shops/${sid}`).get()).data();
   if (!shop) throw new Oops(404, 'seller', 'This store isn’t shared any more.');
+  const au = await auStore(shop), to = au ? postcodeOf(body) : clean(body.postcode, 12), cur = shop.cur || 'AUD';
   const entries = live((await fs.doc('private/market-ledger').get()).data()?.e);
   const lines = priced(cart, available(shop, sid, entries));
-  const opts = await postageOptions(cfg.sellers[sid] || {}, cfg.flat, to, lines);
+  const opts = au ? await postageOptions(cfg.sellers[sid] || {}, cfg.flat, to, lines) : [{ code: 'TBC', name: 'Postage confirmed by the seller', price: 0 }];
   const ship = opts.find(o => o.code === body.service) || opts[0], tbc = ship.code === 'TBC';
   const items = lines.reduce((t, l) => t + l.p * l.q, 0);
   const sellerTo = await sellerEmail(sid, shop, cfg);
   if (!sellerTo) throw new Oops(409, 'no_email', 'This seller can’t get requests by email yet. Use their contact details on the store page.');
   const storeName = shop.store || (shop.name ? `${shop.name}’s store` : 'your BrickCollect store');
   const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
-  const rows = lines.map(l => `${l.q} × ${l.n} ${l.nm} (${COND[l.c] || l.c}) at $${money(l.p)}`);
-  const sum = [`Items: $${money(items)}`, tbc ? `Postage to ${to}: to be confirmed by you (over 5 kg)` : `Postage estimate (${ship.name} to ${to}): $${money(ship.price)}`, tbc ? '' : `Estimated total: $${money(items + ship.price)}`].filter(Boolean);
+  const m = c => new Intl.NumberFormat('en-AU', { style: 'currency', currency: cur }).format(c / 100);
+  const rows = lines.map(l => `${l.q} × ${l.n} ${l.nm} (${COND[l.c] || l.c}) at ${m(l.p)}`);
+  const sum = [`Items: ${m(items)}`, tbc ? `Postage${to ? ` to ${to}` : ''}: to be confirmed by you` : `Postage estimate (${ship.name} to ${to}): ${m(ship.price)}`, tbc ? '' : `Estimated total: ${m(items + ship.price)}`].filter(Boolean);
   const text = [`New request from BrickCollect Market for ${storeName}.`, '', ...rows, '', ...sum, '', `From: ${buyer.name} <${buyer.email}>`, buyer.address ? `Postal address: ${buyer.address}` : '', buyer.message ? `Message: ${buyer.message}` : '', '',
     'Reply to this email to answer the buyer. Confirm what’s available and the final postage, then send them a payment request.', '', `Your store: https://brickcollect.app/sale/${sid}`].filter(v => v !== null).join('\n');
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${text.split('\n').map(l => l ? htmlEsc(l) : '&nbsp;').join('<br>')}</div>`;

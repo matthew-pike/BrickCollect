@@ -6,7 +6,7 @@
         cart.add(item); cart.count(); cart.has(item); cart.paint(); */
 (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = v => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(v);
+  const fmtIn = (v, c) => { try { return new Intl.NumberFormat(c === 'AUD' ? 'en-AU' : undefined, { style: 'currency', currency: c || 'AUD' }).format(v); } catch { return `${c} ${Number(v).toFixed(2)}`; } };
   const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
   const key = l => `${l.s}|${l.x}|${l.c}|${l.p}`;
   const track = (name, p = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, p); } catch { /* ignore */ } };
@@ -25,6 +25,10 @@
     const save = () => { put('bc-market-cart', JSON.stringify(cart)); onChange(); };
     const itemOf = l => items().find(x => key(x) === key(l));
     const store = () => (cart.length ? seller(cart[0].s) || {} : {});
+    const fmt = v => fmtIn(v, store().cur || 'AUD');
+    // Australian stores get an Australia Post estimate; stores elsewhere confirm postage themselves.
+    const isAU = () => { const s = store(); return (s.cur || 'AUD') === 'AUD' && (!s.cty || s.cty === 'AU'); };
+    const TBC = [{ code: 'TBC', name: 'Postage confirmed by the seller', price: 0 }];
 
     // The request form: sent to the seller by email from BrickCollect (they reply straight to the buyer).
     const me = (() => { try { return JSON.parse(get('bc-market-me') || '{}') || {}; } catch { return {}; } })();
@@ -49,9 +53,9 @@
         return `<div class="mc-line${x ? '' : ' bad'}"><span>${esc(x ? `${x.n} ${x.nm}` : l.x)}<br><span class="mc-meta">${esc(COND[l.c] || l.c)}${x ? '' : ' · no longer available'}</span></span><span>${esc(fmt(l.p * l.q))}</span>
           <span class="mc-qty"><button type="button" data-dec="${esc(key(l))}" aria-label="One fewer">−</button>${l.q}<button type="button" data-inc="${esc(key(l))}" aria-label="One more" ${x && l.q < (x.avail || x.q || 1) ? '' : 'disabled'}>+</button><button class="mc-rm" type="button" data-rm="${esc(key(l))}">Remove</button></span></div>`;
       }).join('') + `
-        <div class="mc-sect"><label for="mcPc">Postcode for delivery (Australia only)</label>
-          <input class="inp" id="mcPc" inputmode="numeric" maxlength="4" placeholder="e.g. 2000" value="${esc(postcode)}" style="width:120px"></div>
-        <div class="mc-opts">${options ? options.map(o => `<label class="mc-opt"><input type="radio" name="mcSvc" value="${esc(o.code)}" ${o.code === service ? 'checked' : ''}><span>${esc(o.name)}</span><span>${o.code === 'TBC' ? 'To confirm' : esc(fmt(o.price))}</span></label>`).join('') : ''}</div>
+        ${isAU() ? `<div class="mc-sect"><label for="mcPc">Postcode for delivery (Australia only)</label>
+          <input class="inp" id="mcPc" inputmode="numeric" maxlength="4" placeholder="e.g. 2000" value="${esc(postcode)}" style="width:120px"></div>` : ''}
+        <div class="mc-opts">${options ? options.map(o => `<label class="mc-opt"><input type="radio" name="mcSvc" value="${esc(o.code)}" ${o.code === service ? 'checked' : ''}><span>${esc(o.name)}</span><span>${o.code === 'TBC' ? '' : esc(fmt(o.price))}</span></label>`).join('') : ''}</div>
         <div class="mc-tot"><span>Items</span><span>${esc(fmt(sum))}</span></div>
         <div class="mc-tot"><span>Postage</span><span>${opt ? (opt.code === 'TBC' ? 'To confirm' : esc(fmt(opt.price))) : '—'}</span></div>
         <div class="mc-tot big"><span>Estimated total</span><span>${opt ? esc(fmt(sum + (opt.price || 0))) + (opt.code === 'TBC' ? ' + postage' : '') : '—'}</span></div>
@@ -59,8 +63,9 @@
         ${opt && ok ? formHtml() : ''}
         <p class="mc-fine">This is an estimate. The seller confirms what’s available and the final postage, then sends you a payment request. Nothing is paid until then.</p>`;
       const pc = box.querySelector('#mcPc');
-      pc.addEventListener('input', () => { pc.value = pc.value.replace(/\D/g, '').slice(0, 4); if (pc.value.length === 4 && pc.value !== postcode) { postcode = pc.value; put('bc-market-postcode', postcode); quote(); } });
-      if (postcode.length === 4 && !options && !quoting) quote();
+      if (!isAU() && !options) { options = TBC; service = 'TBC'; return paint(); }
+      if (pc) pc.addEventListener('input', () => { pc.value = pc.value.replace(/\D/g, '').slice(0, 4); if (pc.value.length === 4 && pc.value !== postcode) { postcode = pc.value; put('bc-market-postcode', postcode); quote(); } });
+      if (isAU() && postcode.length === 4 && !options && !quoting) quote();
       const f = box.querySelector('#mcForm');
       if (f) f.addEventListener('submit', async e => {
         e.preventDefault();
@@ -70,7 +75,7 @@
         put('bc-market-me', JSON.stringify({ name: v.name.trim(), email: v.email.trim(), address: v.address.trim() }));
         btn.disabled = true; btn.textContent = 'Sending…'; say('');
         try {
-          const r = await fetch('/api/market/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cart, postcode, service, buyer: v }) });
+          const r = await fetch('/api/market/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cart, postcode: isAU() ? postcode : '', service, buyer: v }) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(j.message || 'Couldn’t send your request. Try again.');
           const s = store(); sent = s.store || (s.name ? `${s.name}’s store` : 'The seller');

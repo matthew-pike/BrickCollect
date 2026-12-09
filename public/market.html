@@ -152,9 +152,11 @@ footer.bot .grow{flex:1 1 300px}
   <section class="storesWrap" id="storesWrap" hidden>
     <div class="sh"><h2>Stores</h2></div>
     <div class="stores" id="stores"></div>
+    <p class="empty" id="none2" hidden></p>
   </section>
   <h2 class="listH" id="listH">All listings</h2>
   <div class="tools" id="tools" hidden>
+    <select id="cty" aria-label="Country"></select>
     <input class="inp" id="q" type="search" placeholder="Search by name, number or theme" aria-label="Search">
     <select id="sort" aria-label="Sort">
       <option value="brand">Brand and theme</option>
@@ -194,7 +196,24 @@ footer.bot .grow{flex:1 1 300px}
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const track = (name, p = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, p); } catch { /* ignore */ } };
   const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
-  const fmt = v => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(v);
+  const fmtIn = (v, c) => { try { return new Intl.NumberFormat(c === 'AUD' ? 'en-AU' : undefined, { style: 'currency', currency: c || 'AUD' }).format(v); } catch { return `${c} ${Number(v).toFixed(2)}`; } };
+  const ctyName = (() => { let dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { /* ignore */ } return c => c === 'EU' ? 'Europe' : (dn?.of(c) || c); })();
+  // Stores sell within their own country. Start on the visitor's country (time zone, then language), else Australia.
+  function myCountry() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz.startsWith('Australia/')) return 'AU';
+      if (/^Pacific\/(Auckland|Chatham)/.test(tz)) return 'NZ';
+      if (tz === 'Europe/London') return 'GB';
+      if (tz === 'Europe/Dublin') return 'IE';
+      if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal|Moncton|Whitehorse|Yellowknife)/.test(tz)) return 'CA';
+      if (/^America\/|^Pacific\/Honolulu/.test(tz)) return 'US';
+      if (tz === 'Asia/Singapore') return 'SG';
+    } catch { /* ignore */ }
+    const m = /-([A-Z]{2})\b/i.exec(navigator.language || ''); return m ? m[1].toUpperCase() : 'AU';
+  }
+  let cty = (() => { try { return localStorage.getItem('bc-market-cty') || myCountry(); } catch { return myCountry(); } })();
+  const inCty = s => (s?.cty || 'AU') === cty;
   const lkey = l => `${l.s}|${l.x}|${l.c}|${l.p}`;
   let view = (() => { try { return localStorage.getItem('bc-sale-view') === 'list' ? 'list' : 'cards'; } catch { return 'cards'; } })();
   let data = null, brand = '', sort = 'brand', store = new URLSearchParams(location.search).get('store') || '';
@@ -206,13 +225,18 @@ footer.bot .grow{flex:1 1 300px}
     if (!data.items.length) { $('state').textContent = 'Nothing for sale right now. Check back soon.'; return; }
     const brands = [...new Set(data.items.map(x => x.b).filter(Boolean))].sort((a, b) => (a === 'LEGO' ? -1 : b === 'LEGO' ? 1 : a.localeCompare(b)));
     $('brands').innerHTML = brands.length > 1 ? [`<button class="chip" type="button" data-b="" aria-pressed="true">All brands</button>`, ...brands.map(b => `<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`)].join('') : '';
+    const ctys = [...new Set(data.sellers.map(s => s.cty || 'AU'))];
+    if (!ctys.includes(cty)) ctys.push(cty);
+    $('cty').innerHTML = ctys.map(c => [c, ctyName(c)]).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => `<option value="${esc(c)}" ${c === cty ? 'selected' : ''}>${esc(n)}</option>`).join('');
     paintStores();
     $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false; $('storesWrap').hidden = false;
     $('cartN').textContent = cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
   }
 
   function paintStores() {
-    $('stores').innerHTML = data.sellers.map(s => `<article class="tile store${s.id === store ? ' on' : ''}">${s.ims[0] ? `<img class="tp" src="${esc(s.ims[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+    const here = data.sellers.filter(inCty);
+    $('none2').hidden = here.length > 0; $('none2').textContent = `No stores in ${ctyName(cty)} yet. Pick another country, or open your own store from My collection.`;
+    $('stores').innerHTML = here.map(s => `<article class="tile store${s.id === store ? ' on' : ''}">${s.ims[0] ? `<img class="tp" src="${esc(s.ims[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
       <div class="sbody"><b class="cn">${esc(s.store || (s.name ? `${s.name}’s store` : 'A collector’s store'))}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale</span>
         <div class="srow"><a class="btn primary mini" href="/sale/${esc(s.id)}">Visit store</a><button class="btn mini" type="button" data-store="${esc(s.id)}">${s.id === store ? 'Show all stores' : 'Show here'}</button></div></div></article>`).join('');
     $('stores').querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove(), { once: true }));
@@ -227,7 +251,7 @@ footer.bot .grow{flex:1 1 300px}
       low: (a, b) => a.p - b.p || byNum(a, b), high: (a, b) => b.p - a.p || byNum(a, b),
       year: (a, b) => (b.y || 0) - (a.y || 0) || byNum(a, b), name: (a, b) => (a.nm || '').localeCompare(b.nm || ''),
     }[sort];
-    const rows = data.items.filter(x => (!store || x.s === store) && (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort(cmp);
+    const rows = data.items.filter(x => inCty(sellerOf(x.s)) && (!store || x.s === store) && (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort(cmp);
     const st = store && sellerOf(store);
     $('listH').textContent = st ? (st.store || (st.name ? st.name + '’s store' : 'This store')) : 'All listings';
     const nS = new Set(rows.map(x => x.s)).size;
@@ -242,7 +266,7 @@ footer.bot .grow{flex:1 1 300px}
       return `<div class="lrow"><div class="lpic">${pic(x)}</div>
         <div class="linfo"><span class="mksub">${esc([x.b, x.n, x.y || ''].filter(Boolean).join(' · '))}</span><span class="name">${esc(x.nm)}</span>
           <span class="line"><span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}${!store && s ? `<a class="from" href="/sale/${esc(x.s)}">${esc(s.store || (s.name ? s.name + '’s store' : 'Visit store'))}</a>` : ''}</span></div>
-        <div class="lprice"><span class="price">${esc(fmt(x.p))}</span>${x.avail > 1 ? `<span class="q">× ${x.avail} available</span>` : ''}</div>${btn(x)}</div>`;
+        <div class="lprice"><span class="price">${esc(fmtIn(x.p, sellerOf(x.s)?.cur))}</span>${x.avail > 1 ? `<span class="q">× ${x.avail} available</span>` : ''}</div>${btn(x)}</div>`;
     }).join(''); } else
     $('grid').innerHTML = rows.map(x => {
       const cc = x.c === 'new' ? 'new' : x.c === 'used-inc' ? 'inc' : '', inCart = cart.has(x), s = sellerOf(x.s);
@@ -255,7 +279,7 @@ footer.bot .grow{flex:1 1 300px}
           <span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>
           ${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}
           ${!store && s ? `<a class="from" href="/sale/${esc(x.s)}">${esc(s.store || (s.name ? s.name + '’s store' : 'Visit store'))}</a>` : ''}
-          <div class="foot"><span><span class="price">${esc(fmt(x.p))}</span>${x.avail > 1 ? `<br><span class="left">${x.avail} available</span>` : ''}</span>
+          <div class="foot"><span><span class="price">${esc(fmtIn(x.p, sellerOf(x.s)?.cur))}</span>${x.avail > 1 ? `<br><span class="left">${x.avail} available</span>` : ''}</span>
             <button class="btn ${inCart ? '' : 'primary '}mini" type="button" data-add="${esc(lkey(x))}" ${inCart >= x.avail ? 'disabled' : ''}>${inCart ? `In cart (${inCart})` : 'Add to cart'}</button></div>
         </div></article>`;
     }).join('');
@@ -273,6 +297,7 @@ footer.bot .grow{flex:1 1 300px}
   $('cartBtn').onclick = () => openCart(true);
   $('mcClose').onclick = $('mcScrim').onclick = () => openCart(false);
   $('q').addEventListener('input', paintGrid);
+  $('cty').addEventListener('change', e => { cty = e.target.value; try { localStorage.setItem('bc-market-cty', cty); } catch { /* ignore */ } store = ''; paintStores(); paintGrid(); });
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; try { localStorage.setItem('bc-sale-view', view); } catch { /* ignore */ } paintGrid(); }));
   $('sort').addEventListener('change', e => { sort = e.target.value; paintGrid(); });
   $('brands').addEventListener('click', e => {

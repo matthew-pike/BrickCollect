@@ -293,7 +293,7 @@ footer.bot .grow{flex:1}
     document.title = `${shop.store || (shop.name ? shop.name + '’s store' : 'My Store')} · BrickCollect`;
     $('sTitle').textContent = shop.store || 'My Store'; $('crumbName').textContent = $('sTitle').textContent;
     const when = shop.updatedAt ? new Date(shop.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    const listed = shop.mk !== false && (shop.cur || 'AUD') === 'AUD' && items.some(x => x.p > 0);
+    const listed = shop.mk !== false && items.some(x => x.p > 0);
     $('sMeta').innerHTML = [`${copies.toLocaleString()} ${copies === 1 ? 'item' : 'items'}`, when ? `Updated ${esc(when)}` : '',
       listed ? 'Listed in the <a href="/market">BrickCollect Market</a>' : 'Not listed in the BrickCollect Market'].filter(Boolean).join(' · ');
     $('sContact').innerHTML = contactHtml();
@@ -315,9 +315,9 @@ footer.bot .grow{flex:1}
   const cartItem = x => ({ s: id, x: String(x.x || x.n), n: x.n, nm: x.nm, c: x.c, p: x.p, avail: x.q || 1 });
   const addBtn = (x, i) => { if (!mc || !(x.p > 0)) return ''; const n = mc.has(cartItem(x)); return `<button class="btn ${n ? '' : 'primary '}mini" type="button" data-add="${i}" ${n >= (x.q || 1) ? 'disabled' : ''}>${n ? `In cart (${n})` : 'Add to cart'}</button>`; };
   async function setupCart() {
-    if ((shop.cur || 'AUD') !== 'AUD' || !window.MarketCart || mc) return;
+    if (!window.MarketCart || mc) return;
     try { const r = await fetch(`/api/market/store?id=${encodeURIComponent(id)}`); if (r.ok) seller = await r.json(); } catch { /* contact from the page */ }
-    seller = seller || { store: shop.store || '', name: shop.name || '', ig: shop.ig || '', email: isMail(shop.contact || '') ? shop.contact : '', link: isUrl(shop.contact || '') ? shop.contact : '' };
+    seller = seller || { cur: shop.cur || 'AUD', store: shop.store || '', name: shop.name || '', ig: shop.ig || '', email: isMail(shop.contact || '') ? shop.contact : '', link: isUrl(shop.contact || '') ? shop.contact : '' };
     const open = on => { $('mcDrawer').classList.toggle('open', on); $('mcScrim').classList.toggle('open', on); };
     mc = MarketCart({ box: $('mcBody'), items: () => (shop.items || []).filter(x => x.p > 0).map(cartItem), seller: s => (s === id ? seller : null),
       onChange: () => { if ($('mcHeadN')) $('mcHeadN').textContent = mc.count(); paintGrid(); } });
