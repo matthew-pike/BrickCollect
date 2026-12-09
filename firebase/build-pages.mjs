@@ -657,6 +657,35 @@ userPage('/selling', 'My store · BrickCollect', 'My store', 'My store',
   `  try { const s = await BC.db.doc('data/users/' + uid + '/share').get(); const v = s.exists ? s.data() : null; if (v && v.on && v.id) { location.replace('/sale/' + v.id + '?mine=1'); return; } } catch (e) { console.warn(e); }
   show('.none');`);
 
+// Orders: buyers' requests with a status the seller updates (public/orders.js does the work). The bell in the top bar links here.
+userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
+  `<style>
+.otabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.otabs .chip{border:1px solid var(--line-2);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.otabs .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ord{border:1px solid var(--line);border-left:4px solid var(--line-2);border-radius:12px;background:var(--panel);padding:14px 16px;margin:0 0 12px}
+.ord.st-new{border-left-color:var(--accent)}.ord.st-confirmed{border-left-color:#d9a400}.ord.st-paid{border-left-color:#7a5cd6}.ord.st-posted{border-left-color:#2f8fd8}.ord.st-done{border-left-color:#3fb27f}.ord.st-declined{border-left-color:#999;opacity:.8}
+.ord header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ord header a{margin-left:6px;font-size:13.5px}
+.ow{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.obadge{border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
+.ord ul{margin:8px 0;padding-left:18px}
+.ord p{margin:4px 0}
+.otot{font-weight:500}
+.ok{color:var(--muted);margin-right:4px}
+.orow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.orow label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.orow .onote{flex:1 1 220px}
+.oacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.odel{margin-left:auto}
+.oempty{color:var(--muted)}
+.orow .inp{border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--fg);padding:7px 10px;font:inherit;font-size:13.5px;height:38px}
+</style>
+<section class="box out" hidden><h2>Sign in to see your orders</h2><p>Requests from buyers on your store and BrickCollect Market show up here, with a status you can update as you go.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
+<section class="box list" hidden><p>Requests from buyers, newest first. Change the status as the order goes along, and use <b>Email buyer</b> for a message that fits each step.</p><div class="otabs" id="oTabs"></div><div id="oList"><p class="oempty">Loading…</p></div></section>`,
+  `  window.BCuid = uid; show('.list');
+  const sc = document.createElement('script'); sc.src = '/orders.js'; document.body.append(sc);`);
+
 userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
   `<section class="box out" hidden><h2>Sign in to your account</h2><p>Save your collection to a free account and see it on your phone and computer.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
 <section class="box in me" hidden><div class="me-row"><span class="me-av" id="aAv" aria-hidden="true">?</span><div class="me-who"><h2>My details</h2><p class="me-mail" id="aEmail">—</p><p class="me-meta"><span>Member since <b id="aSince">—</b></span><span>Signed in with <b id="aHow">—</b></span><span id="aRoleK" hidden><b id="aRole"></b></span></p></div><button class="btn" type="button" id="aOut">Sign out</button></div></section>
