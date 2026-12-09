@@ -47,12 +47,26 @@
   try { Object.assign(filt, JSON.parse(localStorage.getItem('bc-orders-filter') || '{}')); } catch { /* ignore */ }
   if (!('st' in filt)) filt.st = 'open';
 
+  // Each heading: the name sorts; the funnel opens that column's filter (the funnel fills in while a filter is on).
+  const FUN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>';
+  const pop = document.createElement('div'); pop.className = 'opop'; pop.hidden = true; document.body.append(pop);
+  let popK = null;
   function head() {
-    $('oHead').innerHTML = `<tr>${COLS.map(c => `<th><button type="button" class="osort" data-sort="${c.k}">${c.t}${sortK === c.k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}<th></th></tr>
-      <tr class="ofilt">${COLS.map(c => c.k === 'st'
-        ? `<th><select class="inp" data-f="st"><option value="open">Open</option><option value="">All</option>${ST.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}<option value="closed">Completed or declined</option></select></th>`
-        : `<th><input class="inp" data-f="${c.k}" placeholder="Filter" value="${esc(filt[c.k] || '')}"></th>`).join('')}<th></th></tr>`;
-    $('oHead').querySelector('[data-f="st"]').value = filt.st;
+    $('oHead').innerHTML = `<tr>${COLS.map(c => `<th><div class="oth"><button type="button" class="osort" data-sort="${c.k}">${c.t}${sortK === c.k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button><button type="button" class="ofun${(filt[c.k] || '').trim() ? ' on' : ''}" data-fun="${c.k}" aria-label="Filter ${c.t}" title="Filter ${c.t}" aria-expanded="${popK === c.k}">${FUN}</button></div></th>`).join('')}<th></th></tr>`;
+  }
+  function closePop() { pop.hidden = true; popK = null; head(); }
+  function openPop(k, btn) {
+    if (popK === k) { closePop(); return; }
+    popK = k; const c = COLS.find(x => x.k === k);
+    pop.innerHTML = `<label>${esc(c.t)}</label>${k === 'st'
+      ? `<select class="inp" data-f="st"><option value="open">Open</option><option value="">All</option>${ST.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}<option value="closed">Completed or declined</option></select>`
+      : `<input class="inp" data-f="${k}" placeholder="Contains…" value="${esc(filt[k] || '')}">`}<div class="opop-b"><button type="button" class="btn mini" data-fclear>Clear</button><button type="button" class="btn primary mini" data-fdone>Done</button></div>`;
+    if (k === 'st') pop.querySelector('select').value = filt.st || '';
+    head(); pop.hidden = false;
+    const r = $('oHead').querySelector(`[data-fun="${k}"]`).getBoundingClientRect(), w = 240;
+    pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    pop.style.left = Math.max(8, Math.min(r.right + window.scrollX - w, document.documentElement.clientWidth - w - 8)) + 'px';
+    pop.querySelector('[data-f]').focus();
   }
   function rows() {
     return orders.filter(o => COLS.every(c => {
@@ -86,9 +100,16 @@
     busy = false;
   }
 
-  $('oHead').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; if (sortK === b.dataset.sort) sortDir = -sortDir; else { sortK = b.dataset.sort; sortDir = sortK === 'at' || sortK === 'total' ? -1 : 1; } head(); paint(); });
-  const setF = e => { const k = e.target.dataset.f; if (!k) return; filt[k] = e.target.value; try { localStorage.setItem('bc-orders-filter', JSON.stringify(filt)); } catch { /* ignore */ } paint(); };
-  $('oHead').addEventListener('input', setF); $('oHead').addEventListener('change', setF);
+  $('oHead').addEventListener('click', e => { const fb = e.target.closest('[data-fun]'); if (fb) { openPop(fb.dataset.fun, fb); return; } const b = e.target.closest('[data-sort]'); if (!b) return; if (sortK === b.dataset.sort) sortDir = -sortDir; else { sortK = b.dataset.sort; sortDir = sortK === 'at' || sortK === 'total' ? -1 : 1; } head(); paint(); });
+  const setF = e => { const k = e.target.dataset.f; if (!k) return; filt[k] = e.target.value; try { localStorage.setItem('bc-orders-filter', JSON.stringify(filt)); } catch { /* ignore */ } paint(); const fb = $('oHead').querySelector(`[data-fun="${k}"]`); if (fb) fb.classList.toggle('on', !!filt[k].trim()); };
+  pop.addEventListener('input', setF); pop.addEventListener('change', setF);
+  pop.addEventListener('click', e => {
+    if (e.target.closest('[data-fclear]')) { const f = pop.querySelector('[data-f]'); f.value = ''; setF({ target: f }); closePop(); }
+    else if (e.target.closest('[data-fdone]')) closePop();
+  });
+  pop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') closePop(); });
+  document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-fun]')) closePop(); });
+  window.addEventListener('resize', () => { if (!pop.hidden) closePop(); });
   $('oBody').addEventListener('change', e => {
     const card = e.target.closest('[data-id]'); if (!card) return; const id = card.dataset.id;
     if (e.target.matches('[data-st]')) save({ [id]: { st: e.target.value, stAt: Date.now() } }, 'status_' + e.target.value);

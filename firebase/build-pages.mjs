@@ -664,10 +664,19 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
 .otop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .otbl-w{overflow-x:auto}
 .otbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:980px}
-.otbl th,.otbl td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
-.otbl thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+.otbl-w{border:1px solid var(--line);border-radius:10px}
+.otbl th,.otbl td{text-align:left;vertical-align:top;padding:8px;border:1px solid var(--line)}
+.otbl tr > :first-child{border-left:0}.otbl tr > :last-child{border-right:0}.otbl thead tr:first-child th{border-top:0}.otbl tbody tr:last-child td{border-bottom:0}
+.otbl thead th{background:var(--panel-2)}
+.otbl thead th{position:sticky;top:0;z-index:1}
 .osort{background:none;border:0;padding:0;font:inherit;font-weight:500;color:var(--fg);cursor:pointer;white-space:nowrap}
-.ofilt th{padding-top:0}
+.oth{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ofun{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1px solid transparent;border-radius:6px;background:none;color:var(--faint);cursor:pointer;padding:0}
+.ofun:hover{color:var(--accent);border-color:var(--line-2)}.ofun.on{color:var(--accent-ink);background:var(--accent)}.ofun.on svg path{fill:currentColor}
+.opop{position:absolute;z-index:50;width:240px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px}
+.opop label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+.opop .inp{width:100%;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--fg);padding:6px 8px;font:inherit;font-size:13px;height:34px;box-sizing:border-box}
+.opop-b{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
 .otbl .inp{width:100%;min-width:90px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--fg);padding:6px 8px;font:inherit;font-size:13px;height:34px;box-sizing:border-box}
 .otbl ul{margin:0;padding-left:16px}
 .ow{display:block;color:var(--muted);font-size:12px;margin-top:2px}
@@ -680,7 +689,7 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
 .oempty{color:var(--muted);padding:16px 8px}
 </style>
 <section class="box out" hidden><h2>Sign in to see your orders</h2><p>Requests from buyers on your store and BrickCollect Market show up here, with a status you can update as you go.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
-<section class="box list" hidden><div class="otop"><p>Requests from buyers. Click a heading to sort, type under it to filter, and change the status as the order goes along. <b>Email</b> writes a message that fits each step.</p><span class="ow" id="oCount"></span></div>
+<section class="box list" hidden><div class="otop"><p>Requests from buyers. Click a heading to sort, use its funnel to filter, and change the status as the order goes along. <b>Email</b> writes a message that fits each step.</p><span class="ow" id="oCount"></span></div>
 <div class="otbl-w"><table class="otbl"><thead id="oHead"></thead><tbody id="oBody"><tr><td colspan="8" class="oempty">Loading…</td></tr></tbody></table></div></section>`,
   `  window.BCuid = uid; show('.list');
   const sc = document.createElement('script'); sc.src = '/orders.js'; document.body.append(sc);`);
