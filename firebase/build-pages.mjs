@@ -684,8 +684,7 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
 .onum{white-space:nowrap;font-weight:500}
 .oacts div{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .btn.mini{padding:4px 10px;font-size:12.5px;text-align:center}
-.otbl tbody td:first-child{border-left:4px solid var(--line-2)}
-.otbl tbody .st-new td:first-child{border-left-color:var(--accent)}.otbl tbody .st-confirmed td:first-child{border-left-color:#d9a400}.otbl tbody .st-paid td:first-child{border-left-color:#7a5cd6}.otbl tbody .st-posted td:first-child{border-left-color:#2f8fd8}.otbl tbody .st-done td:first-child{border-left-color:#3fb27f}.otbl tbody .st-declined td:first-child{border-left-color:#999}.st-declined{opacity:.75}
+.st-declined{opacity:.75}
 .oempty{color:var(--muted);padding:16px 8px}
 </style>
 <section class="box out" hidden><h2>Sign in to see your orders</h2><p>Requests from buyers on your store and BrickCollect Market show up here, with a status you can update as you go.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
