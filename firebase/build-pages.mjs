@@ -648,7 +648,7 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
 
 /* ---------- signed-in pages: /selling (your sale or trade list) and /account ---------- */
 const FB = ['app', 'auth', 'firestore'].map(m => `<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-${m}-compat.js"></script>`).join('\n') + '\n<script src="/config.js"></script>\n<script src="/backend-firebase.js"></script>\n';
-const userPage = (path, title, h1, crumb, body, script, cls = '') => write(`.${path}.html`, shell({ path, title, desc: '', h1, crumbs: [[crumb, path]], robots: 'noindex', notice: false, head: FB,
+const userPage = (path, title, h1, crumb, body, script, cls = '') => write(`.${path}.html`, shell({ path, title, desc: '', h1, crumbs: Array.isArray(crumb) ? crumb : [[crumb, path]], robots: 'noindex', notice: false, head: FB,
   body: `<div class="prose${cls ? ' ' + cls : ''}" id="pg"><section class="box" id="pgWait"><p>Loading…</p></section>${body}</div>\n<script>\n(async () => {\n  const $ = id => document.getElementById(id);\n  const show = id => { document.querySelectorAll('#pg > .box').forEach(b => { b.hidden = !b.matches(id); }); };\n  const BC = window.BC || {}; const uid = BC.user ? await BC.user.id() : null;\n  if (!uid) { if (location.hash === '#delete') history.replaceState(null, '', location.pathname + location.search); show('.out'); return; }\n${script}\n})();\n</script>` }));
 
 userPage('/selling', 'My store · BrickCollect', 'My store', 'My store',
@@ -658,7 +658,7 @@ userPage('/selling', 'My store · BrickCollect', 'My store', 'My store',
   show('.none');`);
 
 // Orders: buyers' requests with a status the seller updates (public/orders.js does the work). The bell in the top bar links here.
-userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
+userPage('/orders', 'Orders · BrickCollect', 'Orders', [['BrickCollect Market', '/market'], ['My store', '/selling'], ['Orders', '/orders']],
   `<style>
 #pg.prose{max-width:none}
 .otop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -702,7 +702,10 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
 <section class="box list" hidden><div class="otop"><p>Requests from buyers. Click a heading to sort, use its funnel to filter, and change the status as the order goes along. <b>Email</b> writes a message that fits each step.</p><span class="ow" id="oCount"></span></div>
 <div class="otbl-w"><table class="otbl"><thead id="oHead"></thead><tbody id="oBody"><tr><td colspan="8" class="oempty">Loading…</td></tr></tbody></table></div></section>`,
   `  window.BCuid = uid; show('.list');
-  const sc = document.createElement('script'); sc.src = '/orders.js'; document.body.append(sc);`);
+  const sc = document.createElement('script'); sc.src = '/orders.js'; document.body.append(sc);
+  // Breadcrumb: the seller's store name, linking to their store page.
+  try { const v = (await BC.db.doc('data/users/' + uid + '/share').get()).data() || {}; const a = document.querySelector('nav.crumbs a[href="/selling"]');
+    if (a) { a.textContent = v.store || (v.name ? v.name + '’s store' : 'My store'); if (v.on && v.id) a.href = '/sale/' + v.id; } } catch (e) { console.warn(e); }`);
 
 userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
   `<section class="box out" hidden><h2>Sign in to your account</h2><p>Save your collection to a free account and see it on your phone and computer.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
