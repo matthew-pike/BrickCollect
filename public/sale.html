@@ -195,7 +195,6 @@ footer.bot .grow{flex:1}
 
 <footer class="bot"><div class="wrap">
   <span class="grow">BrickCollect is an Art of Bricks project. LEGO® is a trademark of the LEGO Group, which doesn’t sponsor or endorse this site.</span>
-  <a href="#" id="report">Report this list</a>
   <a href="/privacy">Privacy</a>
 </div></footer>
 <div class="toast" id="toast" hidden></div>
@@ -215,10 +214,6 @@ footer.bot .grow{flex:1}
   // Cards or List: ?view=list in the link wins, else this browser's last choice.
   let view = (() => { const v = new URLSearchParams(location.search).get('view'); if (v === 'list' || v === 'cards') return v; try { return localStorage.getItem('bc-sale-view') === 'list' ? 'list' : 'cards'; } catch { return 'cards'; } })();
 
-  $('report').onclick = e => {
-    e.preventDefault();
-    location.href = `mailto:brickcollectapp@gmail.com?subject=${encodeURIComponent('Report a sale or trade list: ' + (id || location.pathname))}&body=${encodeURIComponent('Page: ' + location.href + '\n\nWhat’s wrong with it:\n')}`;
-  };
   ['ctaTop', 'ctaBottom'].forEach(k => $(k)?.addEventListener('click', () => track('sale_cta', { where: k === 'ctaTop' ? 'top' : 'bottom' })));
 
   function showState(title, text) {
