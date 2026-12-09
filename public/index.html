@@ -3014,6 +3014,8 @@ let bulkRows = [], myRows = [];
 const FIG_TAGS = 'Minifigure collections';
 const findItem = n => CAT.sets.find(s => s.n === n) || CAT.figs.find(f => f.n === n);
 const slug = t => (THEME_DOC[t] || t || 'Other').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120) || 'Other';
+const XMAS_RE = /\b(christmas|xmas|santa|advent calendar|winter village|reindeer|gingerbread|nutcracker|snowman|snowmen|sleigh|holiday (train|main street|express))\b/i;
+const isXmas = x => XMAS_RE.test(`${x.name || ''} ${x.sub || ''}`);
 function applyOverrides() {
   if (!CAT) return;
   const ov = new Map();
@@ -3022,6 +3024,8 @@ function applyOverrides() {
   const tags = new Map(), add = (k, v) => { if (!v) return; if (!tags.has(k)) tags.set(k, []); if (!tags.get(k).includes(v)) tags.get(k).push(v); };
   for (const d of subDocs.values()) { for (const [k, v] of Object.entries(d.films || {})) add(fwd(k), v); for (const [k, v] of Object.entries(d.tags || {})) (Array.isArray(v) ? v : []).forEach(t => add(fwd(k), t)); }
   for (const x of CAT.sets) { x.sub = ov.has(x.n) ? ov.get(x.n) : x.rbSub; x.tags = tags.get(x.n) || []; x.film = x.tags[0] || ''; }
+  // Christmas sets get a "Christmas" tag automatically (Christmas range, Winter Village, advent calendars, Santa…), same rule as the home page.
+  for (const x of CAT.sets) if (isXmas(x) && !x.tags.includes('Christmas')) x.tags.push('Christmas');
   // Minifigures: their own collection tags first, then the tags of the sets they come in.
   for (const f of CAT.figs) { f.subs = [...new Set(f.so.map(x => x.sub).filter(Boolean))]; f.sub = f.subs[0] || ''; f.ctags = tags.get(f.n) || []; f.tags = [...new Set([...f.ctags, ...f.so.flatMap(x => x.tags)])]; f.films = f.tags; }
   subOptions(fi.sub.value); filmOptions(fi.film.value);

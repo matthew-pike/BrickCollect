@@ -493,6 +493,9 @@ const popular = (() => {
   return out;
 })();
 const thisYear = now.getFullYear();
+// Christmas sets (same rule as the app's automatic "Christmas" tag): newest first, then biggest. Home shows them 1 Dec to 6 Jan only.
+const XMAS_RE = /\b(christmas|xmas|santa|advent calendar|winter village|reindeer|gingerbread|nutcracker|snowman|snowmen|sleigh|holiday (train|main street|express))\b/i;
+const xmasSets = sets.filter(x => x.brand === 'LEGO' && XMAS_RE.test(`${x.name || ''} ${x.sub || ''}`) && imgUrl(x)).sort((a, b) => (b.year || 0) - (a.year || 0) || (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
 const retiring = sets.filter(x => (retState(x) || {}).s === 'S').sort((a, b) => (Date.parse((shared.get(a.n) || {}).exit || '9999') - Date.parse((shared.get(b.n) || {}).exit || '9999')) || (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
 const newest = sets.filter(x => x.brand === 'LEGO' && x.year >= thisYear).sort((a, b) => (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
 const themeTile = t => { const pic = byN.get(t.pic) || t.list.slice().sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return `<a class="ttile" href="${esc(themePath(t.theme))}">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">${esc(t.label)}</span><span class="cm">${fmt(t.list.length)} set${t.list.length === 1 ? '' : 's'}</span></a>`; };
@@ -513,6 +516,7 @@ write('./index.html', shell({
 <ul class="hl"><li>${brands.size ? `LEGO and ${brands.size} more brands` : "LEGO and other brick brands"}</li><li>${fmt(sets.length)} sets</li><li>Free</li><li>Values in your currency</li></ul>
 <div class="row"><a class="btn primary" href="/collection#signin" id="heroBtn" data-cta="hero">Sign in to view your collection</a><a class="btn" href="/sets" data-cta="hero_sets">Browse all ${fmt(sets.length)} sets</a></div></div></section>
 <section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)} sets</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
+${section('Christmas sets', `<a href="/collection?q=Christmas" data-cta="more_christmas">All Christmas sets${ARR}</a>`, xmasSets).replace('<section class="hsec">', '<section class="hsec xmas-only">')}
 ${section('Popular sets', `<a href="/collection" data-cta="more_popular">Find more in My collection${ARR}</a>`, popular)}
 ${dealsPeek('home')}
 ${section('Retiring soon', `<a href="/collection?ret=S" data-cta="more_retiring">All retiring soon${ARR}</a>`, retiring)}
