@@ -45,7 +45,7 @@
 
     function paint() {
       if (!box) return;
-      if (sent) { box.innerHTML = `<div class="mc-done"><h3>Request sent</h3><p>${esc(sent)} has your request and will reply to your email to confirm what’s available and the final postage, then send you a payment request. A copy is in your inbox.</p></div>`; return; }
+      if (sent) { box.innerHTML = `<div class="mc-done"><h3>Request sent</h3><p>${esc(sent.to)} has your request and will reply to <b>${esc(sent.email)}</b> to confirm what’s available and the final postage, then send you a payment request. Nothing is paid until then.</p></div>`; return; }
       if (!cart.length) { box.innerHTML = '<p class="mc-empty">Your cart is empty. Add a set to get started.</p>'; return; }
       const sum = cart.reduce((t, l) => t + l.p * l.q, 0), opt = options?.find(o => o.code === service), ok = cart.every(itemOf), s = store();
       box.innerHTML = `${s.store || s.name ? `<p class="mc-store">From <b>${esc(s.store || s.name + '’s store')}</b></p>` : ''}` + cart.map(l => {
@@ -78,7 +78,7 @@
           const r = await fetch('/api/market/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cart, postcode: isAU() ? postcode : '', service, buyer: v }) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(j.message || 'Couldn’t send your request. Try again.');
-          const s = store(); sent = s.store || (s.name ? `${s.name}’s store` : 'The seller');
+          const s = store(); sent = { to: s.store || (s.name ? `${s.name}’s store` : 'The seller'), email: v.email.trim() };
           track('market_request', { how: 'form', lines: cart.length });
           cart = []; options = null; save(); paint();
         } catch (err) { say(err.message); btn.disabled = false; btn.textContent = 'Send request to the seller'; }

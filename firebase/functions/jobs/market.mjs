@@ -164,9 +164,10 @@ const forSale = r => r.p > 0 && (r.q || 1) > 0;
 const onMarket = shop => shop && shop.mk !== false && (shop.items || []).some(forSale);
 // Each store sells within its own country: the seller's Country (Share box), else a guess from the store's currency.
 const CUR_CTY = { AUD: 'AU', NZD: 'NZ', USD: 'US', CAD: 'CA', GBP: 'GB', EUR: 'EU', SGD: 'SG', JPY: 'JP', HKD: 'HK', MYR: 'MY' };
-async function countryOf(shop) {
-  try { const c = (await fs.doc(`data/users/${shop.owner}/share`).get()).data()?.cty; if (c && c !== 'ZZ') return c; } catch { /* fall back */ }
-  return CUR_CTY[shop.cur || 'AUD'] || '';
+const shareOf = async shop => { try { return (await fs.doc(`data/users/${shop.owner}/share`).get()).data() || {}; } catch { return {}; } };
+async function countryOf(shop, sh) {
+  const c = (sh || await shareOf(shop)).cty;
+  return c && c !== 'ZZ' ? c : CUR_CTY[shop.cur || 'AUD'] || '';
 }
 
 // Every shared store with items for sale (any country and currency), unless the seller turned off "List my store on BrickCollect Market".
@@ -181,7 +182,8 @@ async function list() {
     if (!onMarket(shop)) continue;
     const mine = available(shop, sid, entries).filter(r => r.avail > 0 && r.p > 0);
     if (!mine.length) continue;
-    sellers.push({ id: sid, cty: await countryOf(shop), cur: shop.cur || 'AUD', ...contactOf(sid, shop, cfg), count: mine.reduce((t, r) => t + r.avail, 0), ims: mine.filter(r => r.im).slice(0, 4).map(r => r.im), updatedAt: shop.updatedAt || 0 });
+    const sh = await shareOf(shop);
+    sellers.push({ id: sid, cty: await countryOf(shop, sh), reg: String(sh.reg || '').slice(0, 40), cur: shop.cur || 'AUD', ...contactOf(sid, shop, cfg), count: mine.reduce((t, r) => t + r.avail, 0), ims: mine.filter(r => r.im).slice(0, 4).map(r => r.im), updatedAt: shop.updatedAt || 0 });
     for (const r of mine) items.push({ s: sid, x: String(r.x || r.n), n: r.n, k: r.k, b: r.b, nm: r.nm, y: r.y, pc: r.pc, th: r.th, im: r.im, c: r.c, d: r.d, p: r.p, avail: r.avail });
   }
   sellers.sort((a, b) => b.count - a.count);
@@ -286,7 +288,6 @@ async function sellerEmail(sid, shop, cfg) {
 }
 
 async function request(body, ip) {
-  if (!process.env.GMAIL_APP_PASSWORD) throw new Oops(503, 'mail_setup', 'Requests can’t be sent right now. Try again later.');
   const cart = cartOf(body), cfg = await config(), sid = cart[0].s;
   const b = body.buyer || {};
   const buyer = { name: clean(b.name, 80), email: clean(b.email, 120).toLowerCase(), address: clean(b.address, 300), message: clean(b.message, 1000) };
@@ -301,22 +302,32 @@ async function request(body, ip) {
   const opts = au ? await postageOptions(cfg.sellers[sid] || {}, cfg.flat, to, lines) : [{ code: 'TBC', name: 'Postage confirmed by the seller', price: 0 }];
   const ship = opts.find(o => o.code === body.service) || opts[0], tbc = ship.code === 'TBC';
   const items = lines.reduce((t, l) => t + l.p * l.q, 0);
-  const sellerTo = await sellerEmail(sid, shop, cfg);
-  if (!sellerTo) throw new Oops(409, 'no_email', 'This seller can’t get requests by email yet. Use their contact details on the store page.');
   const storeName = shop.store || (shop.name ? `${shop.name}’s store` : 'your BrickCollect store');
   const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
   const m = c => new Intl.NumberFormat('en-AU', { style: 'currency', currency: cur }).format(c / 100);
   const rows = lines.map(l => `${l.q} × ${l.n} ${l.nm} (${COND[l.c] || l.c}) at ${m(l.p)}`);
   const sum = [`Items: ${m(items)}`, tbc ? `Postage${to ? ` to ${to}` : ''}: to be confirmed by you` : `Postage estimate (${ship.name} to ${to}): ${m(ship.price)}`, tbc ? '' : `Estimated total: ${m(items + ship.price)}`].filter(Boolean);
-  const text = [`New request from BrickCollect Market for ${storeName}.`, '', ...rows, '', ...sum, '', `From: ${buyer.name} <${buyer.email}>`, buyer.address ? `Postal address: ${buyer.address}` : '', buyer.message ? `Message: ${buyer.message}` : '', '',
-    'Reply to this email to answer the buyer. Confirm what’s available and the final postage, then send them a payment request.', '', `Your store: https://brickcollect.app/sale/${sid}`].filter(v => v !== null).join('\n');
-  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${text.split('\n').map(l => l ? htmlEsc(l) : '&nbsp;').join('<br>')}</div>`;
-  const ref = await fs.collection('private/market-requests/r').add({ at: Date.now(), s: sid, buyer, postcode: to, service: ship.code, postage: ship.price, items, lines: lines.map(l => ({ x: l.x, n: l.n, nm: l.nm, c: l.c, p: l.p, q: l.q })) });
-  await mail().sendMail({ from: `BrickCollect Market <${FROM}>`, to: sellerTo, replyTo: `${buyer.name} <${buyer.email}>`, subject: `BrickCollect Market request: ${rows.length === 1 ? `${lines[0].n} ${lines[0].nm}` : `${rows.length} items`} from ${buyer.name}`, text, html });
-  const copy = [`Thanks ${buyer.name}, your request has been sent to ${storeName}.`, '', ...rows, '', ...sum, '', 'The seller will reply to this email address to confirm what’s available and the final postage, then send you a payment request. Nothing is paid until then.', '', 'BrickCollect Market · https://brickcollect.app/market'].join('\n');
-  await mail().sendMail({ from: `BrickCollect Market <${FROM}>`, to: buyer.email, subject: `Your request to ${storeName}`, text: copy, html: `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${copy.split('\n').map(l => l ? htmlEsc(l) : '&nbsp;').join('<br>')}</div>` }).catch(e => console.log('buyer copy failed', e.message));
-  await ref.update({ sent: true });
-  return { ok: true };
+  // The seller sees it in BrickCollect: data/users/<owner>/requests (newest first, last 100), with a bell and count in the top bar.
+  const id = fs.collection('x').doc().id, at = Date.now();
+  const rec = { id, at, s: sid, cur, buyer, postcode: to, service: ship.code, ship: ship.name, postage: ship.price, tbc, items, lines: lines.map(l => ({ n: l.n, nm: l.nm, c: l.c, p: l.p, q: l.q })) };
+  const inbox = fs.doc(`data/users/${shop.owner}/requests`);
+  await fs.runTransaction(async tx => { const r = (await tx.get(inbox)).data()?.r || []; tx.set(inbox, { r: [rec, ...r].slice(0, 100), updatedAt: at }); });
+  await fs.collection('private/market-requests/r').doc(id).set({ ...rec, owner: shop.owner });
+  // Email as well, only once the Gmail app password is set up.
+  let emailed = false;
+  const sellerTo = process.env.GMAIL_APP_PASSWORD ? await sellerEmail(sid, shop, cfg) : '';
+  if (sellerTo) {
+    const text = [`New request from BrickCollect Market for ${storeName}.`, '', ...rows, '', ...sum, '', `From: ${buyer.name} <${buyer.email}>`, buyer.address ? `Postal address: ${buyer.address}` : '', buyer.message ? `Message: ${buyer.message}` : '', '',
+      'Reply to this email to answer the buyer. Confirm what’s available and the final postage, then send them a payment request.', '', `Your store: https://brickcollect.app/sale/${sid}`].join('\n');
+    const html = t => `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${t.split('\n').map(l => l ? htmlEsc(l) : '&nbsp;').join('<br>')}</div>`;
+    try {
+      await mail().sendMail({ from: `BrickCollect Market <${FROM}>`, to: sellerTo, replyTo: `${buyer.name} <${buyer.email}>`, subject: `BrickCollect Market request: ${rows.length === 1 ? `${lines[0].n} ${lines[0].nm}` : `${rows.length} items`} from ${buyer.name}`, text, html: html(text) });
+      emailed = true;
+      const copy = [`Thanks ${buyer.name}, your request has been sent to ${storeName}.`, '', ...rows, '', ...sum, '', 'The seller will reply to this email address to confirm what’s available and the final postage, then send you a payment request. Nothing is paid until then.', '', 'BrickCollect Market · https://brickcollect.app/market'].join('\n');
+      await mail().sendMail({ from: `BrickCollect Market <${FROM}>`, to: buyer.email, subject: `Your request to ${storeName}`, text: copy, html: html(copy) }).catch(e => console.log('buyer copy failed', e.message));
+    } catch (e) { console.log('request email failed', e.message); }
+  }
+  return { ok: true, emailed };
 }
 
 // Firebase onRequest handler (Express-style req/res), reached at /api/market/<route>.

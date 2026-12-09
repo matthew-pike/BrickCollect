@@ -56,6 +56,7 @@ header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
 .btn.mini{padding:5px 10px;font-size:12.5px}
 
 /* market */
+.nearyou{color:var(--accent);font-weight:500}
 .views{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
 .views button{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--panel);color:var(--muted);font:inherit;font-size:13px;padding:8px 12px;cursor:pointer}
 .views button+button{border-left:1px solid var(--line-2)}
@@ -157,6 +158,7 @@ footer.bot .grow{flex:1 1 300px}
   <h2 class="listH" id="listH">All listings</h2>
   <div class="tools" id="tools" hidden>
     <select id="cty" aria-label="Country"></select>
+    <select id="reg" aria-label="Region" hidden></select>
     <input class="inp" id="q" type="search" placeholder="Search by name, number or theme" aria-label="Search">
     <select id="sort" aria-label="Sort">
       <option value="brand">Brand and theme</option>
@@ -214,6 +216,16 @@ footer.bot .grow{flex:1 1 300px}
   }
   let cty = (() => { try { return localStorage.getItem('bc-market-cty') || myCountry(); } catch { return myCountry(); } })();
   const inCty = s => (s?.cty || 'AU') === cty;
+  // Region (state) inside the country: stores there come first, marked Near you.
+  let reg = (() => { try { return localStorage.getItem('bc-market-reg') || ''; } catch { return ''; } })();
+  const norm = r => String(r || '').trim().toUpperCase();
+  const near = s => !!reg && norm(s?.reg) === norm(reg);
+  function paintRegions() {
+    const regs = [...new Set(data.sellers.filter(inCty).map(s => norm(s.reg)).filter(Boolean))].sort();
+    if (reg && !regs.includes(norm(reg))) regs.push(norm(reg));
+    $('reg').hidden = !regs.length;
+    $('reg').innerHTML = `<option value="">All of ${esc(ctyName(cty))}</option>` + regs.map(r => `<option value="${esc(r)}" ${r === norm(reg) ? 'selected' : ''}>${esc(r)}</option>`).join('');
+  }
   const lkey = l => `${l.s}|${l.x}|${l.c}|${l.p}`;
   let view = (() => { try { return localStorage.getItem('bc-sale-view') === 'list' ? 'list' : 'cards'; } catch { return 'cards'; } })();
   let data = null, brand = '', sort = 'brand', store = new URLSearchParams(location.search).get('store') || '';
@@ -228,16 +240,16 @@ footer.bot .grow{flex:1 1 300px}
     const ctys = [...new Set(data.sellers.map(s => s.cty || 'AU'))];
     if (!ctys.includes(cty)) ctys.push(cty);
     $('cty').innerHTML = ctys.map(c => [c, ctyName(c)]).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => `<option value="${esc(c)}" ${c === cty ? 'selected' : ''}>${esc(n)}</option>`).join('');
-    paintStores();
+    paintRegions(); paintStores();
     $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false; $('storesWrap').hidden = false;
     $('cartN').textContent = cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
   }
 
   function paintStores() {
-    const here = data.sellers.filter(inCty);
+    const here = data.sellers.filter(inCty).sort((a, b) => near(b) - near(a));
     $('none2').hidden = here.length > 0; $('none2').textContent = `No stores in ${ctyName(cty)} yet. Pick another country, or open your own store from My collection.`;
     $('stores').innerHTML = here.map(s => `<article class="tile store${s.id === store ? ' on' : ''}">${s.ims[0] ? `<img class="tp" src="${esc(s.ims[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-      <div class="sbody"><b class="cn">${esc(s.store || (s.name ? `${s.name}’s store` : 'A collector’s store'))}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale</span>
+      <div class="sbody"><b class="cn">${esc(s.store || (s.name ? `${s.name}’s store` : 'A collector’s store'))}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale${s.reg ? ` · ${esc(norm(s.reg))}` : ''}${near(s) ? ' · <b class="nearyou">Near you</b>' : ''}</span>
         <div class="srow"><a class="btn primary mini" href="/sale/${esc(s.id)}">Visit store</a><button class="btn mini" type="button" data-store="${esc(s.id)}">${s.id === store ? 'Show all stores' : 'Show here'}</button></div></div></article>`).join('');
     $('stores').querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove(), { once: true }));
   }
@@ -251,7 +263,8 @@ footer.bot .grow{flex:1 1 300px}
       low: (a, b) => a.p - b.p || byNum(a, b), high: (a, b) => b.p - a.p || byNum(a, b),
       year: (a, b) => (b.y || 0) - (a.y || 0) || byNum(a, b), name: (a, b) => (a.nm || '').localeCompare(b.nm || ''),
     }[sort];
-    const rows = data.items.filter(x => inCty(sellerOf(x.s)) && (!store || x.s === store) && (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort(cmp);
+    const byNear = (a, b) => near(sellerOf(b.s)) - near(sellerOf(a.s));
+    const rows = data.items.filter(x => inCty(sellerOf(x.s)) && (!store || x.s === store) && (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort((a, b) => byNear(a, b) || cmp(a, b));
     const st = store && sellerOf(store);
     $('listH').textContent = st ? (st.store || (st.name ? st.name + '’s store' : 'This store')) : 'All listings';
     const nS = new Set(rows.map(x => x.s)).size;
@@ -297,7 +310,8 @@ footer.bot .grow{flex:1 1 300px}
   $('cartBtn').onclick = () => openCart(true);
   $('mcClose').onclick = $('mcScrim').onclick = () => openCart(false);
   $('q').addEventListener('input', paintGrid);
-  $('cty').addEventListener('change', e => { cty = e.target.value; try { localStorage.setItem('bc-market-cty', cty); } catch { /* ignore */ } store = ''; paintStores(); paintGrid(); });
+  $('cty').addEventListener('change', e => { cty = e.target.value; reg = ''; try { localStorage.setItem('bc-market-cty', cty); localStorage.setItem('bc-market-reg', ''); } catch { /* ignore */ } store = ''; paintRegions(); paintStores(); paintGrid(); });
+  $('reg').addEventListener('change', e => { reg = e.target.value; try { localStorage.setItem('bc-market-reg', reg); } catch { /* ignore */ } paintStores(); paintGrid(); });
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; try { localStorage.setItem('bc-sale-view', view); } catch { /* ignore */ } paintGrid(); }));
   $('sort').addEventListener('change', e => { sort = e.target.value; paintGrid(); });
   $('brands').addEventListener('click', e => {
