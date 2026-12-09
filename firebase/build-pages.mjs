@@ -697,8 +697,8 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
 <p class="fine">Everything above is shown on your store page. Your email address and private notes never are.</p>
 <p class="row"><button class="btn primary" type="button" id="sSave">Save store settings</button><a class="btn" id="sSetup" href="/collection#sell" hidden>Set up my store</a><span class="smsg" id="sMsg" role="status"></span></p>
 <p class="sstop" id="sStopP" hidden><button class="linkbtn" type="button" id="sStop">Close my store</button> <span class="fine">takes your store page down; opening it again gives you a new link</span></p></section>
-<section class="box in danger slim" hidden><h2>Delete your account</h2><p>Removes your collection, your store and your sign-in for good. Export first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
-<div class="delmore" id="delMore" inert><div><div class="delin"><p><b>Are you sure?</b> Your account and the collection saved to it are deleted straight away.</p><label class="keepbox"><input type="checkbox" id="delKeep" checked><span>Keep a copy of my collection in this browser</span></label><p class="row"><button class="btn" type="button" id="delCancel">Cancel</button><button class="btn warn" type="button" id="delGo">Delete permanently</button></p><p class="delmsg" id="delMsg" role="status"></p></div></div></div></section>`,
+<details class="box in danger slim" id="delBoxA" hidden><summary><h2>Delete your account</h2></summary><p>Removes your collection, your store and your sign-in for good. Export first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
+<div class="delmore" id="delMore" inert><div><div class="delin"><p><b>Are you sure?</b> Your account and the collection saved to it are deleted straight away.</p><label class="keepbox"><input type="checkbox" id="delKeep" checked><span>Keep a copy of my collection in this browser</span></label><p class="row"><button class="btn" type="button" id="delCancel">Cancel</button><button class="btn warn" type="button" id="delGo">Delete permanently</button></p><p class="delmsg" id="delMsg" role="status"></p></div></div></div></details>`,
   `  show('.in');
   const fmt = n => Number(n || 0).toLocaleString();
   const u = window.firebase && firebase.auth().currentUser;
@@ -745,7 +745,8 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
     try {
       const next = { ...(share || {}), ...f, on: isOn(), ...(share && share.id ? { id: share.id } : {}) };
       await shareRef.set(next);
-      if (next.on) await BC.db.doc('shops/' + next.id).set({ store: f.store, name: f.name, place: f.place, ig: f.ig, contact: f.contact, idx: f.idx, mk: f.mk, updatedAt: Date.now() }, { merge: true });
+      // BC.db's set replaces the whole doc, so read the store page and write it back with the shown fields changed (items kept).
+      if (next.on) { const ref = BC.db.doc('shops/' + next.id), cur = await ref.get(); if (cur.exists) await ref.set({ ...cur.data(), store: f.store, name: f.name, place: f.place, ig: f.ig, contact: f.contact, idx: f.idx, mk: f.mk, updatedAt: Date.now() }); }
       share = next; $('sIg').value = f.ig ? '@' + f.ig : ''; paintStore(); sMsg('Saved');
     } catch (e) { console.warn('store settings', e); sMsg('Couldn’t save that. Try again.'); }
     finally { btn.disabled = false; }
@@ -785,7 +786,7 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
     }
   };
   // Back from the delete-confirmation email link (?del=1 → #delete): Delete already open.
-  if (location.hash === '#delete') { history.replaceState(null, '', location.pathname + location.search); openDel(true); }`, 'dash');
+  if (location.hash === '#delete') { history.replaceState(null, '', location.pathname + location.search); $('delBoxA').open = true; openDel(true); }`, 'dash');
 
 /* ---------- 404: unknown addresses get the site's page with a way back ---------- */
 // A wall of bricks with one missing (drawn here, brand colours).

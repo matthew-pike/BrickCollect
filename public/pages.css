@@ -301,7 +301,10 @@ h2{margin:34px 0 12px;font-size:19px;font-weight:500}
 .prose .me-meta{margin:2px 0 0;font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:2px 14px}
 #pg.dash .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 14px}
 a.stat{color:inherit;text-decoration:none;transition:border-color .15s}a.stat:hover{border-color:var(--accent)}a.stat:hover .k{color:var(--accent)}
-#pg.dash .danger.slim{padding:14px 20px}#pg.dash .danger.slim h2{font-size:15px;margin-bottom:2px}#pg.dash .danger.slim > p:not(.row){font-size:14px;margin:0}
+#pg.dash .danger.slim{padding:14px 20px}#pg.dash .danger.slim h2{font-size:15px;margin-bottom:2px}
+#pg.dash details.danger > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}#pg.dash details.danger > summary::-webkit-details-marker{display:none}
+#pg.dash details.danger > summary h2{margin:0}#pg.dash details.danger > summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+#pg.dash details.danger[open] > summary::after{transform:rotate(-135deg)}#pg.dash details.danger[open] > summary{margin-bottom:8px}#pg.dash .danger.slim > p:not(.row){font-size:14px;margin:0}
 .sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;margin:12px 0 16px}
 .sgrid label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}.sgrid label.wide{grid-column:span 2}
 .sgrid .inp{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--fg);background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:9px 11px;min-height:40px}.sgrid .inp:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
