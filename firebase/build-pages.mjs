@@ -661,7 +661,13 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
   `<section class="box out" hidden><h2>Sign in to your account</h2><p>Save your collection to a free account and see it on your phone and computer.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
 <section class="box in me" hidden><div class="me-row"><span class="me-av" id="aAv" aria-hidden="true">?</span><div class="me-who"><h2>My details</h2><p class="me-mail" id="aEmail">—</p><p class="me-meta"><span>Member since <b id="aSince">—</b></span><span>Signed in with <b id="aHow">—</b></span><span id="aRoleK" hidden><b id="aRole"></b></span></p></div><button class="btn" type="button" id="aOut">Sign out</button></div></section>
 <section class="box in coll" hidden><h2>My collection</h2><div class="stats"><a class="stat" href="/collection"><div class="k">Sets</div><div class="v" id="aSets">—</div></a><a class="stat" href="/collection"><div class="k">Minifigures</div><div class="v" id="aFigs">—</div></a><a class="stat" href="/wanted"><div class="k">Wanted</div><div class="v" id="aWant">—</div></a><a class="stat" href="/selling"><div class="k">For sale or trade</div><div class="v" id="aSale">—</div></a></div><p class="row"><a class="btn primary" href="/collection">Open My collection</a><a class="btn" href="/wanted">Wanted list</a><a class="btn" href="/collection#export">Export</a></p></section>
-<section class="box in store" hidden><h2>My store</h2><p id="aShare">—</p><p class="row"><a class="btn primary" href="/selling">Open My store</a><a class="btn" href="/market">Market</a></p></section>
+<section class="box in store" hidden><h2>My store</h2><p id="aShare">—</p><p class="row"><a class="btn primary" href="/selling">Open My store</a><button class="btn" type="button" id="sCopy" hidden>Copy link</button><a class="btn" href="/market">Market</a></p></section>
+<section class="box in sset" hidden><h2>Store settings</h2><p class="fine" id="sNote">What buyers see on your store page and in BrickCollect Market.</p>
+<div class="sgrid"><label>Store name<input class="inp" id="sStore" maxlength="50" placeholder="Optional, e.g. The Art of Bricks"></label><label>Name to show<input class="inp" id="sName" maxlength="40" placeholder="Optional, e.g. Matt"></label><label>Where you are<input class="inp" id="sPlace" maxlength="60" placeholder="e.g. Sydney, Australia"></label><label>Country<select class="inp" id="sCty"></select></label><label>State or region<input class="inp" id="sReg" maxlength="40" list="sRegList" placeholder="Optional, e.g. NSW"></label><datalist id="sRegList"><option value="NSW"><option value="VIC"><option value="QLD"><option value="WA"><option value="SA"><option value="TAS"><option value="ACT"><option value="NT"></datalist><label>Instagram<input class="inp" id="sIg" maxlength="31" placeholder="@yourname" autocapitalize="off" spellcheck="false"></label><label class="wide">Other way to reach you<input class="inp" id="sContact" maxlength="200" placeholder="e.g. a Facebook profile link, or an email you’re happy to show"></label></div>
+<div class="stog"><label class="tog"><input type="checkbox" id="sMk"><span><b>List my store on BrickCollect Market</b><small>Buyers browsing the Market see your store and the items you’ve marked for sale.</small></span></label><label class="tog"><input type="checkbox" id="sFind"><span><b>Let collectors who want these sets find my list</b><small>Collectors with your sets on their Wanted list see “for sale” beside them, with a link to your page.</small></span></label><label class="tog"><input type="checkbox" id="sIdx"><span><b>Let Google and other search engines find my page</b><small>Off unless you turn it on.</small></span></label></div>
+<p class="fine">Everything above is shown on your store page. Your email address and private notes never are.</p>
+<p class="row"><button class="btn primary" type="button" id="sSave">Save store settings</button><a class="btn" id="sSetup" href="/collection#sell" hidden>Set up my store</a><span class="smsg" id="sMsg" role="status"></span></p>
+<p class="sstop" id="sStopP" hidden><button class="linkbtn" type="button" id="sStop">Close my store</button> <span class="fine">takes your store page down; opening it again gives you a new link</span></p></section>
 <section class="box in danger slim" hidden><h2>Delete your account</h2><p>Removes your collection, your store and your sign-in for good. Export first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
 <div class="delmore" id="delMore" inert><div><div class="delin"><p><b>Are you sure?</b> Your account and the collection saved to it are deleted straight away.</p><label class="keepbox"><input type="checkbox" id="delKeep" checked><span>Keep a copy of my collection in this browser</span></label><p class="row"><button class="btn" type="button" id="delCancel">Cancel</button><button class="btn warn" type="button" id="delGo">Delete permanently</button></p><p class="delmsg" id="delMsg" role="status"></p></div></div></div></section>`,
   `  show('.in');
@@ -680,8 +686,50 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
     for (const [n, v] of Object.entries(it)) { if (!v) continue; if (v.owned) { if (n.startsWith('fig-')) figs++; else sets++; } if (v.wanted) want++; for (const q of Object.values(v.sale || {})) sale += Number(q) || 0; }
     $('aSets').textContent = fmt(sets); $('aFigs').textContent = fmt(figs); $('aWant').textContent = fmt(want); $('aSale').textContent = fmt(sale);
   } catch (e) { console.warn(e); }
-  try { const s = await BC.db.doc('data/users/' + uid + '/share').get(); const v = s.exists ? s.data() : null;
-    $('aShare').innerHTML = v && v.on && v.id ? '<b>Open</b> at <a href="/sale/' + v.id + '">brickcollect.app/sale/' + v.id + '</a>' + (v.idx ? ' · search engines can find it' : ' · hidden from search engines') + '.' : 'Not open yet. Mark sets in Sell or trade and share your list to open your store.'; } catch (e) { console.warn(e); }
+  // Store: summary card, plus Store settings (the same settings as Share your list in My collection).
+  // Saving writes data/users/<uid>/share and, when the store is open, the shown fields on shops/<id> (items are left as they are).
+  const shareRef = BC.db.doc('data/users/' + uid + '/share');
+  let share = null;
+  try { const s = await shareRef.get(); share = s.exists ? s.data() : null; } catch (e) { console.warn(e); }
+  const CTY = ['AU', 'NZ', 'US', 'CA', 'GB', 'IE', 'DE', 'NL', 'BE', 'FR', 'ES', 'IT', 'PT', 'AT', 'CH', 'DK', 'SE', 'NO', 'FI', 'PL', 'CZ', 'HU', 'SG', 'MY', 'HK', 'TW', 'JP', 'KR', 'PH', 'TH', 'ID', 'IN', 'AE', 'ZA', 'BR', 'MX'];
+  const ctyName = (() => { let dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch {} return c => (dn && dn.of(c)) || c; })();
+  const escH = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  $('sCty').innerHTML = '<option value="">Choose your country</option>' + CTY.map(c => [c, ctyName(c)]).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => '<option value="' + c + '">' + escH(n) + '</option>').join('') + '<option value="ZZ">Somewhere else</option>';
+  const isOn = () => !!(share && share.on && share.id);
+  const paintStore = () => {
+    const on = isOn(), url = on ? location.origin + '/sale/' + share.id : '';
+    $('aShare').innerHTML = on ? '<b>Open</b> at <a href="/sale/' + share.id + '">brickcollect.app/sale/' + share.id + '</a>' + (share.mk !== false ? ' · on the Market' : ' · not on the Market') + (share.idx ? ' · search engines can find it' : '') + '.' : 'Not open yet. Mark sets in Sell or trade and share your list to open your store.';
+    $('sCopy').hidden = !on; $('sCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('sCopy').textContent = 'Copied'; setTimeout(() => { $('sCopy').textContent = 'Copy link'; }, 1500); } catch {} };
+    $('sStopP').hidden = !on; $('sSetup').hidden = on;
+    $('sNote').textContent = on ? 'What buyers see on your store page and in BrickCollect Market. Changes show straight away.' : 'Your store isn’t open yet. You can fill these in now; they’re used when you share your list from Sell or trade.';
+  };
+  const v = share || {};
+  $('sStore').value = v.store || ''; $('sName').value = v.name || ''; $('sPlace').value = v.place || ''; $('sReg').value = v.reg || ''; $('sIg').value = v.ig ? '@' + v.ig : ''; $('sContact').value = v.contact || '';
+  $('sCty').value = v.cty || ''; $('sMk').checked = v.mk !== false; $('sFind').checked = !!v.find; $('sIdx').checked = !!v.idx;
+  paintStore();
+  const sMsg = t => { $('sMsg').textContent = t; };
+  $('sSave').onclick = async () => {
+    const t = (id, max) => $(id).value.replace(/\\s+/g, ' ').trim().slice(0, max);
+    const f = { store: t('sStore', 50), name: t('sName', 40), place: t('sPlace', 60), reg: t('sReg', 40), ig: t('sIg', 60).replace(/^.*instagram\\.com\\//i, '').replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), contact: t('sContact', 200), cty: $('sCty').value, mk: $('sMk').checked, find: $('sFind').checked, idx: $('sIdx').checked };
+    if (isOn() && !f.ig && !f.contact) { sMsg('Add at least one way for buyers to reach you.'); $('sIg').focus(); return; }
+    const btn = $('sSave'); btn.disabled = true; sMsg('Saving…');
+    try {
+      const next = { ...(share || {}), ...f, on: isOn(), ...(share && share.id ? { id: share.id } : {}) };
+      await shareRef.set(next);
+      if (next.on) await BC.db.doc('shops/' + next.id).set({ store: f.store, name: f.name, place: f.place, ig: f.ig, contact: f.contact, idx: f.idx, mk: f.mk, updatedAt: Date.now() }, { merge: true });
+      share = next; $('sIg').value = f.ig ? '@' + f.ig : ''; paintStore(); sMsg('Saved');
+    } catch (e) { console.warn('store settings', e); sMsg('Couldn’t save that. Try again.'); }
+    finally { btn.disabled = false; }
+  };
+  $('sStop').onclick = async () => {
+    if (!isOn() || !confirm('Close your store? Your store page link stops working. Opening it again gives you a new link.')) return;
+    try {
+      await BC.db.doc('shops/' + share.id).delete();
+      const next = { ...share, on: false }; delete next.id;
+      await shareRef.set(next); share = next; paintStore(); sMsg('Your store is closed.');
+      try { localStorage.setItem('bc-store', '0'); } catch {}
+    } catch (e) { console.warn('store close', e); sMsg('Couldn’t close your store. Try again.'); }
+  };
   $('aOut').onclick = async () => { try { await BC.auth.signOut(); } catch {} try { localStorage.removeItem('bc-acct'); localStorage.removeItem('bc-admin'); } catch {} location.href = '/'; };
   // Delete: the confirm step slides down inside the box (same steps as the account panel in My collection).
   const more = $('delMore'), start = $('delStart'), msg = $('delMsg');
