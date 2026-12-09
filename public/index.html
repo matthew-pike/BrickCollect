@@ -4013,7 +4013,7 @@ function watchRequests() {
     const d = (snap.exists && snap.data()) || {};
     reqs = Array.isArray(d.r) ? d.r : []; try { reqSeen = Number(localStorage.getItem(`bc-req-seen-${uid}`)) || 0; } catch { reqSeen = 0; }
     const unread = reqs.filter(r => r.at > reqSeen).length;
-    $('reqBtn').hidden = !reqs.length;
+    $('reqBtn').hidden = false; // always there when signed in; the red count shows new requests
     $('reqN').hidden = !unread; $('reqN').textContent = unread > 9 ? '9+' : unread;
     if ($('reqDlg').open) paintRequests();
   }, () => {});
