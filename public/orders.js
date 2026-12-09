@@ -82,13 +82,13 @@
       const st = o.st || 'new';
       return `<tr class="st-${st}" data-id="${esc(o.id)}">
         <td class="odate">${esc(when(o.at))}${o.stAt && st !== 'new' ? `<span class="ow">${esc(label[st])} ${esc(when(o.stAt))}</span>` : ''}</td>
-        <td><b>${esc(o.buyer.name)}</b><a class="ow" href="mailto:${esc(o.buyer.email)}">${esc(o.buyer.email)}</a>${o.buyer.address ? `<span class="ow">${esc(o.buyer.address)}</span>` : ''}</td>
+        <td><b>${esc(o.buyer.name)}</b><a class="ow" href="mailto:${esc(o.buyer.email)}" target="_blank" rel="noopener">${esc(o.buyer.email)}</a>${o.buyer.address ? `<span class="ow">${esc(o.buyer.address)}</span>` : ''}</td>
         <td><ul>${lines(o).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${o.buyer.message ? `<span class="ow">“${esc(o.buyer.message)}”</span>` : ''}</td>
         <td class="onum">${esc(o.tbc ? money(o, o.items) : money(o, o.items + o.postage))}<span class="ow">${esc(o.tbc ? '+ postage' : `incl. ${money(o, o.postage)} ${o.ship || ''}${o.postcode ? ' to ' + o.postcode : ''}`)}</span></td>
         <td><select class="inp" data-st>${ST.map(([k, t]) => `<option value="${k}" ${k === st ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
         <td><input class="inp" data-tr maxlength="40" value="${esc(o.tr || '')}" placeholder="—">${o.tr ? `<a class="ow" href="${esc(trackUrl(o.tr))}" target="_blank" rel="noopener">Track</a>` : ''}</td>
         <td><input class="inp" data-note maxlength="200" value="${esc(o.note || '')}" placeholder="Only you see this"></td>
-        <td class="oacts"><div><a class="btn primary mini" href="${esc(mail(o))}">Email</a>${st === 'paid' ? '<a class="btn mini" href="/collection#sell" title="Take these off your store">Mark sold</a>' : ''}<button class="btn mini" type="button" data-arch title="${o.arch ? 'Put it back in your orders' : 'Hide it from your orders (Status filter: Archived)'}">${o.arch ? 'Unarchive' : 'Archive'}</button><button class="btn mini" type="button" data-del title="Delete this order">Delete</button></div></td>
+        <td class="oacts"><div><a class="btn primary mini" href="${esc(mail(o))}" target="_blank" rel="noopener">Email</a>${st === 'paid' ? '<a class="btn mini" href="/collection#sell" title="Take these off your store">Mark sold</a>' : ''}<button class="btn mini" type="button" data-arch title="${o.arch ? 'Put it back in your orders' : 'Hide it from your orders (Status filter: Archived)'}">${o.arch ? 'Unarchive' : 'Archive'}</button><button class="btn mini" type="button" data-del title="Delete this order">Delete</button></div></td>
       </tr>`;
     }).join('') : `<tr><td colspan="8" class="oempty">${orders.length ? 'No orders match these filters.' : 'No orders yet. When a buyer sends a request from your store or BrickCollect Market, it shows up here.'}</td></tr>`;
   }
