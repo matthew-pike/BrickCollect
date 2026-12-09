@@ -216,6 +216,14 @@ h2{margin:34px 0 12px;font-size:19px;font-weight:500}
 .hero .lead{max-width:none}
 .hsec{margin-top:30px}
 html:not(.xmas) .xmas-only{display:none}
+/* Christmas sets on home: a soft festive panel with a string of lights along the top and a gold star */
+.xmas-sec{position:relative;padding:20px 18px 16px;border-radius:16px;border:1px solid color-mix(in srgb,#d62d2d 22%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,#d62d2d 6%,var(--panel)),color-mix(in srgb,#1f9d55 4%,var(--panel)));overflow:hidden}
+.xmas-sec::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:radial-gradient(circle at 12px 5px,#ff4d4d 3px,transparent 3.6px),radial-gradient(circle at 36px 7px,#ffc93c 3px,transparent 3.6px),radial-gradient(circle at 60px 5px,#3ddc84 3px,transparent 3.6px),radial-gradient(circle at 84px 7px,#29b6f6 3px,transparent 3.6px);background-size:96px 10px;animation:xtw 2.4s ease-in-out infinite}
+.xmas-sec::after{content:"";position:absolute;left:0;right:0;top:4px;border-top:1px solid color-mix(in srgb,var(--fg) 25%,transparent);pointer-events:none}
+@keyframes xtw{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.xmas-sec::before{animation:none}}
+.xmas-sec .hhead h2::before{content:"★";color:#f2b84b;margin-right:8px;text-shadow:0 0 8px color-mix(in srgb,#f2b84b 60%,transparent)}
+.xmas-sec .hhead a{color:#d62d2d}
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.hhead h2{margin:0}
 .hhead > a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13.5px;font-weight:500;text-decoration:none;color:var(--fg);padding:7px 13px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel)}
 .hhead > a:hover{border-color:var(--accent);color:var(--accent)}
