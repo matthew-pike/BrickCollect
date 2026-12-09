@@ -1196,7 +1196,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
         <tfoot id="tfoot"></tfoot>
       </table>
     </div>
-    <div class="empty" id="empty"><h3>Loading the catalog…</h3></div>
+    <div class="empty" id="empty"><img src="/loader.svg" width="56" height="56" alt=""><h3>Loading the catalog…</h3></div>
     <div class="foot" id="foot" hidden><span class="footleft"><span id="footCount"></span><span class="savemode" id="saveMode" hidden></span><button class="linkbtn" id="unselAll" hidden>Unmark all</button></span><span class="morebtns"><button class="btn" id="more">Show 50 more</button><button class="btn" id="moreAll" hidden>Show all</button></span><span id="footHint"><span class="pk-d">Click a set to open its page</span><span class="pk-m">Tap a set to open its page</span></span></div>
   </section>
 </main>
@@ -3962,7 +3962,7 @@ async function fsOpen(n) {
   const x = findItem(n); if (!x) return;
   const ids = fsShops(x);
   $('fsItem').innerHTML = `<b>${esc(x.name)}</b><span>${esc([x.brand, shownNum(x), x.year].filter(Boolean).join(' · '))}</span>`;
-  $('fsList').innerHTML = '<p class="fine">Loading…</p>';
+  $('fsList').innerHTML = '<p class="fine" style="text-align:center"><img src="/loader.svg" width="40" height="40" alt="" style="display:block;margin:0 auto 6px">Loading…</p>';
   if (!fsDlg.open) fsDlg.showModal();
   track('fs_open', { item_type: x.k === 's' ? 'set' : 'minifig', lists: ids.length });
   const COND_W = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };

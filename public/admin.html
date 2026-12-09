@@ -171,7 +171,7 @@ tr.owner td{color:var(--muted)}
   <a class="back" href="/">← Back<span class="wide"> to BrickCollect</span></a>
 </header>
 <main>
-  <div class="msg" id="msg"><h2>Loading…</h2></div>
+  <div class="msg" id="msg"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px"><h2>Loading…</h2></div>
   <div id="page" hidden>
     <div class="statusrow">
       <p class="status" id="status"></p>
@@ -418,7 +418,7 @@ tr.owner td{color:var(--muted)}
   /* ---------- most collected ---------- */
   function paintTop() {
     document.querySelectorAll('[data-top]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.top === topMode)));
-    if (!names) { $('top').innerHTML = '<p class="fine">Loading set names…</p>'; return; }
+    if (!names) { $('top').innerHTML = '<p class="fine" style="text-align:center"><img src="/loader.svg" width="40" height="40" alt="" style="display:block;margin:0 auto 6px">Loading set names…</p>'; return; }
     const owned = Object.entries(U.owned || {}), wanted = Object.entries(U.wantedBy || {});
     const label = n => { const x = names.get(n); const num = n.replace(/-1$/, ''); return { label: x ? `${num} ${x.name}` : num, html: `${esc(num)} <small>${esc(x?.name || '')}</small>` }; };
     let list;

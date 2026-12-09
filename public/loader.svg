@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Loading">
+  <style>
+    :root { --aqua: #0B91C7; --aqua-dark: #08719B; --grey: #C4C9CE; --grey-dark: #9AA0A6; }
+    .b { stroke-width: 1.2; fill: var(--aqua); stroke: var(--aqua-dark);
+         animation: lay 2.8s cubic-bezier(.3,1.3,.6,1) infinite backwards,
+                    tint 5.6s step-end infinite backwards; }
+    @keyframes lay {
+      0%   { transform: translateY(-30px); opacity: 0; }
+      5%   { opacity: 1; }
+      12%  { transform: translateY(0); }
+      65%  { transform: translateY(0); opacity: 1; }
+      80%  { transform: translateY(0); opacity: 0; }
+      100% { transform: translateY(0); opacity: 0; }
+    }
+    /* each new wall switches colour while its bricks are hidden */
+    @keyframes tint {
+      0%   { fill: var(--aqua); stroke: var(--aqua-dark); }
+      50%  { fill: var(--grey); stroke: var(--grey-dark); }
+      100% { fill: var(--aqua); stroke: var(--aqua-dark); }
+    }
+    .s { fill: #fff; stroke: none; opacity: .35; }
+    @media (prefers-reduced-motion: reduce) { .b { animation: none; opacity: 1; } }
+  </style>
+  <!-- row 1 -->
+  <g class="b" style="animation-delay:0s">
+    <rect x="5.5" y="45" width="4" height="4" rx="1"/><rect x="12.5" y="45" width="4" height="4" rx="1"/><rect x="19.5" y="45" width="4" height="4" rx="1"/><rect x="26.5" y="45" width="4" height="4" rx="1"/>
+    <rect x="4" y="48" width="28" height="12" rx="1.5"/>
+    <rect class="s" x="6" y="50" width="24" height="2" rx="1"/>
+  </g>
+  <g class="b" style="animation-delay:.1s">
+    <rect x="33.5" y="45" width="4" height="4" rx="1"/><rect x="40.5" y="45" width="4" height="4" rx="1"/><rect x="47.5" y="45" width="4" height="4" rx="1"/><rect x="54.5" y="45" width="4" height="4" rx="1"/>
+    <rect x="32" y="48" width="28" height="12" rx="1.5"/>
+    <rect class="s" x="34" y="50" width="24" height="2" rx="1"/>
+  </g>
+  <!-- row 2 (staggered) -->
+  <g class="b" style="animation-delay:.2s">
+    <rect x="5.5" y="33" width="4" height="4" rx="1"/><rect x="12.5" y="33" width="4" height="4" rx="1"/>
+    <rect x="4" y="36" width="14" height="12" rx="1.5"/>
+    <rect class="s" x="6" y="38" width="10" height="2" rx="1"/>
+  </g>
+  <g class="b" style="animation-delay:.3s">
+    <rect x="19.5" y="33" width="4" height="4" rx="1"/><rect x="26.5" y="33" width="4" height="4" rx="1"/><rect x="33.5" y="33" width="4" height="4" rx="1"/><rect x="40.5" y="33" width="4" height="4" rx="1"/>
+    <rect x="18" y="36" width="28" height="12" rx="1.5"/>
+    <rect class="s" x="20" y="38" width="24" height="2" rx="1"/>
+  </g>
+  <g class="b" style="animation-delay:.4s">
+    <rect x="47.5" y="33" width="4" height="4" rx="1"/><rect x="54.5" y="33" width="4" height="4" rx="1"/>
+    <rect x="46" y="36" width="14" height="12" rx="1.5"/>
+    <rect class="s" x="48" y="38" width="10" height="2" rx="1"/>
+  </g>
+  <!-- row 3 -->
+  <g class="b" style="animation-delay:.5s">
+    <rect x="5.5" y="21" width="4" height="4" rx="1"/><rect x="12.5" y="21" width="4" height="4" rx="1"/><rect x="19.5" y="21" width="4" height="4" rx="1"/><rect x="26.5" y="21" width="4" height="4" rx="1"/>
+    <rect x="4" y="24" width="28" height="12" rx="1.5"/>
+    <rect class="s" x="6" y="26" width="24" height="2" rx="1"/>
+  </g>
+  <g class="b" style="animation-delay:.6s">
+    <rect x="33.5" y="21" width="4" height="4" rx="1"/><rect x="40.5" y="21" width="4" height="4" rx="1"/><rect x="47.5" y="21" width="4" height="4" rx="1"/><rect x="54.5" y="21" width="4" height="4" rx="1"/>
+    <rect x="32" y="24" width="28" height="12" rx="1.5"/>
+    <rect class="s" x="34" y="26" width="24" height="2" rx="1"/>
+  </g>
+</svg>
