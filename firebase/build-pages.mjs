@@ -557,7 +557,7 @@ ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(
 write('./deals.html', shell({ path: '/deals', title: 'LEGO deals in Australia: sets on special now | BrickCollect', h1: '', crumbs: [['Deals', '/deals']],
   desc: 'LEGO and brick sets on special at Australian stores right now: the special price, the usual price, how much you save and until when.',
   body: `${slimHero('Deals', 'LEGO and brick sets on special at Australian stores right now.', ['Australian stores', 'Prices in AUD', 'Saving and end date shown'])}<p class="sub">Prices checked by BrickCollect; stores can change them or sell out, so check the price on the store’s page before you buy.</p>
-<div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait">Loading the specials…</p></div>
+<div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait" style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px">Loading the specials…</p></div>
 <p class="fine">Spotted a special we missed? Tell us on <a href="https://instagram.com/brickcollect.app" target="_blank" rel="noopener">Instagram</a>.</p>` }));
 
 /* ---------- BrickCollect Market (/market): every store with items for sale, in the site's layout ----------
@@ -649,7 +649,7 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
 /* ---------- signed-in pages: /selling (your sale or trade list) and /account ---------- */
 const FB = ['app', 'auth', 'firestore'].map(m => `<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-${m}-compat.js"></script>`).join('\n') + '\n<script src="/config.js"></script>\n<script src="/backend-firebase.js"></script>\n';
 const userPage = (path, title, h1, crumb, body, script, cls = '') => write(`.${path}.html`, shell({ path, title, desc: '', h1, crumbs: Array.isArray(crumb) ? crumb : [[crumb, path]], robots: 'noindex', notice: false, head: FB,
-  body: `<div class="prose${cls ? ' ' + cls : ''}" id="pg"><section class="box" id="pgWait"><p>Loading…</p></section>${body}</div>\n<script>\n(async () => {\n  const $ = id => document.getElementById(id);\n  const show = id => { document.querySelectorAll('#pg > .box').forEach(b => { b.hidden = !b.matches(id); }); };\n  const BC = window.BC || {}; const uid = BC.user ? await BC.user.id() : null;\n  if (!uid) { if (location.hash === '#delete') history.replaceState(null, '', location.pathname + location.search); show('.out'); return; }\n${script}\n})();\n</script>` }));
+  body: `<div class="prose${cls ? ' ' + cls : ''}" id="pg"><section class="box" id="pgWait"><p style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px">Loading…</p></section>${body}</div>\n<script>\n(async () => {\n  const $ = id => document.getElementById(id);\n  const show = id => { document.querySelectorAll('#pg > .box').forEach(b => { b.hidden = !b.matches(id); }); };\n  const BC = window.BC || {}; const uid = BC.user ? await BC.user.id() : null;\n  if (!uid) { if (location.hash === '#delete') history.replaceState(null, '', location.pathname + location.search); show('.out'); return; }\n${script}\n})();\n</script>` }));
 
 userPage('/selling', 'My store · BrickCollect', 'My store', 'My store',
   `<section class="box out" hidden><h2>Sign in to see your sale or trade list</h2><p>Your sale or trade list is the page buyers see when you share it: everything you’re letting go, with pictures, condition and prices, from any brand.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
@@ -700,7 +700,7 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', [['BrickCollect Market',
 </style>
 <section class="box out" hidden><h2>Sign in to see your orders</h2><p>Requests from buyers on your store and BrickCollect Market show up here, with a status you can update as you go.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
 <section class="box list" hidden><div class="otop"><p>Requests from buyers. Click a heading to sort, use its funnel to filter, and change the status as the order goes along. <b>Email</b> writes a message that fits each step.</p><span class="ow" id="oCount"></span></div>
-<div class="otbl-w"><table class="otbl"><thead id="oHead"></thead><tbody id="oBody"><tr><td colspan="8" class="oempty">Loading…</td></tr></tbody></table></div></section>`,
+<div class="otbl-w"><table class="otbl"><thead id="oHead"></thead><tbody id="oBody"><tr><td colspan="8" class="oempty" style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px">Loading…</td></tr></tbody></table></div></section>`,
   `  window.BCuid = uid; show('.list');
   const sc = document.createElement('script'); sc.src = '/orders.js'; document.body.append(sc);
   // Breadcrumb: the seller's store name, linking to their store page.
