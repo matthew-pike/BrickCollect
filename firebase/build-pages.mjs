@@ -686,6 +686,16 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
 .btn.mini{padding:4px 10px;font-size:12.5px;text-align:center}
 .st-declined{opacity:.75}
 .oempty{color:var(--muted);padding:16px 8px}
+.odlg{width:min(640px,94vw);background:var(--panel)}
+.ovhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}.ovhead h2{margin:0 0 2px;font-size:19px}
+.ovbody{padding:6px 20px 4px;overflow:auto}.ovbody section{padding:12px 0;border-bottom:1px solid var(--line)}.ovbody section:last-child{border-bottom:0}
+.ovbody h3{margin:0 0 6px;font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ovbody p{margin:0;line-height:1.55}.ovbody ul{margin:0;padding-left:18px;line-height:1.6}.ovmsg{margin-top:8px!important;color:var(--muted);font-style:italic}.ovtot{margin-top:8px!important}.ovinc{color:var(--muted);font-size:13px;margin-left:4px}
+.ovf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ovf label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}.ovf .wide{grid-column:1/-1}
+.ovf .inp{width:100%;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--fg);padding:7px 9px;font:inherit;font-size:14px;box-sizing:border-box}.ovf select.inp,.ovf input.inp{height:38px}
+.ovtr{display:flex;gap:6px;align-items:center}.ovtr .btn{flex:none}
+.ovacts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px;border-top:1px solid var(--line);background:var(--panel-2)}.ovsp{flex:1}
+@media (max-width:520px){.ovf{grid-template-columns:1fr}.ovsp{display:none}}
 </style>
 <section class="box out" hidden><h2>Sign in to see your orders</h2><p>Requests from buyers on your store and BrickCollect Market show up here, with a status you can update as you go.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
 <section class="box list" hidden><div class="otop"><p>Requests from buyers. Click a heading to sort, use its funnel to filter, and change the status as the order goes along. <b>Email</b> writes a message that fits each step.</p><span class="ow" id="oCount"></span></div>

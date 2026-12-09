@@ -88,10 +88,39 @@
         <td><select class="inp" data-st>${ST.map(([k, t]) => `<option value="${k}" ${k === st ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
         <td><input class="inp" data-tr maxlength="40" value="${esc(o.tr || '')}" placeholder="—">${o.tr ? `<a class="ow" href="${esc(trackUrl(o.tr))}" target="_blank" rel="noopener">Track</a>` : ''}</td>
         <td><input class="inp" data-note maxlength="200" value="${esc(o.note || '')}" placeholder="Only you see this"></td>
-        <td class="oacts"><div><a class="btn primary mini" href="${esc(mail(o))}" target="_blank" rel="noopener">Email</a>${st === 'paid' ? '<a class="btn mini" href="/collection#sell" title="Take these off your store">Mark sold</a>' : ''}<button class="btn mini" type="button" data-arch title="${o.arch ? 'Put it back in your orders' : 'Hide it from your orders (Status filter: Archived)'}">${o.arch ? 'Unarchive' : 'Archive'}</button><button class="btn mini" type="button" data-del title="Delete this order">Delete</button></div></td>
+        <td class="oacts"><div><button class="btn primary mini" type="button" data-view>View</button></div></td>
       </tr>`;
     }).join('') : `<tr><td colspan="8" class="oempty">${orders.length ? 'No orders match these filters.' : 'No orders yet. When a buyer sends a request from your store or BrickCollect Market, it shows up here.'}</td></tr>`;
   }
+
+  // View: the whole order in a window, with every action (status, tracking, note, Email, Mark sold, Archive, Delete).
+  const dlg = document.createElement('dialog'); dlg.className = 'dlg odlg'; dlg.setAttribute('aria-labelledby', 'ovH'); document.body.append(dlg);
+  let viewId = null;
+  function view(id) {
+    const o = orders.find(x => x.id === id); if (!o) { if (dlg.open) dlg.close(); return; }
+    viewId = id; const st = o.st || 'new';
+    dlg.innerHTML = `<div class="ovhead"><div><h2 id="ovH">Order from ${esc(o.buyer.name)}</h2><span class="ow">${esc(when(o.at))}${o.stAt && st !== 'new' ? ` · ${esc(label[st])} ${esc(when(o.stAt))}` : ''}${o.arch ? ' · Archived' : ''}</span></div><button type="button" class="icon-btn" data-vclose aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="ovbody">
+  <section><h3>Buyer</h3><p><b>${esc(o.buyer.name)}</b><br><a href="mailto:${esc(o.buyer.email)}" target="_blank" rel="noopener">${esc(o.buyer.email)}</a>${o.buyer.address ? `<br>${esc(o.buyer.address)}` : ''}</p>${o.buyer.message ? `<p class="ovmsg">“${esc(o.buyer.message)}”</p>` : ''}</section>
+  <section><h3>Items</h3><ul>${lines(o).map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="ovtot"><b>${esc(o.tbc ? money(o, o.items) : money(o, o.items + o.postage))}</b> <span class="ovinc">${esc(o.tbc ? '+ postage to be confirmed' : `incl. ${money(o, o.postage)} postage${o.ship ? ' (' + o.ship + (o.postcode ? ' to ' + o.postcode : '') + ')' : ''}`)}</span></p></section>
+  <section class="ovf"><label>Status<select class="inp" data-v="st">${ST.map(([k, t]) => `<option value="${k}" ${k === st ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Tracking number<span class="ovtr"><input class="inp" data-v="tr" maxlength="40" value="${esc(o.tr || '')}" placeholder="—">${o.tr ? `<a class="btn mini" href="${esc(trackUrl(o.tr))}" target="_blank" rel="noopener">Track</a>` : ''}</span></label><label class="wide">Note (only you see this)<textarea class="inp" data-v="note" maxlength="200" rows="2">${esc(o.note || '')}</textarea></label></section>
+</div>
+<div class="ovacts"><a class="btn primary" href="${esc(mail(o))}" target="_blank" rel="noopener">Email buyer</a>${st === 'paid' ? '<a class="btn" href="/collection#sell" title="Take these off your store">Mark sold</a>' : ''}<button class="btn" type="button" data-varch>${o.arch ? 'Unarchive' : 'Archive'}</button><button class="btn warn" type="button" data-vdel>Delete</button><span class="ovsp"></span><button class="btn" type="button" data-vclose>Close</button></div>`;
+    if (!dlg.open) dlg.showModal();
+  }
+  dlg.addEventListener('close', () => { viewId = null; });
+  dlg.addEventListener('click', e => {
+    if (e.target === dlg || e.target.closest('[data-vclose]')) { dlg.close(); return; }
+    const o = orders.find(x => x.id === viewId); if (!o) return;
+    if (e.target.closest('[data-varch]')) { save({ [o.id]: { arch: !o.arch } }, o.arch ? 'unarchive' : 'archive'); return; }
+    if (e.target.closest('[data-vdel]') && confirm('Delete this order? It can’t be undone.')) { dlg.close(); save({ [o.id]: null }, 'delete'); }
+  });
+  dlg.addEventListener('change', e => {
+    const k = e.target.dataset.v, id = viewId; if (!k || !id) return;
+    if (k === 'st') save({ [id]: { st: e.target.value, stAt: Date.now() } }, 'status_' + e.target.value);
+    if (k === 'tr') save({ [id]: { tr: e.target.value.trim().replace(/\s+/g, '') } }, 'tracking');
+    if (k === 'note') save({ [id]: { note: e.target.value.trim() } }, 'note');
+  });
 
   async function save(change, what) {
     if (busy) return; busy = true;
@@ -116,12 +145,7 @@
     if (e.target.matches('[data-tr]')) save({ [id]: { tr: e.target.value.trim().replace(/\s+/g, '') } }, 'tracking');
     if (e.target.matches('[data-note]')) save({ [id]: { note: e.target.value.trim() } }, 'note');
   });
-  $('oBody').addEventListener('click', e => {
-    const a = e.target.closest('[data-arch]');
-    if (a) { const id = a.closest('[data-id]').dataset.id, o = orders.find(x => x.id === id); save({ [id]: { arch: !o?.arch } }, o?.arch ? 'unarchive' : 'archive'); return; }
-    const b = e.target.closest('[data-del]'); if (!b) return;
-    if (confirm('Delete this order? It can’t be undone.')) save({ [b.closest('[data-id]').dataset.id]: null }, 'delete');
-  });
+  $('oBody').addEventListener('click', e => { const v = e.target.closest('[data-view]'); if (v) view(v.closest('[data-id]').dataset.id); });
 
   ref.onSnapshot(snap => {
     orders = ((snap.exists && snap.data().r) || []).filter(o => o && o.id && o.buyer);
@@ -129,6 +153,8 @@
     try { if (top) localStorage.setItem('bc-req-seen-' + uid, String(top)); localStorage.setItem('bc-req-unread', '0'); } catch { /* ignore */ }
     { const rn = document.getElementById('reqN'); if (rn) rn.hidden = true; }
     paint();
+    // Keep the open View window in step (unless you're typing in it).
+    if (dlg.open && viewId && !dlg.contains(document.activeElement && document.activeElement.matches('input,textarea') ? document.activeElement : null)) view(viewId);
   }, e => { console.warn(e); $('oBody').innerHTML = '<tr><td colspan="8" class="oempty">Couldn’t load your orders. Refresh to try again.</td></tr>'; });
   head();
 })();
