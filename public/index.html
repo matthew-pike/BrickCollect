@@ -59,6 +59,7 @@
   --fg:#0f1a2e; --muted:#56637d; --faint:#8592ab;
   --accent:#0a86b8; --accent-ink:#ffffff;--coral:#e8513d;--coral-ink:#ffffff;--beta-tint:14%;--beta-fill:var(--coral);--beta-ink:var(--coral);--admin:#6b7888;--admin-ink:#ffffff;--admin-fg:#4f5b69;--bl-hv:#0a86b8;--bl-bg:#ffffff;--bl-ink:#1e3f80;--bl-ring:#1e3f80; --good:#14915a; --violet:#6d4fd8; --stud:#d9a900; --danger:#c8283f; --ins1:#2a78d6;--ins2:#eb6834;--ins3:#1baf7a;--ins4:#eda100;--ins5:#e87ba4;--ins6:#008300;--ins7:#6250d6;
   color-scheme:light}
+:root[data-theme="light"][data-shade="mid"]{--bg:#d6dde8; --panel:#e7ecf3; --panel-2:#dfe5ee; --line:#c3ccda; --line-2:#aeb9cb; --muted:#4b5871; --faint:#6e7b94}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.45}
@@ -5033,26 +5034,28 @@ $('delGo').onclick = async () => {
 if (lsGet('bc-deleted')) { localStorage.removeItem('bc-deleted'); setTimeout(() => toast('Your account has been deleted.'), 800); }
 window.BC?.auth?.onChange?.(() => location.reload());
 
-/* ---------- dark / mid / light ---------- */
+/* ---------- dark / mid dark / mid light / light ---------- */
 const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
 const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
 const HALF = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>';
-const THEMES = ['dark', 'mid', 'light'], THEME_NAME = { dark: 'Dark', mid: 'Mid', light: 'Light' }, THEME_ICON = { dark: MOON, mid: HALF, light: SUN };
+const HALFL = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none" opacity=".45"/>';
+const THEMES = ['dark', 'mid', 'midlight', 'light'], THEME_NAME = { dark: 'Dark', mid: 'Mid Dark', midlight: 'Mid Light', light: 'Light' }, THEME_ICON = { dark: MOON, mid: HALF, midlight: HALFL, light: SUN };
+const setTheme = t => { const d = document.documentElement; d.setAttribute('data-theme', t === 'midlight' ? 'light' : t); if (t === 'midlight') d.dataset.shade = 'mid'; else delete d.dataset.shade; };
 try { if (localStorage.getItem('bc-store') === '1') document.getElementById('storeBtn').hidden = false; } catch { /* ignore */ }
-const curTheme = () => document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-const isDark = () => curTheme() !== 'light';
+const curTheme = () => { const d = document.documentElement, a = d.getAttribute('data-theme'); return a === 'light' && d.dataset.shade === 'mid' ? 'midlight' : a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); };
+const isDark = () => !['light', 'midlight'].includes(curTheme());
 function paintThemeBtn() {
   const t = curTheme(), next = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
   $('themeIcon').innerHTML = THEME_ICON[t];
   $('themeBtn').setAttribute('aria-label', `Theme: ${THEME_NAME[t]}. Switch to ${THEME_NAME[next]}`);
   $('themeBtn').title = `${THEME_NAME[t]} mode · click for ${THEME_NAME[next]}`;
 }
-if (THEMES.includes(prefs.theme)) document.documentElement.setAttribute('data-theme', prefs.theme);
+if (THEMES.includes(prefs.theme)) setTheme(prefs.theme);
 paintThemeBtn();
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', paintThemeBtn);
 $('wantBtn').onclick = e => { track('header_wanted'); if (WANT_PAGE) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } };
 $('collBtn').onclick = e => { track('header_collection'); if (location.pathname === '/collection') { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } };
-$('themeBtn').onclick = () => { prefs.theme = THEMES[(THEMES.indexOf(curTheme()) + 1) % THEMES.length]; track('theme_mode', { mode: prefs.theme }); document.documentElement.setAttribute('data-theme', prefs.theme); paintThemeBtn(); savePrefs(); };
+$('themeBtn').onclick = () => { prefs.theme = THEMES[(THEMES.indexOf(curTheme()) + 1) % THEMES.length]; track('theme_mode', { mode: prefs.theme }); setTheme(prefs.theme); paintThemeBtn(); savePrefs(); };
 
 /* ---------- links from the set pages (brickcollect.app/set/…) ----------
    Now at /collection (My collection). ?set=<number> shows that set; &add=own ticks it, &add=want adds it to your Wanted list.

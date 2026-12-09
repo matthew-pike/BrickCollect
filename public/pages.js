@@ -17,14 +17,16 @@
   const prefs = () => lsGet('bc-prefs') || {};
   const setPref = (k, v) => { const p = prefs(); p[k] = v; lsSet('bc-prefs', p); };
 
-  /* theme: dark / mid / light, shared with the app */
+  /* theme: dark / mid dark / mid light / light, shared with the app */
   const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
   const HALF = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>';
-  const THEMES = ['dark', 'mid', 'light'], NAME = { dark: 'Dark', mid: 'Mid', light: 'Light' }, ICON = { dark: MOON, mid: HALF, light: SUN };
-  const curTheme = () => document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  const paintTheme = () => { const t = curTheme(), nx = THEMES[(THEMES.indexOf(t) + 1) % 3], b = $('themeBtn'); if (!b) return; $('themeIcon').innerHTML = ICON[t]; b.title = `${NAME[t]} mode · click for ${NAME[nx]}`; b.setAttribute('aria-label', `Theme: ${NAME[t]}. Switch to ${NAME[nx]}`); };
-  if ($('themeBtn')) $('themeBtn').onclick = () => { const t = THEMES[(THEMES.indexOf(curTheme()) + 1) % 3]; document.documentElement.setAttribute('data-theme', t); setPref('theme', t); paintTheme(); track('theme_mode', { mode: t }); };
+  const HALFL = '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none" opacity=".45"/>';
+  const THEMES = ['dark', 'mid', 'midlight', 'light'], NAME = { dark: 'Dark', mid: 'Mid Dark', midlight: 'Mid Light', light: 'Light' }, ICON = { dark: MOON, mid: HALF, midlight: HALFL, light: SUN };
+  const setTheme = t => { const d = document.documentElement; d.setAttribute('data-theme', t === 'midlight' ? 'light' : t); if (t === 'midlight') d.dataset.shade = 'mid'; else delete d.dataset.shade; };
+  const curTheme = () => { const d = document.documentElement, a = d.getAttribute('data-theme'); return a === 'light' && d.dataset.shade === 'mid' ? 'midlight' : a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); };
+  const paintTheme = () => { const t = curTheme(), nx = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length], b = $('themeBtn'); if (!b) return; $('themeIcon').innerHTML = ICON[t]; b.title = `${NAME[t]} mode · click for ${NAME[nx]}`; b.setAttribute('aria-label', `Theme: ${NAME[t]}. Switch to ${NAME[nx]}`); };
+  if ($('themeBtn')) $('themeBtn').onclick = () => { const t = THEMES[(THEMES.indexOf(curTheme()) + 1) % THEMES.length]; setTheme(t); setPref('theme', t); paintTheme(); track('theme_mode', { mode: t }); };
   if ($('collBtn')) $('collBtn').onclick = () => track('header_collection');
   if ($('wantBtn')) $('wantBtn').onclick = () => track('header_wanted');
   paintTheme();

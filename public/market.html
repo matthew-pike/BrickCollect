@@ -20,8 +20,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>
-  // Same colour theme as the main page (Dark / Mid / Light), if this browser has chosen one.
-  try { const t = (JSON.parse(localStorage.getItem('bc-prefs') || '{}') || {}).theme; if (t === 'dark' || t === 'mid' || t === 'light') document.documentElement.dataset.theme = t; } catch { /* ignore */ }
+  // Same colour theme as the main page (Dark / Mid Dark / Mid Light / Light), if this browser has chosen one.
+  try { const t = (JSON.parse(localStorage.getItem('bc-prefs') || '{}') || {}).theme; const d = document.documentElement; if (t === 'midlight') { d.dataset.theme = 'light'; d.dataset.shade = 'mid'; } else if (t === 'dark' || t === 'mid' || t === 'light') d.dataset.theme = t; } catch { /* ignore */ }
 </script>
 <script src="/config.js"></script>
 <script src="/analytics.js"></script>
@@ -39,6 +39,7 @@
   --fg:#0f1a2e; --muted:#56637d; --faint:#8592ab; --accent:#0a86b8; --accent-ink:#ffffff; --coral:#e8513d; --good:#14915a; --violet:#6d4fd8; color-scheme:light}}
 :root[data-theme="mid"]{--bg:#1f2838; --panel:#273244; --panel-2:#2d394d; --line:#38465e; --line-2:#475771; --fg:#edf1f7; --muted:#aab5c8; --faint:#8190a8; --accent:#2bbdeb; --accent-ink:#04121b; --violet:#b9a3ff; color-scheme:dark}
 :root[data-theme="light"]{--bg:#eef2f8; --panel:#ffffff; --panel-2:#f5f8fc; --line:#dbe2ee; --line-2:#c6d0e1; --fg:#0f1a2e; --muted:#56637d; --faint:#8592ab; --accent:#0a86b8; --accent-ink:#ffffff; --coral:#e8513d; --good:#14915a; --violet:#6d4fd8; color-scheme:light}
+:root[data-theme="light"][data-shade="mid"]{--bg:#d6dde8; --panel:#e7ecf3; --panel-2:#dfe5ee; --line:#c3ccda; --line-2:#aeb9cb; --muted:#4b5871; --faint:#6e7b94}
 html{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Roboto",system-ui,-apple-system,"Segoe UI",sans-serif}
 [hidden]{display:none!important}

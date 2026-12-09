@@ -9,8 +9,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
 <script>
-  // Same colour theme as the main page (Dark / Mid / Light, saved in bc-prefs).
-  try { const t = JSON.parse(localStorage.getItem('bc-prefs') || '{}').theme; if (['dark', 'mid', 'light'].includes(t)) document.documentElement.setAttribute('data-theme', t); } catch {}
+  // Same colour theme as the main page (Dark / Mid Dark / Mid Light / Light, saved in bc-prefs).
+  try { const t = JSON.parse(localStorage.getItem('bc-prefs') || '{}').theme; const d = document.documentElement; if (t === 'midlight') { d.dataset.theme = 'light'; d.dataset.shade = 'mid'; } else if (['dark', 'mid', 'light'].includes(t)) d.setAttribute('data-theme', t); } catch {}
 </script>
 <style>
 /* Owner-only Admin page. Numbers come from admin/usage, worked out every hour by the minifigNumbersHourly job (jobs/usage-stats.mjs). */
@@ -30,6 +30,7 @@
 :root[data-theme="light"]{
   --bg:#eef2f8; --panel:#ffffff; --panel-2:#f5f8fc; --line:#dbe2ee; --line-2:#c6d0e1;
   --fg:#0f1a2e; --muted:#56637d; --faint:#8592ab; --accent:#0a86b8; --coral:#e8513d; --good:#14915a; --violet:#6d4fd8; --danger:#c8283f; color-scheme:light}
+:root[data-theme="light"][data-shade="mid"]{--bg:#d6dde8; --panel:#e7ecf3; --panel-2:#dfe5ee; --line:#c3ccda; --line-2:#aeb9cb; --muted:#4b5871; --faint:#6e7b94}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}

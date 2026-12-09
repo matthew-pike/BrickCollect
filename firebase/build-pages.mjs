@@ -174,7 +174,7 @@ ${robots ? `<meta name="robots" content="${robots}">\n` : ''}<link rel="canonica
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>try{const t=(JSON.parse(localStorage.getItem('bc-prefs')||'{}')||{}).theme;if(t==='dark'||t==='mid'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<script>try{const t=(JSON.parse(localStorage.getItem('bc-prefs')||'{}')||{}).theme;const d=document.documentElement;if(t==='midlight'){d.dataset.theme='light';d.dataset.shade='mid'}else if(t==='dark'||t==='mid'||t==='light')d.dataset.theme=t}catch{}</script>
 <script src="/analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
