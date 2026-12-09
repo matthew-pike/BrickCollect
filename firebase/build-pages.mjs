@@ -686,6 +686,7 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', 'Orders',
 .btn.mini{padding:4px 10px;font-size:12.5px;text-align:center}
 .st-declined{opacity:.75}
 .oempty{color:var(--muted);padding:16px 8px}
+.otbl select.inp,.opop select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238693ae' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .odlg{width:min(640px,94vw);background:var(--panel)}
 .ovhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}.ovhead h2{margin:0 0 2px;font-size:19px}
 .ovbody{padding:6px 20px 4px;overflow:auto}.ovbody section{padding:12px 0;border-bottom:1px solid var(--line)}.ovbody section:last-child{border-bottom:0}
