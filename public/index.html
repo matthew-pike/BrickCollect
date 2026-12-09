@@ -1952,7 +1952,7 @@ const BUY = Object.assign({
   LumiBricks: { label: 'LU', name: 'LumiBricks', title: 'Buy at LumiBricks', product: 'https://www.lumibricks.com{path}?ref=brickcollect', url: 'https://www.lumibricks.com/search?q={num}&ref=brickcollect' },
   Pantasy: { label: 'PA', name: 'Pantasy', title: 'Buy at Pantasy', product: 'https://pantasy.com{path}?ref=fsolyowf', url: 'https://pantasy.com/search?q={num}&ref=fsolyowf' },
   CaDA: { label: 'CA', name: 'CaDA', title: 'Buy at CaDA', product: 'https://decadastore.com{path}', url: 'https://decadastore.com/search?q={num}' },
-  JMBricklayer: { label: 'JM', name: 'JMBricklayer', title: 'Buy at JMBricklayer', product: 'https://jmbricklayer.com{path}', url: 'https://jmbricklayer.com/search?q={num}' },
+  JMBricklayer: { label: 'JM', name: 'JMBricklayer', title: 'Buy at JMBricklayer', product: 'https://www.jmbricklayer.com{path}', url: 'https://www.jmbricklayer.com/search?q={num}', wrap: 'https://www.awin1.com/cread.php?awinmid=115072&awinaffid=3178294&clickref={src}&clickref2={num}&clickref3={region}&ued={url}' },
   'Mould King': { label: 'MK', name: 'Mould King', title: 'Buy at Mould King', product: 'https://mouldkingcorp.com{path}?ref=brickcollect', url: 'https://mouldkingcorp.com/search?q={num}&ref=brickcollect' },
   Brickcraft: { label: 'BR', name: 'Brickcraft', title: 'Buy at Brickcraft', product: 'https://shopbrickcraft.com{path}', url: 'https://shopbrickcraft.com/search?q={num}' },
   Reobrix: { label: 'RX', name: 'Reobrix', title: 'Buy at Reobrix', product: 'https://reobrix.com{path}', url: 'https://reobrix.com/products/' },
@@ -1978,6 +1978,8 @@ function buyHref(x) {
   const href = (x.url && b.product && /^\/products\/[A-Za-z0-9._~-]+$/.test(x.url))
     ? b.product.replace('{path}', x.url)
     : (b.url || '').replace(/\{num\}/g, encodeURIComponent(num)).replace(/\{name\}/g, encodeURIComponent(x.name)).replace(/\{lego\}/g, LEGO_LOCALE[priceRegion()] || 'en-au');
+  // Affiliate networks (e.g. Awin) wrap the store address in their own tracking link.
+  if (href && b.wrap) return b.wrap.replace('{url}', encodeURIComponent(href)).replace(/\{src\}/g, 'app').replace(/\{num\}/g, encodeURIComponent(num)).replace(/\{region\}/g, encodeURIComponent(priceRegion()));
   return href || '';
 }
 

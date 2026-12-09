@@ -143,8 +143,11 @@ function retState(x) {
 function buyHref(x) {
   const b = BUY[x.brand]; if (!b || !(b.url || b.product)) return '';
   const num = x.brand === 'LEGO' ? x.n.replace(/-\d+$/, '') : (x.disp || x.n);
-  if (x.url && b.product && /^\/products\/[A-Za-z0-9._~-]+$/.test(x.url)) return b.product.replace('{path}', x.url);
-  return (b.url || '').replace(/\{num\}/g, encodeURIComponent(num)).replace(/\{name\}/g, encodeURIComponent(x.name)).replace(/\{lego\}/g, 'en-us');
+  const href = (x.url && b.product && /^\/products\/[A-Za-z0-9._~-]+$/.test(x.url)) ? b.product.replace('{path}', x.url)
+    : (b.url || '').replace(/\{num\}/g, encodeURIComponent(num)).replace(/\{name\}/g, encodeURIComponent(x.name)).replace(/\{lego\}/g, 'en-us');
+  // Affiliate networks (e.g. Awin) wrap the store address in their own tracking link (wrap in config.js).
+  if (href && b.wrap) return b.wrap.replace('{url}', encodeURIComponent(href)).replace(/\{src\}/g, 'set-page').replace(/\{num\}/g, encodeURIComponent(num)).replace(/\{region\}/g, 'web');
+  return href;
 }
 const themePath = t => `/theme/${slug(t)}`, brandPath = b => `/brand/${slug(b)}`;
 const groupPath = x => x.brand === 'LEGO' ? themePath(x.theme) : brandPath(x.brand);
