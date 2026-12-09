@@ -1,6 +1,6 @@
 /* Orders (/orders): buyers' requests from BrickCollect Market and store pages, with a status the seller updates.
    Saved by the server in data/users/<uid>/requests ({ r: [newest first] }); each order may carry
-   st (new | confirmed | paid | posted | done | declined), stAt, tr (tracking number), note (seller's own note).
+   st (new | confirmed | paid | posted | done | declined), stAt, tr (tracking number), note (seller's own note), arch (archived: hidden unless the Archived filter is on).
    Loaded by the /orders page once signed in (window.BCuid). The bell in the top bar links here. */
 (() => {
   const BC = window.BC, uid = window.BCuid, $ = id => document.getElementById(id);
@@ -59,7 +59,7 @@
     if (popK === k) { closePop(); return; }
     popK = k; const c = COLS.find(x => x.k === k);
     pop.innerHTML = `<label>${esc(c.t)}</label>${k === 'st'
-      ? `<select class="inp" data-f="st"><option value="open">Open</option><option value="">All</option>${ST.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}<option value="closed">Completed or declined</option></select>`
+      ? `<select class="inp" data-f="st"><option value="open">Open</option><option value="">All</option>${ST.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}<option value="closed">Completed or declined</option><option value="arch">Archived</option></select>`
       : `<input class="inp" data-f="${k}" placeholder="Contains…" value="${esc(filt[k] || '')}">`}<div class="opop-b"><button type="button" class="btn mini" data-fclear>Clear</button><button type="button" class="btn primary mini" data-fdone>Done</button></div>`;
     if (k === 'st') pop.querySelector('select').value = filt.st || '';
     head(); pop.hidden = false;
@@ -70,8 +70,8 @@
   }
   function rows() {
     return orders.filter(o => COLS.every(c => {
-      const q = (filt[c.k] || '').trim().toLowerCase(); if (!q) return true;
-      if (c.k === 'st') { const st = o.st || 'new'; return q === 'open' ? open(o) : q === 'closed' ? !open(o) : st === q; }
+      const q = (filt[c.k] || (c.k === 'st' ? 'all' : '')).trim().toLowerCase(); if (!q) return true;
+      if (c.k === 'st') { const st = o.st || 'new'; if (q === 'arch') return !!o.arch; if (o.arch) return false; return q === 'open' ? open(o) : q === 'closed' ? !open(o) : q === 'all' || st === q; }
       return c.f(o).toLowerCase().includes(q);
     })).sort((a, b) => { const c = COLS.find(x => x.k === sortK), x = c.v(a), y = c.v(b); return (x > y ? 1 : x < y ? -1 : 0) * sortDir || b.at - a.at; });
   }
@@ -88,7 +88,7 @@
         <td><select class="inp" data-st>${ST.map(([k, t]) => `<option value="${k}" ${k === st ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
         <td><input class="inp" data-tr maxlength="40" value="${esc(o.tr || '')}" placeholder="—">${o.tr ? `<a class="ow" href="${esc(trackUrl(o.tr))}" target="_blank" rel="noopener">Track</a>` : ''}</td>
         <td><input class="inp" data-note maxlength="200" value="${esc(o.note || '')}" placeholder="Only you see this"></td>
-        <td class="oacts"><div><a class="btn primary mini" href="${esc(mail(o))}">Email</a>${st === 'paid' ? '<a class="btn mini" href="/collection#sell" title="Take these off your store">Mark sold</a>' : ''}<button class="btn mini" type="button" data-del title="Delete this order">Delete</button></div></td>
+        <td class="oacts"><div><a class="btn primary mini" href="${esc(mail(o))}">Email</a>${st === 'paid' ? '<a class="btn mini" href="/collection#sell" title="Take these off your store">Mark sold</a>' : ''}<button class="btn mini" type="button" data-arch title="${o.arch ? 'Put it back in your orders' : 'Hide it from your orders (Status filter: Archived)'}">${o.arch ? 'Unarchive' : 'Archive'}</button><button class="btn mini" type="button" data-del title="Delete this order">Delete</button></div></td>
       </tr>`;
     }).join('') : `<tr><td colspan="8" class="oempty">${orders.length ? 'No orders match these filters.' : 'No orders yet. When a buyer sends a request from your store or BrickCollect Market, it shows up here.'}</td></tr>`;
   }
@@ -117,6 +117,8 @@
     if (e.target.matches('[data-note]')) save({ [id]: { note: e.target.value.trim() } }, 'note');
   });
   $('oBody').addEventListener('click', e => {
+    const a = e.target.closest('[data-arch]');
+    if (a) { const id = a.closest('[data-id]').dataset.id, o = orders.find(x => x.id === id); save({ [id]: { arch: !o?.arch } }, o?.arch ? 'unarchive' : 'archive'); return; }
     const b = e.target.closest('[data-del]'); if (!b) return;
     if (confirm('Delete this order? It can’t be undone.')) save({ [b.closest('[data-id]').dataset.id]: null }, 'delete');
   });
@@ -124,7 +126,8 @@
   ref.onSnapshot(snap => {
     orders = ((snap.exists && snap.data().r) || []).filter(o => o && o.id && o.buyer);
     const top = orders[0]?.at || 0;
-    try { if (top) localStorage.setItem('bc-req-seen-' + uid, String(top)); } catch { /* ignore */ }
+    try { if (top) localStorage.setItem('bc-req-seen-' + uid, String(top)); localStorage.setItem('bc-req-unread', '0'); } catch { /* ignore */ }
+    { const rn = document.getElementById('reqN'); if (rn) rn.hidden = true; }
     paint();
   }, e => { console.warn(e); $('oBody').innerHTML = '<tr><td colspan="8" class="oempty">Couldn’t load your orders. Refresh to try again.</td></tr>'; });
   head();

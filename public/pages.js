@@ -6,6 +6,11 @@
   const $ = id => document.getElementById(id);
   (() => { const d = new Date(), m = d.getMonth(), n = d.getDate(); if ((m === 11) || (m === 0 && n <= 6)) document.documentElement.classList.add('xmas'); })();
   try { if (localStorage.getItem('bc-store') === '1') document.getElementById('storeBtn').hidden = false; } catch { /* ignore */ }
+  // Orders bell: shown when signed in; the red count is the number of new requests My collection or Orders last saw.
+  try {
+    const rb = document.getElementById('reqBtn'), rn = document.getElementById('reqN');
+    if (rb && localStorage.getItem('bc-acct')) { rb.hidden = false; const n = Number(localStorage.getItem('bc-req-unread')) || 0; if (rn && n) { rn.hidden = false; rn.textContent = n > 9 ? '9+' : n; } }
+  } catch { /* ignore */ }
   const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const track = (name, p = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, p); } catch {} };
