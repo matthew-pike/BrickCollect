@@ -59,12 +59,11 @@
    "store": "LEGO.com Australia",
    "url": "https://www.lego.com/en-au/page/lego-offers-promotions",
    "sets": [
-    { "n": "11201", "price": 20.99, "was": 29.99 },
     { "n": "10458", "price": 27.99, "was": 39.99 }
    ],
-   "note": "Online at LEGO.com, 30% off with no end date shown. Bluey's Family House (10459) is no longer listed in the sale.",
+   "note": "Online at LEGO.com, 30% off with no end date shown. Only Ice Cream Trip with Bluey is still in the sale.",
    "source": { "title": "LEGO.com Australia offers page (checked 6 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
-   "found": "2026-12-07"
+   "found": "2026-12-11"
   },
   {
    "id": "lego-au-dec-2026-sale-sets",
@@ -80,13 +79,26 @@
     { "n": "40791", "price": 55.99, "was": 79.99 },
     { "n": "40802", "price": 27.99, "was": 39.99 },
     { "n": "40814", "price": 34.99, "was": 49.99 },
-    { "n": "75636", "price": 34.99, "was": 49.99 },
     { "n": "40884", "price": 27.99, "was": 39.99 },
     { "n": "43033", "price": 27.99, "was": 39.99 }
    ],
-   "note": "Online at LEGO.com, real price cuts (30%, or 40% on the Fortnite and Fortune Firecracker sets), no end date shown; several are retiring soon.",
+   "note": "Online at LEGO.com, real price cuts (30%, or 40% on the Fortnite and Fortune Firecracker sets), no end date shown. 75636 has left the sale.",
    "source": { "title": "LEGO.com Australia offers page (checked 6 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
-   "found": "2026-12-07"
+   "found": "2026-12-11"
+  },
+  {
+   "id": "target-au-dec-2026-reduced-sets",
+   "title": "LEGO sets reduced at Target Australia",
+   "store": "Target",
+   "url": "https://www.target.com.au/c/toys/lego/W152974?sale=True",
+   "sets": [
+    { "n": "76970", "price": 25, "was": 34 },
+    { "n": "43271", "price": 28, "was": 37 },
+    { "n": "75372", "price": 39, "was": 49 }
+   ],
+   "note": "Online and in store while stocks last; no end date shown.",
+   "source": { "title": "Target Australia LEGO sale page", "url": "https://www.target.com.au/c/toys/lego/W152974?sale=True" },
+   "found": "2026-12-11"
   }
  ]
 }
