@@ -140,9 +140,10 @@
     // 'super' (listed in /admins with no role), 'admin' (role: 'admin') or 'user'. What each can do is in meta/permissions.
     role: async () => {
       await ready;
-      if (!current || !current.email || !current.emailVerified) return 'user';
+      const u = current || fauth.currentUser;
+      if (!u || !u.email || !u.emailVerified) return 'user';
       if (adminCache !== null) return adminCache;
-      try { const d = await fstore.doc(`admins/${current.email.toLowerCase()}`).get(); adminCache = d.exists ? ((d.data() || {}).role === 'admin' ? 'admin' : 'super') : 'user'; }
+      try { const d = await fstore.doc(`admins/${u.email.toLowerCase()}`).get(); adminCache = d.exists ? ((d.data() || {}).role === 'admin' ? 'admin' : 'super') : 'user'; }
       catch { adminCache = 'user'; }
       return adminCache;
     },
