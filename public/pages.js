@@ -96,6 +96,8 @@
   const signedIn = async (BC, how) => {
     const email = await BC.user.email(); if (!email) return false;
     lsSet('bc-acct', { n: email.split('@')[0] });
+    // Admin in the ☰ menu straight away, without opening My collection first (signing out clears it).
+    try { const r = BC.user.role ? await BC.user.role() : 'user'; if (r === 'super' || r === 'admin') localStorage.setItem('bc-admin', '1'); } catch {}
     try { if (await BC.user.isNew()) track('sign_up', { method: how, from: location.pathname }); else track('login', { method: how, from: location.pathname }); } catch {}
     return true;
   };

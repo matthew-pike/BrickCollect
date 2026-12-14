@@ -31,7 +31,7 @@ window.BC_CONFIG = {
     LumiBricks: { label: 'LU', name: 'LumiBricks', title: 'Buy at LumiBricks', product: 'https://www.lumibricks.com{path}?ref=brickcollect', url: 'https://www.lumibricks.com/search?q={num}&ref=brickcollect' },
     Pantasy:    { label: 'PA', name: 'Pantasy', title: 'Buy at Pantasy',    product: 'https://pantasy.com{path}?ref=fsolyowf',          url: 'https://pantasy.com/search?q={num}&ref=fsolyowf' },
     // No affiliate codes yet: add ?ref=… (or the brand's own parameter) to both addresses when you join their programme.
-    CaDA:         { label: 'CA', name: 'CaDA', title: 'Buy at CaDA',       product: 'https://decadastore.com{path}',  url: 'https://decadastore.com/search?q={num}' },
+    CaDA:         { label: 'CA', name: 'CaDA', title: 'Buy at CaDA',       product: 'https://decadastore.com{path}?ref=982761',  url: 'https://decadastore.com/search?q={num}&ref=982761' },
     // JMBricklayer: through Awin (advertiser 115072, our publisher ID 3178294). wrap = affiliate link around the store address ({url});
     // click refs: {src} where the click came from (app or set-page), {num} set number, {region} the visitor's price location.
     JMBricklayer: { label: 'JM', name: 'JMBricklayer', title: 'Buy at JMBricklayer', product: 'https://www.jmbricklayer.com{path}', url: 'https://www.jmbricklayer.com/search?q={num}', wrap: 'https://www.awin1.com/cread.php?awinmid=115072&awinaffid=3178294&clickref={src}&clickref2={num}&clickref3={region}&ued={url}' },

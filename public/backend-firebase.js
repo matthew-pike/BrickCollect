@@ -132,22 +132,24 @@
   /* ---------- who is viewing ---------- */
   let adminCache = null;
   const user = {
-    id: async () => { await ready; return current ? current.uid : null; },
-    email: async () => { await ready; return current ? current.email : null; },
+    // `current` is the state when the page loaded; a pop-up sign-in after that (pages.js) shows only in fauth.currentUser.
+    id: async () => { await ready; const u = current || fauth.currentUser; return u ? u.uid : null; },
+    email: async () => { await ready; const u = current || fauth.currentUser; return u ? u.email : null; },
     // True on an account's first sign-in (created within the last couple of minutes).
     isNew: async () => { await ready; let n = false; try { n = sessionStorage.getItem('bc-new') === '1'; sessionStorage.removeItem('bc-new'); } catch { /* ignore */ } return n; },
     // 'super' (listed in /admins with no role), 'admin' (role: 'admin') or 'user'. What each can do is in meta/permissions.
     role: async () => {
       await ready;
-      if (!current || !current.email || !current.emailVerified) return 'user';
+      const u = current || fauth.currentUser;
+      if (!u || !u.email || !u.emailVerified) return 'user';
       if (adminCache !== null) return adminCache;
-      try { const d = await fstore.doc(`admins/${current.email.toLowerCase()}`).get(); adminCache = d.exists ? ((d.data() || {}).role === 'admin' ? 'admin' : 'super') : 'user'; }
+      try { const d = await fstore.doc(`admins/${u.email.toLowerCase()}`).get(); adminCache = d.exists ? ((d.data() || {}).role === 'admin' ? 'admin' : 'super') : 'user'; }
       catch { adminCache = 'user'; }
       return adminCache;
     },
     isOwner: async () => (await user.role()) === 'super',
     // A fresh sign-in token for calls to BrickCollect's own functions (e.g. the Admin page's Sync button).
-    token: async () => { await ready; return current ? current.getIdToken() : null; },
+    token: async () => { await ready; const u = current || fauth.currentUser; return u ? u.getIdToken() : null; },
     // Calls cb(newRole) when this person's entry in /admins changes after the page has loaded (e.g. made super admin).
     watchRole(cb) {
       ready.then(() => {
