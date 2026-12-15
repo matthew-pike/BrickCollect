@@ -116,6 +116,8 @@ html{overflow-x:hidden}@supports (overflow:clip){html{overflow-x:clip}}
 .foot-cols{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:18px 24px}
 .foot-nav{display:contents}
 .foot-about{gap:12px}
+.foot-about .foot-aob{row-gap:10px}
+.foot-about .pipe{flex-basis:100%;height:0;padding:0;overflow:hidden;font-size:0}
 @media (max-width:640px){.foot-cols{grid-template-columns:repeat(3,minmax(0,1fr))}.foot-about{grid-column:1/-1}}
 .foot-col{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .foot-col h2{margin:0 0 2px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--fg)}
