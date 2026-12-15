@@ -1225,7 +1225,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
   <nav class="foot-cols" aria-label="Site links">
     <div class="foot-col"><h2>Explore</h2><a href="/sets">All sets</a><a href="/market">BrickCollect Market</a></div>
     <div class="foot-col"><h2>BrickCollect</h2><a href="/whats-new" id="newsLink">What’s new</a><a href="/about">About</a><a href="#" id="installLink" hidden>Install app</a></div>
-    <div class="foot-col"><h2>More</h2><a href="/privacy">Privacy</a><a href="#" id="footHome">Back to top</a></div>
+    <div class="foot-col"><h2>More</h2><a href="/privacy">Privacy</a></div>
   </nav>
   <p class="foot-src"><span>LEGO catalog from <a href="https://rebrickable.com/downloads/" target="_blank" rel="noopener">Rebrickable</a></span><span>Prices from <a href="https://www.bricklink.com/" target="_blank" rel="noopener">BrickLink</a></span><span id="ratesNote"></span></p>
   <p class="fine">LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this site. LEGO set and minifigure data © Rebrickable, used under their terms. Other brands are listed by hand from public set information, and their names and trademarks belong to their owners. Converted prices are approximate.</p>
@@ -3176,7 +3176,6 @@ function bulkOwn(on) {
 $('unselAll').onclick = () => bulkOwn(false);
 
 // The logo and BrickCollect go to Home (/), like on every other page.
-$('footHome').onclick = e => { e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 
 /* ---------- back to top ---------- */
 const toTop = $('toTop');
