@@ -77,6 +77,13 @@ main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
 .donut li i{width:10px;height:10px;border-radius:3px;flex:none}
 .donut li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .donut li b{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.wmap{position:relative}
+.wmap svg{display:block;width:100%;max-width:880px;height:auto;margin:0 auto}
+.wmap path{stroke:var(--panel);stroke-width:.5;transition:opacity .15s}
+.wmap path.on{cursor:pointer}.wmap path.on:hover{opacity:.75}
+.wmap .legend{display:flex;align-items:center;gap:6px 8px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.wmap .legend i{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 18%,var(--line)),var(--accent))}
+.wmap .tip{position:absolute;pointer-events:none;background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:5px 9px;font-size:12.5px;white-space:nowrap;transform:translateY(-120%);display:none}
 .box h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;margin:0 0 3px}.box h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
 .box .sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;padding-left:12px}
 .chart{position:relative}
@@ -230,6 +237,12 @@ tr.owner td{color:var(--muted)}
         <div class="donut" id="countries"></div>
       </section>
     </div>
+
+    <section class="box">
+      <h2>Where members are</h2>
+      <p class="sub">Members per country, from each device's time zone. Darker means more members. Hover or tap a country for its count.</p>
+      <div class="wmap" id="wmap"></div>
+    </section>
 
     <section class="box">
       <h2>Members</h2>
@@ -401,6 +414,28 @@ tr.owner td{color:var(--muted)}
     $('countries').innerHTML = donut(list);
   }
 
+  // World map: countries shaded by member count (log scale), shapes from /img/world-map.json (Natural Earth 1:110m).
+  let WMAP = null;
+  async function paintMap() {
+    const el = $('wmap'), c = U.totals?.countries;
+    if (!c) { el.innerHTML = '<p class="fine">Shows after the next hourly update (or Sync now).</p>'; return; }
+    try { WMAP = WMAP || await (await fetch('/img/world-map.json')).json(); } catch { el.innerHTML = '<p class="fine">Map could not load.</p>'; return; }
+    const known = Object.entries(c).filter(([k]) => k !== '?'), max = Math.max(1, ...known.map(([, v]) => v));
+    const shade = v => `color-mix(in srgb,var(--accent) ${Math.round(18 + 82 * Math.log(1 + v) / Math.log(1 + max))}%,var(--line))`;
+    const paths = Object.entries(WMAP.c).map(([k, d]) => { const v = c[k] || 0;
+      return `<path d="${d}" data-k="${k}" class="${v ? 'on' : ''}" fill="${v ? shade(v) : 'var(--line)'}" data-t="${esc(CNAME(k) || k)}: ${fmt(v)} member${v === 1 ? '' : 's'}"></path>`; }).join('');
+    const off = known.filter(([k]) => !WMAP.c[k]).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(CNAME(k) || k)} ${fmt(v)}`);
+    el.innerHTML = `<svg viewBox="0 0 ${WMAP.w} ${WMAP.h}" role="img" aria-label="World map of members by country">${paths}</svg><div class="tip"></div>`
+      + `<div class="legend"><span>1</span><i></i><span>${fmt(max)} members</span>`
+      + `<span style="flex-basis:100%">${fmt(known.length)} countries${c['?'] ? ` · ${fmt(c['?'])} not known yet` : ''}${off.length ? ` · Too small to show: ${off.join(', ')}` : ''}</span></div>`;
+    const tip = el.querySelector('.tip'), svg = el.querySelector('svg');
+    const show = e => { const p = e.target.closest('path'); if (!p) { tip.style.display = 'none'; return; }
+      const r = el.getBoundingClientRect(); tip.textContent = p.dataset.t;
+      tip.style.display = 'block'; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, e.clientX - r.left - tip.offsetWidth / 2)) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.style.display = 'block'; };
+    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+  }
+
   function paintFeatures() {
     const T = U.totals || {}, M = T.methods || {};
     const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
@@ -496,7 +531,7 @@ tr.owner td{color:var(--muted)}
     const T = U.totals || {};
     $('status').textContent = statusText();
     $('msg').hidden = true; $('page').hidden = false; // shown first, so the chart can measure its box
-    paintCards(); paintPerDay(); paintSizes(); paintCountries(); paintFeatures(); paintMembers(); paintTop(); paintHealth(); paintPerms();
+    paintCards(); paintPerDay(); paintSizes(); paintCountries(); paintMap(); paintFeatures(); paintMembers(); paintTop(); paintHealth(); paintPerms();
   }
 
   /* ---------- permissions (meta/permissions; the database rules and Sync Prices check the same) ---------- */
