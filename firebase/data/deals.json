@@ -9,8 +9,8 @@
     { "n": "10458", "price": 27.99, "was": 39.99 }
    ],
    "note": "Online at LEGO.com, 30% off with no end date shown. Only Ice Cream Trip with Bluey is still in the sale.",
-   "source": { "title": "LEGO.com Australia offers page (checked 15 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
-   "found": "2026-12-16"
+   "source": { "title": "LEGO.com Australia offers page (checked 18 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
+   "found": "2026-12-18"
   },
   {
    "id": "lego-au-dec-2026-sale-sets",
@@ -27,25 +27,12 @@
     { "n": "40802", "price": 27.99, "was": 39.99 },
     { "n": "40814", "price": 34.99, "was": 49.99 },
     { "n": "40884", "price": 27.99, "was": 39.99 },
-    { "n": "43033", "price": 27.99, "was": 39.99 }
+    { "n": "43033", "price": 27.99, "was": 39.99 },
+    { "n": "21272", "price": 55.99, "was": 79.99 }
    ],
    "note": "Online at LEGO.com, real price cuts (30%, or 40% on the Fortnite and Fortune Firecracker sets), no end date shown. 75636 has left the sale.",
-   "source": { "title": "LEGO.com Australia offers page (checked 15 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
-   "found": "2026-12-16"
-  },
-  {
-   "id": "target-au-dec-2026-reduced-sets",
-   "title": "LEGO sets reduced at Target Australia",
-   "store": "Target",
-   "url": "https://www.target.com.au/c/toys/lego/W152974?sale=True",
-   "sets": [
-    { "n": "76970", "price": 25, "was": 34 },
-    { "n": "43271", "price": 28, "was": 37 },
-    { "n": "75372", "price": 39, "was": 49 }
-   ],
-   "note": "Online and in store while stocks last; no end date shown.",
-   "source": { "title": "Target Australia LEGO sale page", "url": "https://www.target.com.au/c/toys/lego/W152974?sale=True" },
-   "found": "2026-12-11"
+   "source": { "title": "LEGO.com Australia offers page (checked 18 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
+   "found": "2026-12-18"
   },
   {
    "id": "target-au-toy-sale-dec-2026-creator-botanicals",
@@ -159,12 +146,11 @@
     { "n": "11376", "price": 154, "was": 199.99 },
     { "n": "31220", "price": 239, "was": 319.99 },
     { "n": "21066", "price": 179, "was": 249.99 },
-    { "n": "21067", "price": 319, "was": 499.99 },
-    { "n": "72046", "price": 74, "was": 99.99 }
+    { "n": "21064", "price": 110.49, "was": 129.99 }
    ],
-   "note": "About 23-36% off. Online at Myer while stocks last; no end date shown.",
+   "note": "About 15-30% off. Online at Myer while stocks last; no end date shown.",
    "source": { "title": "Myer LEGO sale page (checked 16 Dec)", "url": "https://www.myer.com.au/buy/lego-sale-5-7" },
-   "found": "2026-12-16"
+   "found": "2026-12-18"
   },
   {
    "id": "myer-dec-2026-family-themes",
@@ -174,21 +160,20 @@
    "sets": [
     { "n": "60500", "price": 26, "was": 44.99 },
     { "n": "60502", "price": 109, "was": 149.99 },
-    { "n": "60495", "price": 35.99, "was": 59.99 },
     { "n": "60511", "price": 119.99, "was": 149.99 },
-    { "n": "31389", "price": 104, "was": 149.99 },
     { "n": "31392", "price": 38.99, "was": 64.99 },
     { "n": "42228", "price": 249, "was": 349.99 },
     { "n": "42701", "price": 65, "was": 109.99 },
-    { "n": "76462", "price": 53, "was": 89.99 },
     { "n": "75458", "price": 89, "was": 119.99 },
-    { "n": "77982", "price": 65, "was": 109.99 },
     { "n": "75645", "price": 89, "was": 149.99 },
-    { "n": "80118", "price": 77, "was": 129.99 }
+    { "n": "80118", "price": 77, "was": 129.99 },
+    { "n": "60487", "price": 11.99, "was": 19.99 },
+    { "n": "42223", "price": 99, "was": 129.99 },
+    { "n": "31389", "price": 104, "was": 149.99 }
    ],
    "note": "About 20-42% off. Online at Myer while stocks last; no end date shown.",
    "source": { "title": "Myer LEGO sale page (checked 16 Dec)", "url": "https://www.myer.com.au/buy/lego-sale-5-7" },
-   "found": "2026-12-16"
+   "found": "2026-12-18"
   },
   {
    "id": "myer-dec-2026-botanicals-ideas",
@@ -204,13 +189,13 @@
     { "n": "10342", "price": 84.99, "was": 99.99 },
     { "n": "10349", "price": 25.49, "was": 29.99 },
     { "n": "10343", "price": 42.49, "was": 49.99 },
-    { "n": "10347", "price": 42.49, "was": 49.99 },
     { "n": "31376", "price": 11.99, "was": 14.99 },
-    { "n": "42693", "price": 39.99, "was": 49.99 }
+    { "n": "42693", "price": 39.99, "was": 49.99 },
+    { "n": "21349", "price": 144.49, "was": 169.99 }
    ],
    "note": "About 15-20% off. Online at Myer while stocks last; no end date shown.",
    "source": { "title": "Myer LEGO sale page (checked 16 Dec)", "url": "https://www.myer.com.au/buy/lego-sale-5-7" },
-   "found": "2026-12-16"
+   "found": "2026-12-18"
   },
   {
    "id": "myer-dec-2026-characters-cars",
@@ -231,11 +216,12 @@
     { "n": "10330", "price": 84.99, "was": 99.99 },
     { "n": "77255", "price": 33.99, "was": 39.99 },
     { "n": "42231", "price": 212.49, "was": 249.99 },
-    { "n": "60498", "price": 23.99, "was": 29.99 }
+    { "n": "60498", "price": 23.99, "was": 29.99 },
+    { "n": "72051", "price": 237.99, "was": 279.99 }
    ],
    "note": "About 15-20% off. Online at Myer while stocks last; no end date shown.",
    "source": { "title": "Myer LEGO sale page (checked 16 Dec)", "url": "https://www.myer.com.au/buy/lego-sale-5-7" },
-   "found": "2026-12-16"
+   "found": "2026-12-18"
   },
   {
    "id": "amazon-au-dec-2026-city-creator",
@@ -243,16 +229,24 @@
    "store": "Amazon Australia",
    "url": "https://www.amazon.com.au/dp/B0FPXBGJFX",
    "sets": [
-    { "n": "60488", "price": 17.99, "was": 29.99 },
-    { "n": "60487", "price": 11.99, "was": 19.99 },
     { "n": "60495", "price": 35.99, "was": 59.99 },
-    { "n": "31392", "price": 38.99, "was": 64.99 }
+    { "n": "31392", "price": 38.99, "was": 64.99 },
+    { "n": "60488", "price": 20, "was": 29.99 },
+    { "n": "60500", "price": 26, "was": 44.99 },
+    { "n": "42701", "price": 65, "was": 109.99 },
+    { "n": "31165", "price": 36, "was": 59.99 },
+    { "n": "31174", "price": 23.97, "was": 39.99 },
+    { "n": "60442", "price": 11.99, "was": 19.99 },
+    { "n": "60492", "price": 29, "was": 44.99 },
+    { "n": "60497", "price": 59, "was": 89.99 },
+    { "n": "31389", "price": 104, "was": 149.99 },
+    { "n": "60511", "price": 103.2, "was": 149.99 }
    ],
    "starts": "2026-12-14",
    "ends": "2026-12-24",
-   "note": "Link opens the Fries Food Truck. Free delivery with Prime or $59 spend; end date is from the deal post and Amazon prices can move.",
+   "note": "Link opens the Fries Food Truck. Free delivery with Prime or $59 spend; end date is from the original deal post and Amazon prices can move.",
    "source": { "title": "OzBargain: City and Creator sets (14 Dec)", "url": "https://www.ozbargain.com.au/node/988884" },
-   "found": "2026-12-16"
+   "found": "2026-12-18"
   },
   {
    "id": "kmart-dec-2026-speed-champions",
@@ -268,7 +262,244 @@
    ],
    "note": "Savings are off Kmart's own usual prices. Link opens the Audi F1 car; no end date given.",
    "source": { "title": "OzBargain: Kmart Speed Champions (14 Dec)", "url": "https://www.ozbargain.com.au/node/988878" },
-   "found": "2026-12-16"
+   "found": "2026-12-18"
+  },
+  {
+   "id": "target-au-toy-sale-dec-2026-star-wars",
+   "title": "LEGO Star Wars in the Target toy sale",
+   "store": "Target",
+   "url": "https://www.target.com.au/c/toys/lego/W152974?sale=True",
+   "sets": [
+    { "n": "75460", "price": 79, "was": 119.99 },
+    { "n": "75451", "price": 52, "was": 89.99 },
+    { "n": "75439", "price": 59, "was": 89.99 },
+    { "n": "75421", "price": 69, "was": 99.99 },
+    { "n": "75424", "price": 55.2, "was": 79.99 },
+    { "n": "75431", "price": 39.2, "was": 59.99 },
+    { "n": "75449", "price": 20, "was": 29.99 },
+    { "n": "75433", "price": 79.2, "was": 109.99 },
+    { "n": "75406", "price": 79.2, "was": 109.99 },
+    { "n": "75447", "price": 175.2, "was": 249.99 },
+    { "n": "75446", "price": 159.2, "was": 229.99 },
+    { "n": "75453", "price": 239.2, "was": 329.99 },
+    { "n": "75422", "price": 71.2, "was": 99.99 },
+    { "n": "75448", "price": 17.6, "was": 24.99 }
+   ],
+   "starts": "2026-12-15",
+   "ends": "2026-12-20",
+   "note": "Toy sale until 11:59pm Sunday 20 Dec, while stocks last. Savings are off LEGO's RRP; Target's own usual prices are often lower.",
+   "source": { "title": "BricksValue: Target LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/target" },
+   "found": "2026-12-18"
+  },
+  {
+   "id": "target-au-toy-sale-dec-2026-biggest-savings",
+   "title": "Biggest LEGO savings in the Target toy sale",
+   "store": "Target",
+   "url": "https://www.target.com.au/c/toys/lego/W152974?sale=True",
+   "sets": [
+    { "n": "11217", "price": 49, "was": 109.99 },
+    { "n": "43286", "price": 32, "was": 59.99 },
+    { "n": "75644", "price": 72, "was": 129.99 },
+    { "n": "21357", "price": 63.2, "was": 109.99 },
+    { "n": "76970", "price": 20, "was": 34.99 },
+    { "n": "76470", "price": 76, "was": 129.99 },
+    { "n": "42648", "price": 29.6, "was": 49.99 },
+    { "n": "10470", "price": 79.2, "was": 129.99 },
+    { "n": "60500", "price": 29, "was": 44.99 },
+    { "n": "60506", "price": 79, "was": 119.99 },
+    { "n": "43292", "price": 79, "was": 119.99 },
+    { "n": "60497", "price": 59, "was": 89.99 },
+    { "n": "60479", "price": 18, "was": 29.99 },
+    { "n": "31140", "price": 9.6, "was": 15.99 }
+   ],
+   "starts": "2026-12-15",
+   "ends": "2026-12-20",
+   "note": "Toy sale until 11:59pm Sunday 20 Dec, while stocks last. Savings are off LEGO's RRP; Target's own usual prices are often lower.",
+   "source": { "title": "BricksValue: Target LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/target" },
+   "found": "2026-12-18"
+  },
+  {
+   "id": "target-au-toy-sale-dec-2026-flowers-f1",
+   "title": "LEGO Botanicals and F1 in the Target toy sale",
+   "store": "Target",
+   "url": "https://www.target.com.au/c/toys/lego/W152974?sale=True",
+   "sets": [
+    { "n": "43024", "price": 95.2, "was": 149.99 },
+    { "n": "43023", "price": 95.2, "was": 149.99 },
+    { "n": "43017", "price": 95.2, "was": 149.99 },
+    { "n": "43022", "price": 95.2, "was": 149.99 },
+    { "n": "43014", "price": 95.2, "was": 149.99 },
+    { "n": "42206", "price": 239.2, "was": 349.99 },
+    { "n": "42235", "price": 69, "was": 99.99 },
+    { "n": "42229", "price": 69, "was": 99.99 },
+    { "n": "11502", "price": 69, "was": 99.99 },
+    { "n": "11512", "price": 69, "was": 99.99 },
+    { "n": "11510", "price": 71.2, "was": 99.99 },
+    { "n": "10311", "price": 71.2, "was": 99.99 },
+    { "n": "10281", "price": 71.2, "was": 99.99 },
+    { "n": "10328", "price": 71.2, "was": 99.99 },
+    { "n": "10372", "price": 79.2, "was": 109.99 }
+   ],
+   "starts": "2026-12-15",
+   "ends": "2026-12-20",
+   "note": "Toy sale until 11:59pm Sunday 20 Dec, while stocks last. Savings are off LEGO's RRP; Target's own usual prices are often lower.",
+   "source": { "title": "BricksValue: Target LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/target" },
+   "found": "2026-12-18"
+  },
+  {
+   "id": "myer-dec-2026-40-off",
+   "title": "LEGO sets around 40% off at Myer",
+   "store": "Myer",
+   "url": "https://www.myer.com.au/buy/lego-sale-5-7",
+   "sets": [
+    { "n": "75644", "price": 77, "was": 129.99 },
+    { "n": "75643", "price": 71, "was": 119.99 },
+    { "n": "72537", "price": 71, "was": 119.99 },
+    { "n": "43257", "price": 71, "was": 119.99 },
+    { "n": "75425", "price": 77, "was": 129.99 },
+    { "n": "11217", "price": 65, "was": 109.99 },
+    { "n": "11510", "price": 59, "was": 99.99 },
+    { "n": "77059", "price": 59, "was": 99.99 },
+    { "n": "43290", "price": 59, "was": 99.99 },
+    { "n": "77080", "price": 41, "was": 69.99 },
+    { "n": "43018", "price": 179, "was": 299.99 },
+    { "n": "75446", "price": 137, "was": 229.99 },
+    { "n": "75379", "price": 119, "was": 199.99 },
+    { "n": "60508", "price": 179, "was": 299.99 },
+    { "n": "43286", "price": 39, "was": 59.99 }
+   ],
+   "note": "Online at Myer while stocks last; no end date shown. Savings are off LEGO's RRP.",
+   "source": { "title": "BricksValue: Myer LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/myer" },
+   "found": "2026-12-18"
+  },
+  {
+   "id": "kmart-dec-2026-biggest-savings",
+   "title": "Biggest LEGO savings at Kmart",
+   "store": "Kmart",
+   "url": "https://www.kmart.com.au/category/toys/brands/lego-shop/lego-all/252097",
+   "sets": [
+    { "n": "11510", "price": 39, "was": 99.99 },
+    { "n": "43018", "price": 129, "was": 299.99 },
+    { "n": "60483", "price": 6, "was": 12.99 },
+    { "n": "60482", "price": 6, "was": 12.99 },
+    { "n": "31174", "price": 19, "was": 39.99 },
+    { "n": "75443", "price": 15, "was": 29.99 },
+    { "n": "75643", "price": 69, "was": 119.99 },
+    { "n": "72163", "price": 69, "was": 119.99 },
+    { "n": "42235", "price": 59, "was": 99.99 },
+    { "n": "72159", "price": 15, "was": 24.99 },
+    { "n": "72166", "price": 99, "was": 159.99 },
+    { "n": "72162", "price": 69, "was": 109.99 },
+    { "n": "72160", "price": 99, "was": 149.99 },
+    { "n": "72151", "price": 69, "was": 99.99 },
+    { "n": "42224", "price": 149, "was": 229.99 }
+   ],
+   "note": "While stocks last; no end date given. Savings are off LEGO's RRP, and Kmart's own usual prices are often lower.",
+   "source": { "title": "BricksValue: Kmart LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/kmart" },
+   "found": "2026-12-18"
+  },
+  {
+   "id": "kmart-dec-2026-star-wars-and-more",
+   "title": "LEGO Star Wars, F1 and more on special at Kmart",
+   "store": "Kmart",
+   "url": "https://www.kmart.com.au/category/toys/brands/lego-shop/lego-all/252097",
+   "sets": [
+    { "n": "75446", "price": 139, "was": 229.99 },
+    { "n": "75453", "price": 229, "was": 329.99 },
+    { "n": "75440", "price": 69, "was": 99.99 },
+    { "n": "75455", "price": 199, "was": 279.99 },
+    { "n": "75447", "price": 179, "was": 249.99 },
+    { "n": "42239", "price": 229, "was": 329.99 },
+    { "n": "76349", "price": 59, "was": 89.99 },
+    { "n": "11375", "price": 99, "was": 149.99 },
+    { "n": "43023", "price": 99, "was": 149.99 },
+    { "n": "71871", "price": 99, "was": 149.99 },
+    { "n": "60492", "price": 29, "was": 44.99 },
+    { "n": "31165", "price": 39, "was": 59.99 },
+    { "n": "11502", "price": 69, "was": 99.99 },
+    { "n": "11504", "price": 69, "was": 99.99 },
+    { "n": "21594", "price": 49, "was": 69.99 }
+   ],
+   "note": "While stocks last; no end date given. Savings are off LEGO's RRP, and Kmart's own usual prices are often lower.",
+   "source": { "title": "BricksValue: Kmart LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/kmart" },
+   "found": "2026-12-18"
+  },
+  {
+   "id": "amazon-au-dec-2026-biggest-savings",
+   "title": "Biggest LEGO savings at Amazon Australia",
+   "store": "Amazon Australia",
+   "url": "https://www.amazon.com.au/stores/LEGO/page/71C8DE68-E5DC-4B8B-A62E-3B9EBE086848",
+   "sets": [
+    { "n": "75644", "price": 72, "was": 129.99 },
+    { "n": "75643", "price": 68.99, "was": 119.99 },
+    { "n": "21357", "price": 63.2, "was": 109.99 },
+    { "n": "75645", "price": 89, "was": 149.99 },
+    { "n": "80118", "price": 77, "was": 129.99 },
+    { "n": "72537", "price": 71, "was": 119.99 },
+    { "n": "43257", "price": 71, "was": 119.99 },
+    { "n": "77080", "price": 41, "was": 69.99 },
+    { "n": "43018", "price": 179, "was": 299.99 },
+    { "n": "72038", "price": 47.99, "was": 79.99 },
+    { "n": "43304", "price": 47.97, "was": 79.99 },
+    { "n": "10342", "price": 63.2, "was": 99.99 },
+    { "n": "21067", "price": 319, "was": 499.99 },
+    { "n": "43292", "price": 79, "was": 119.99 }
+   ],
+   "note": "Savings are off LEGO's RRP. Free delivery with Prime or $59 spend; no end date given and Amazon prices can move.",
+   "source": { "title": "BricksValue: Amazon Australia LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/amazon" },
+   "found": "2026-12-18"
+  },
+  {
+   "id": "amazon-au-dec-2026-star-wars-marvel",
+   "title": "LEGO Star Wars and Marvel on special at Amazon Australia",
+   "store": "Amazon Australia",
+   "url": "https://www.amazon.com.au/stores/LEGO/page/71C8DE68-E5DC-4B8B-A62E-3B9EBE086848",
+   "sets": [
+    { "n": "75427", "price": 169, "was": 249.99 },
+    { "n": "75428", "price": 136.9, "was": 199.99 },
+    { "n": "75421", "price": 69, "was": 99.99 },
+    { "n": "75424", "price": 55.2, "was": 79.99 },
+    { "n": "75448", "price": 17.6, "was": 24.99 },
+    { "n": "75375", "price": 105.88, "was": 149.99 },
+    { "n": "75433", "price": 79.2, "was": 109.99 },
+    { "n": "75445", "price": 87.2, "was": 119.99 },
+    { "n": "75454", "price": 207.2, "was": 279.99 },
+    { "n": "75426", "price": 111.2, "was": 149.99 },
+    { "n": "75423", "price": 111.2, "was": 149.99 },
+    { "n": "75440", "price": 74, "was": 99.99 },
+    { "n": "75438", "price": 52, "was": 69.99 },
+    { "n": "76349", "price": 59, "was": 89.99 },
+    { "n": "76346", "price": 111.2, "was": 149.99 }
+   ],
+   "note": "Savings are off LEGO's RRP. Free delivery with Prime or $59 spend; no end date given and Amazon prices can move.",
+   "source": { "title": "BricksValue: Amazon Australia LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/amazon" },
+   "found": "2026-12-18"
+  },
+  {
+   "id": "amazon-au-dec-2026-pokemon-cars",
+   "title": "LEGO Pokémon and cars on special at Amazon Australia",
+   "store": "Amazon Australia",
+   "url": "https://www.amazon.com.au/stores/LEGO/page/71C8DE68-E5DC-4B8B-A62E-3B9EBE086848",
+   "sets": [
+    { "n": "72166", "price": 99, "was": 159.99 },
+    { "n": "72162", "price": 69, "was": 109.99 },
+    { "n": "72159", "price": 15, "was": 24.99 },
+    { "n": "72160", "price": 99, "was": 149.99 },
+    { "n": "72151", "price": 67, "was": 99.99 },
+    { "n": "72150", "price": 87.2, "was": 119.99 },
+    { "n": "43022", "price": 95.2, "was": 149.99 },
+    { "n": "43024", "price": 95.2, "was": 149.99 },
+    { "n": "77263", "price": 25, "was": 39.99 },
+    { "n": "77252", "price": 25, "was": 39.99 },
+    { "n": "77264", "price": 55, "was": 79.99 },
+    { "n": "77255", "price": 29, "was": 39.99 },
+    { "n": "42229", "price": 69, "was": 99.99 },
+    { "n": "42212", "price": 71.2, "was": 99.99 },
+    { "n": "42239", "price": 239.2, "was": 329.99 }
+   ],
+   "note": "Savings are off LEGO's RRP. Free delivery with Prime or $59 spend; no end date given and Amazon prices can move.",
+   "source": { "title": "BricksValue: Amazon Australia LEGO prices, checked 18 Dec", "url": "https://bricksvalue.com/au/lego-deals/amazon" },
+   "found": "2026-12-18"
   }
  ]
 }
