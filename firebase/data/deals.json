@@ -9,8 +9,10 @@
     { "n": "10458", "price": 27.99, "was": 39.99 }
    ],
    "note": "Online at LEGO.com, 30% off with no end date shown. Only Ice Cream Trip with Bluey is still in the sale.",
-   "source": { "title": "LEGO.com Australia offers page (checked 21 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
-   "found": "2026-12-21"
+   "source": { "title": "LEGO.com Australia offers page (checked 25 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
+   "found": "2026-12-25",
+   "starts": "2026-12-24",
+   "ends": "2026-12-31"
   },
   {
    "id": "lego-au-dec-2026-sale-sets",
@@ -30,8 +32,10 @@
     { "n": "43033", "price": 27.99, "was": 39.99 }
    ],
    "note": "Online at LEGO.com, real price cuts (30%, or 40% on the Fortnite and Fortune Firecracker sets), no end date shown.",
-   "source": { "title": "LEGO.com Australia offers page (checked 21 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
-   "found": "2026-12-21"
+   "source": { "title": "LEGO.com Australia offers page (checked 25 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
+   "found": "2026-12-25",
+   "starts": "2026-12-24",
+   "ends": "2026-12-31"
   },
   {
    "id": "myer-dec-2026-icons-art-architecture",
@@ -170,28 +174,6 @@
    ],
    "note": "Online at Myer while stocks last; no end date shown. Savings are off LEGO's RRP.",
    "source": { "title": "BricksValue: Myer LEGO prices, checked 21 Dec", "url": "https://bricksvalue.com/au/lego-deals/myer" },
-   "found": "2026-12-21"
-  },
-  {
-   "id": "amazon-au-dec-2026-city-creator",
-   "title": "LEGO City, Creator and Friends sets on special at Amazon Australia",
-   "store": "Amazon Australia",
-   "url": "https://www.amazon.com.au/dp/B0FPXBGJFX",
-   "sets": [
-    { "n": "60500", "price": 26, "was": 44.99 },
-    { "n": "42701", "price": 65, "was": 109.99 },
-    { "n": "31392", "price": 38.99, "was": 64.99 },
-    { "n": "60495", "price": 35.99, "was": 59.99 },
-    { "n": "60492", "price": 29, "was": 44.99 },
-    { "n": "31389", "price": 104, "was": 149.99 },
-    { "n": "60488", "price": 22, "was": 29.99 },
-    { "n": "60497", "price": 69, "was": 89.99 },
-    { "n": "60511", "price": 119, "was": 149.99 }
-   ],
-   "starts": "2026-12-14",
-   "ends": "2026-12-24",
-   "note": "About 20-42% off RRP. Link opens the Fries Food Truck. Free delivery with Prime or $59 spend; end date is from the original deal post and Amazon prices can move.",
-   "source": { "title": "BricksValue: Amazon Australia LEGO prices, checked 21 Dec", "url": "https://bricksvalue.com/au/lego-deals/amazon" },
    "found": "2026-12-21"
   },
   {
@@ -440,6 +422,28 @@
    "note": "Savings are off LEGO's RRP. Free delivery with Prime or $59 spend; no end date given and Amazon prices can move.",
    "source": { "title": "BricksValue: Amazon Australia LEGO prices, checked 21 Dec", "url": "https://bricksvalue.com/au/lego-deals/amazon" },
    "found": "2026-12-21"
+  },
+  {
+   "id": "lego-au-dec-2026-boxing-week",
+   "title": "Marvel, Star Wars, Pokémon and F1 sets 20-30% off at LEGO.com Australia",
+   "store": "LEGO.com Australia",
+   "url": "https://www.lego.com/en-au/page/lego-offers-promotions",
+   "sets": [
+    { "n": "76354", "price": 479.99, "was": 599.99 },
+    { "n": "75446", "price": 183.99, "was": 229.99 },
+    { "n": "72152", "price": 239.99, "was": 299.99 },
+    { "n": "42224", "price": 183.99, "was": 229.99 },
+    { "n": "43023", "price": 119.99, "was": 149.99 },
+    { "n": "43018", "price": 239.99, "was": 299.99 },
+    { "n": "77243", "price": 27.99, "was": 39.99 },
+    { "n": "2000409", "price": 384.99, "was": 549.99 },
+    { "n": "71053", "price": 4.19, "was": 5.99 }
+   ],
+   "starts": "2026-12-24",
+   "ends": "2026-12-31",
+   "note": "Online at LEGO.com while stocks last; offer terms run 24-31 Dec.",
+   "source": { "title": "LEGO.com Australia offers page (checked 25 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
+   "found": "2026-12-25"
   }
  ]
 }
