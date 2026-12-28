@@ -444,6 +444,33 @@
    "note": "Online at LEGO.com while stocks last; offer terms run 24-31 Dec.",
    "source": { "title": "LEGO.com Australia offers page (checked 25 Dec)", "url": "https://www.lego.com/en-au/page/lego-offers-promotions" },
    "found": "2026-12-25"
+  },
+  {
+   "id": "target-boxing-day-2026-smart-play-yoda",
+   "title": "LEGO Star Wars Smart Play Yoda's Hut on special at Target",
+   "store": "Target Australia",
+   "url": "https://www.target.com.au/p/lego-star-wars-smart-play-yoda-s-hut-and-jedi-training-75422/72352151",
+   "sets": [
+    { "n": "75422", "price": 50, "was": 89 }
+   ],
+   "starts": "2026-12-26",
+   "note": "Part of Target's Boxing Day clearance, online while stocks last; no end date shown.",
+   "source": { "title": "OzBargain: Target Yoda's Hut deal (26 Dec)", "url": "https://www.ozbargain.com.au/node/990455" },
+   "found": "2026-12-28"
+  },
+  {
+   "id": "ag-certified-boxing-day-2026",
+   "title": "Holiday Express Train and Pokémon Red half price at AG LEGO Certified Stores",
+   "store": "AG LEGO Certified Stores",
+   "url": "https://lego.bricksmegastore.com/collections/boxing-day-sale",
+   "sets": [
+    { "n": "10361", "price": 99.99, "was": 199.99 },
+    { "n": "40868", "price": 64.99, "was": 129.99 }
+   ],
+   "starts": "2026-12-26",
+   "note": "Boxing Day sale, 50% off RRP, online while stocks last; delivery extra or free click and collect.",
+   "source": { "title": "OzBargain: AG LEGO Certified Stores Boxing Day sale (26 Dec)", "url": "https://www.ozbargain.com.au/node/990511" },
+   "found": "2026-12-28"
   }
  ]
 }
