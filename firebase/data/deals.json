@@ -471,6 +471,41 @@
    "note": "Boxing Day sale, 50% off RRP, online while stocks last; delivery extra or free click and collect.",
    "source": { "title": "OzBargain: AG LEGO Certified Stores Boxing Day sale (26 Dec)", "url": "https://www.ozbargain.com.au/node/990511" },
    "found": "2026-12-28"
+  },
+  {
+   "id": "ag-certified-boxing-day-2026-more",
+   "title": "Boxing Day sale: LEGO up to 50% off at AG LEGO Certified Stores",
+   "store": "AG LEGO Certified Stores",
+   "url": "https://lego.bricksmegastore.com/collections/boxing-day-sale",
+   "sets": [
+    { "n": "75446", "price": 114.99, "was": 229.99 },
+    { "n": "76476", "price": 419.99, "was": 699.99 },
+    { "n": "43018", "price": 179.99, "was": 299.99 },
+    { "n": "75459", "price": 149.99, "was": 249.99 },
+    { "n": "21370", "price": 137.99, "was": 229.99 },
+    { "n": "40884", "price": 19.99, "was": 39.99 },
+    { "n": "75422", "price": 49.99, "was": 99.99 },
+    { "n": "43026", "price": 89.99, "was": 149.99 },
+    { "n": "43023", "price": 89.99, "was": 149.99 },
+    { "n": "76474", "price": 89.99, "was": 149.99 },
+    { "n": "80120", "price": 53.99, "was": 89.99 },
+    { "n": "43033", "price": 23.99, "was": 39.99 },
+    { "n": "21067", "price": 349.99, "was": 499.99 },
+    { "n": "11386", "price": 244.99, "was": 349.99 },
+    { "n": "11384", "price": 160.99, "was": 229.99 },
+    { "n": "72150", "price": 83.99, "was": 119.99 },
+    { "n": "11510", "price": 69.99, "was": 99.99 },
+    { "n": "40820", "price": 69.99, "was": 99.99 },
+    { "n": "31390", "price": 34.99, "was": 49.99 },
+    { "n": "43293", "price": 41.99, "was": 59.99 },
+    { "n": "40802", "price": 27.99, "was": 39.99 },
+    { "n": "21375", "price": 519.99, "was": 649.99 },
+    { "n": "21373", "price": 399.99, "was": 499.99 }
+   ],
+   "starts": "2026-12-26",
+   "note": "A selection from the Boxing Day sale, online while stocks last. No end date shown, so prices can change.",
+   "source": { "title": "AG LEGO Certified Stores Boxing Day sale (checked 29 Dec)", "url": "https://lego.bricksmegastore.com/collections/boxing-day-sale" },
+   "found": "2026-12-29"
   }
  ]
 }
