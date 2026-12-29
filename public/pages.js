@@ -231,8 +231,16 @@
 
   /* On special (deals): approved on the Admin page and kept in Firestore meta/deals (readable by anyone).
      Shown on /deals (every live deal), in the Deals box on Home, as posts in the /blog feed, and on set pages (pricebox below).
-     A deal shows until the end of its end date, Sydney time. Prices are AUD (Australian stores). */
-  const sydToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' });
+     Each deal belongs to a country (none = Australia): visitors see their own country's deals, in its currency, until the
+     end of the end date there. /deals has buttons for the other countries. */
+  const DEAL_CC = { AU: ['Australia', 'A$', 'Australia/Sydney', 'AUD'], US: ['United States', 'US$', 'America/Los_Angeles', 'USD'], UK: ['United Kingdom', '£', 'Europe/London', 'GBP'], CA: ['Canada', 'CA$', 'America/Vancouver', 'CAD'], EU: ['Europe', '€', 'Europe/Berlin', 'EUR'] };
+  const ccOf = d => DEAL_CC[d && d.country] ? d.country : 'AU';
+  const saleField = cc => cc === 'AU' || !DEAL_CC[cc] ? 'sale' : 'sale' + cc;
+  // Your country: the price region picked in My collection, else the one for your currency, else 'world' (every country's deals).
+  const dealRegion = () => { const p = prefs(); if (p.region && (DEAL_CC[p.region] || p.region === 'world')) return p.region; const c = (sel && sel.value) || p.currency || detect(); return Object.keys(DEAL_CC).find(k => DEAL_CC[k][3] === c) || 'world'; };
+  // A plain $ for your own country's dollars, else A$, US$ or CA$.
+  const dealMoney = (v, cc) => (dealRegion() === cc ? DEAL_CC[cc][1].replace(/^[A-Z]+/, '') : DEAL_CC[cc][1]) + Number(v).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dealToday = (cc = 'AU') => new Date().toLocaleDateString('en-CA', { timeZone: DEAL_CC[cc][2] });
   const dealDay = d => { const t = Date.parse((d || '') + 'T00:00:00'); return isNaN(t) ? '' : new Date(t).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }); };
   {
     const all = $('dealsAll'), peek = $('dealsPeek'), feed = $('dealsFeed'), host = all || peek || feed;
@@ -240,13 +248,12 @@
       const [proj, key] = host.dataset.fb.split('|');
       const val = v => { if (!v) return null; if ('stringValue' in v) return v.stringValue; if ('integerValue' in v) return Number(v.integerValue); if ('doubleValue' in v) return Number(v.doubleValue); if ('booleanValue' in v) return v.booleanValue; if ('nullValue' in v) return null; if ('arrayValue' in v) return (v.arrayValue.values || []).map(val); if ('mapValue' in v) { const o = {}; for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = val(x); return o; } return null; };
       const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-      const A = v => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(v);
-      const priceRow = s => { const p = el('span', 'dprice'); p.append(el('b', '', A(s.price))); if (s.was > s.price) { p.append(el('s', '', A(s.was))); p.append(el('span', 'dtag', `${Math.round((1 - s.price / s.was) * 100)}% OFF`)); } return p; };
+      const priceRow = (s, d) => { const A = v => dealMoney(v, ccOf(d)); const p = el('span', 'dprice'); p.append(el('b', '', A(s.price))); if (s.was > s.price) { p.append(el('s', '', A(s.was))); p.append(el('span', 'dtag', `${Math.round((1 - s.price / s.was) * 100)}% OFF`)); } return p; };
       const setCard = (s, d, withStore) => {
         const c = el('div', 'tcard'), pic = el('a', 'tpic'); pic.href = s.path || '#';
         const img = document.createElement('img'); img.src = s.img || ''; img.alt = ''; img.loading = 'lazy'; img.width = 96; img.height = 72; pic.append(img);
         const body = el('div', 'cb'), nm = el('a', 'cn', s.name || s.n); nm.href = s.path || '#';
-        body.append(nm, el('span', 'cm', `${s.n.includes(':') ? s.n.split(':').slice(1).join(':') : s.n.replace(/-1$/, '')}${s.pieces ? ` · ${Number(s.pieces).toLocaleString('en-AU')} pcs` : ''}`), priceRow(s));
+        body.append(nm, el('span', 'cm', `${s.n.includes(':') ? s.n.split(':').slice(1).join(':') : s.n.replace(/-1$/, '')}${s.pieces ? ` · ${Number(s.pieces).toLocaleString('en-AU')} pcs` : ''}`), priceRow(s, d));
         if (withStore) body.append(el('span', 'dwhere', `${d.store}${d.ends ? ` · until ${dealDay(d.ends)}` : ''}`));
         c.append(pic, body); return c;
       };
@@ -256,13 +263,14 @@
       const pct = s => s.was > s.price ? Math.round((1 - s.price / s.was) * 100) : 0;
       // Matt's own words for a deal (Admin → Deals → Post text): a blank line starts a new paragraph.
       const postParas = t => String(t || '').split(/\n\s*\n/).map(x => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
-      const dealPosts = (feed, live, every, today) => {
-        const ended = every.filter(d => d.status === 'ended' && d.publishedAt && d.ends && d.ends < today && (d.sets || []).length);
+      const dealPosts = (feed, live, every) => {
+        const today = dealToday(), ended = every.filter(d => d.status === 'ended' && d.publishedAt && d.ends && d.ends < dealToday(ccOf(d)) && (d.sets || []).length);
         const posts = [...live, ...ended].sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
         if (!posts.length) return;
         const pubDay = d => new Date(d.publishedAt || Date.parse((d.found || today) + 'T00:00:00')).toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' });
         const longDay = ymd => new Date(Date.parse(ymd + 'T00:00:00')).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
         for (const d of posts) {
+          const A = v => dealMoney(v, ccOf(d));
           const over = d.status === 'ended', sets = d.sets.slice().sort((a, b) => pct(b) - pct(a)), lead = sets[0], top = pct(lead), day = pubDay(d), n = sets.length;
           const href = over ? '/deals' : `/deals#deal-${d.id}`;
           const art = el('article', `post dealpost${over ? ' over' : ''}`); art.dataset.date = day;
@@ -295,17 +303,26 @@
       fetch(`https://firestore.googleapis.com/v1/projects/${proj}/databases/(default)/documents/meta/deals?key=${key}&mask.fieldPaths=deals`)
         .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
         .then(j => {
-          const today = sydToday();
-          const every = Object.entries(val({ mapValue: { fields: (j.fields && j.fields.deals && j.fields.deals.mapValue.fields) || {} } }) || {}).map(([id, d]) => ({ ...d, id }));
-          const live = every.filter(d => d.status === 'live' && (!d.ends || d.ends >= today) && (!d.starts || d.starts <= today) && (d.sets || []).length)
+          const rg = dealRegion(), everyAll = Object.entries(val({ mapValue: { fields: (j.fields && j.fields.deals && j.fields.deals.mapValue.fields) || {} } }) || {}).map(([id, d]) => ({ ...d, id }));
+          const liveAll = everyAll.filter(d => d.status === 'live' && (!d.ends || d.ends >= dealToday(ccOf(d))) && (!d.starts || d.starts <= dealToday(ccOf(d))) && (d.sets || []).length)
             .sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
-          if (feed) try { dealPosts(feed, live, every, today); } catch (e) { console.warn('deal posts', e); }
+          const mine = d => rg === 'world' || ccOf(d) === rg, live = liveAll.filter(mine), every = everyAll.filter(mine);
+          if (feed) try { dealPosts(feed, live, every); } catch (e) { console.warn('deal posts', e); }
           if (all) {
-            all.textContent = '';
-            if (!live.length) { all.append(el('p', 'muted', 'No deals right now. Check back soon: we look for new specials a few times a week.')); return; }
-            for (const d of live) {
+            const h = decodeURIComponent(location.hash.slice(1)), linked = h && liveAll.find(d => `deal-${d.id}` === h);
+            const bar = el('nav', 'tagbar'); bar.setAttribute('aria-label', 'Country'); all.before(bar);
+            const paint = pick => {
+            bar.textContent = ''; all.textContent = '';
+            for (const k of [...Object.keys(DEAL_CC), 'world']) {
+              const c = k === 'world' ? liveAll.length : liveAll.filter(d => ccOf(d) === k).length;
+              const b = el('button', `tag${k === pick ? ' on' : ''}`, k === 'world' ? 'All countries ' : `${DEAL_CC[k][0]} `); b.type = 'button'; b.style.cursor = 'pointer'; b.style.fontFamily = 'inherit';
+              b.setAttribute('aria-pressed', String(k === pick)); b.append(el('span', '', String(c))); b.onclick = () => { paint(k); track('deals_country', { country: k }); }; bar.append(b);
+            }
+            const show = pick === 'world' ? liveAll : liveAll.filter(d => ccOf(d) === pick);
+            if (!show.length) { all.append(el('p', 'muted', `No deals${pick === 'world' ? '' : ` in ${pick === 'US' || pick === 'UK' ? 'the ' : ''}${DEAL_CC[pick][0]}`} right now. Check back soon: we look for new specials a few times a week.`)); return; }
+            for (const d of show) {
               const box = el('article', 'deal'), head = el('div', 'dealhead'), t = el('div'); box.id = `deal-${d.id}`;
-              t.append(el('p', 'dkick', d.store), el('h2', '', d.title));
+              t.append(el('p', 'dkick', pick === 'world' ? `${d.store} · ${DEAL_CC[ccOf(d)][0]}` : d.store), el('h2', '', d.title));
               head.append(t, el('span', 'dwhen', [d.ends ? `Until ${dealDay(d.ends)}` : '', d.found ? `checked ${dealDay(d.found)}` : ''].filter(Boolean).join(' · ')));
               const cards = el('div', 'tcards'); d.sets.forEach(s => cards.append(setCard(s, d, false)));
               { const own = postParas(d.post); if (own.length) { const w = el('div', 'dpost'); own.forEach(x => w.append(el('p', '', x))); box.append(head, w, cards); } else box.append(head, cards); }
@@ -315,9 +332,11 @@
               if (d.url) { const row = el('div', 'row'), a = el('a', 'btn primary', `See it at ${d.store} ↗`); a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cta = 'deal'; row.append(a); box.append(row); }
               all.append(box);
             }
+            };
+            paint(linked ? (rg === 'world' ? 'world' : ccOf(linked)) : rg);
             // Deal posts on /blog link to /deals#deal-<id>; the deals arrive after the page, so jump there now.
-            { const h = decodeURIComponent(location.hash.slice(1)), t = h && document.getElementById(h); if (t) t.scrollIntoView(); }
-            track('deals_view', { deals: live.length });
+            { const t = h && document.getElementById(h); if (t) t.scrollIntoView(); }
+            track('deals_view', { deals: live.length, country: rg });
           }
           if (peek) {
             const sets = live.flatMap(d => d.sets.map(s => ({ s, d })));
@@ -401,18 +420,24 @@
         rn.textContent = !rr ? 'No price yet.' : rr.manual ? `RRP set by BrickCollect${rwhen}` : `RRP: price on ${rr.src === 'LEGO' ? 'LEGO.com Australia' : `the ${rr.src} store`}${rwhen}`;
         rn.hidden = !rr && !store;
       }
-      // On special (a deal published on the Admin page): where, for how much and until when. Store prices stay in AUD.
-      const sl = $('saleLine'), sale = item.sale;
+      // On special (a deal published on the Admin page): where, for how much and until when,
+      // from a store in your region, in its own currency (Worldwide: Australian stores).
+      const sl = $('saleLine'), scc = DEAL_CC[rg] ? rg : 'AU', sale = item[saleField(scc)];
       if (sl) {
-        const ok = sale && sale.p > 0 && (!sale.ends || sale.ends >= sydToday());
+        const ok = sale && sale.p > 0 && (!sale.ends || sale.ends >= dealToday(scc));
         sl.hidden = !ok; sl.textContent = '';
         if (ok) {
-          const A = v => (c === 'AUD' ? '' : 'A') + new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(v);
+          const A = v => dealMoney(v, scc);
           const off = sale.was > sale.p ? Math.round((1 - sale.p / sale.was) * 100) : 0;
-          const b = document.createElement('b'); b.textContent = `On special at ${sale.store}: ${A(sale.p)}`;
-          sl.append(b, off ? ` (usually ${A(sale.was)}, ${off}% off)` : '', sale.ends ? ` until ${dealDay(sale.ends)}.` : '.', ' ');
-          if (sale.url) { const a = document.createElement('a'); a.href = sale.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cta = 'deal'; a.textContent = 'See the deal ↗'; sl.append(a); }
-          else { const a = document.createElement('a'); a.href = '/deals'; a.textContent = 'All deals'; sl.append(a); }
+          // The deal box: % off, price and store, end date, and a button to the store.
+          const mk = (t, cl, x) => { const e = document.createElement(t); if (cl) e.className = cl; e.textContent = x; return e; };
+          const info = mk('span', 'sinfo', ''), top = mk('span', 'sprice', '');
+          top.append(mk('b', '', A(sale.p))); if (off) top.append(mk('s', '', A(sale.was)), mk('span', 'dtag', `${off}% OFF`));
+          info.append(mk('span', 'skick', `On special at ${sale.store}`), top);
+          if (sale.ends) info.append(mk('span', 'send', `Until ${dealDay(sale.ends)}`));
+          const a = mk('a', 'btn primary', sale.url ? 'See the deal ↗' : 'All deals'); a.href = sale.url || '/deals'; a.dataset.cta = 'deal';
+          if (sale.url) { a.target = '_blank'; a.rel = 'sponsored noopener'; }
+          sl.append(info, a);
         }
       }
       $('priceCur').textContent = c !== 'AUD' && rates && rates.date ? `${c}, converted from AUD at ${fmtDay(rates.date)} rates` : '';

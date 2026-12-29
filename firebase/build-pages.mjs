@@ -561,9 +561,9 @@ ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(
 }
 
 /* ---------- /deals: Deals ---------- */
-write('./deals.html', shell({ path: '/deals', title: 'LEGO deals in Australia: sets on special now | BrickCollect', h1: '', crumbs: [['Deals', '/deals']],
-  desc: 'LEGO and brick sets on special at Australian stores right now: the special price, the usual price, how much you save and until when.',
-  body: `${slimHero('Deals', 'LEGO and brick sets on special at Australian stores right now.', ['Australian stores', 'Prices in AUD', 'Saving and end date shown'])}<p class="sub">Prices checked by BrickCollect; stores can change them or sell out, so check the price on the store’s page before you buy.</p>
+write('./deals.html', shell({ path: '/deals', title: 'LEGO deals: sets on special now in Australia, US, UK, Canada and Europe | BrickCollect', h1: '', crumbs: [['Deals', '/deals']],
+  desc: 'LEGO and brick sets on special right now at stores in Australia, the US, the UK, Canada and Europe: the special price, the usual price, how much you save and until when.',
+  body: `${slimHero('Deals', 'LEGO and brick sets on special right now at stores in your country.', ['Five regions', 'Prices in local currency', 'Saving and end date shown'])}<p class="sub">Prices checked by BrickCollect; stores can change them or sell out, so check the price on the store’s page before you buy.</p>
 <div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait" style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px">Loading the specials…</p></div>
 <p class="fine">Spotted a special we missed? Tell us on <a href="https://instagram.com/brickcollect.app" target="_blank" rel="noopener">Instagram</a>.</p>` }));
 

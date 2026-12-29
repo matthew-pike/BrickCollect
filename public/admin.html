@@ -208,7 +208,7 @@ tr.owner td{color:var(--muted)}
 
     <section class="box" id="dealBox" hidden>
       <h2>Deals</h2>
-      <p class="sub">Specials found by the deal scan (and any you add). Publish puts a deal on <a href="/deals" target="_blank">Deals</a>, the Blog and its set pages until its end date. Prices in AUD.</p>
+      <p class="sub">Specials found by the deal scan (and any you add). Publish puts a deal on <a href="/deals" target="_blank">Deals</a>, the Blog and its set pages until its end date, for visitors in that deal’s country. Prices are in that country’s currency.</p>
       <div class="tabs3" id="dealTabs"><button type="button" data-t="draft" aria-pressed="true">To approve</button><button type="button" data-t="live" aria-pressed="false">Live</button><button type="button" data-t="done" aria-pressed="false">Ended or skipped</button></div>
       <button class="dbtn" type="button" id="dealAdd" style="float:right">+ Add a deal</button>
       <div id="dealList"></div>
@@ -577,24 +577,27 @@ tr.owner td{color:var(--muted)}
 
 
   /* ---------- Deals: approve the deal scan's drafts (meta/deals), publish to the set pages (iteminfo items.<n>.sale) ---------- */
-  const DEAL_TODAY = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' });
+  // Each deal belongs to a country (none = Australia): its prices are in that currency and it ends at the end of the day there.
+  const DEAL_CC = { AU: ['Australia', 'A$', 'Australia/Sydney'], US: ['United States', 'US$', 'America/Los_Angeles'], CA: ['Canada', 'CA$', 'America/Vancouver'], UK: ['United Kingdom', '£', 'Europe/London'], EU: ['Europe (EU)', '€', 'Europe/Berlin'] };
+  const ccOf = d => DEAL_CC[d && d.country] ? d.country : 'AU';
+  const saleField = cc => cc === 'AU' ? 'sale' : 'sale' + cc;
+  const DEAL_TODAY = (cc = 'AU') => new Date().toLocaleDateString('en-CA', { timeZone: DEAL_CC[cc][2] });
   const dslug = s => String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
   const dbucket = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'b' + (h % 16); };
-  const aud = v => v == null ? '' : '$' + Number(v).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dmoney = (v, cc) => v == null ? '' : DEAL_CC[cc][1] + Number(v).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const dday = d => { const t = Date.parse((d || '') + 'T00:00:00'); return isNaN(t) ? '' : new Date(t).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }); };
   let deals = {}, dealTab = 'draft', dealEdit = null, dealMsg = {};
   const FP = (...p) => new firebase.firestore.FieldPath(...p);
   function dealRows() {
-    const today = DEAL_TODAY();
-    const st = d => d.status === 'live' && d.ends && d.ends < today ? 'ended' : d.status;
+    const st = d => d.status === 'live' && d.ends && d.ends < DEAL_TODAY(ccOf(d)) ? 'ended' : d.status;
     const all = Object.entries(deals).map(([id, d]) => ({ ...d, id, st: st(d) }));
     const pick = { draft: all.filter(d => d.st === 'draft'), live: all.filter(d => d.st === 'live'), done: all.filter(d => d.st === 'ended' || d.st === 'skipped') };
     pick.draft.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)); pick.live.sort((a, b) => (a.ends || '').localeCompare(b.ends || '')); pick.done.sort((a, b) => (b.endedAt || b.skippedAt || 0) - (a.endedAt || a.skippedAt || 0));
     return pick;
   }
-  function setLine(s) {
+  function setLine(s, cc) {
     const off = s.was && s.price ? Math.round((1 - s.price / s.was) * 100) : 0;
-    return `<li>${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<img alt="">'}<span class="nm"><a href="${esc(s.path || '#')}" target="_blank">${esc(s.name || s.n)}</a><small>${esc(s.n.replace(/-1$/, ''))}${s.pieces ? ` · ${fmt(s.pieces)} pcs` : ''}</small></span><span class="pr">${s.was ? `<s>${aud(s.was)}</s>` : ''}${aud(s.price)}${off > 0 ? `<b>${off}% off</b>` : ''}</span></li>`;
+    return `<li>${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<img alt="">'}<span class="nm"><a href="${esc(s.path || '#')}" target="_blank">${esc(s.name || s.n)}</a><small>${esc(s.n.replace(/-1$/, ''))}${s.pieces ? ` · ${fmt(s.pieces)} pcs` : ''}</small></span><span class="pr">${s.was ? `<s>${dmoney(s.was, cc)}</s>` : ''}${dmoney(s.price, cc)}${off > 0 ? `<b>${off}% off</b>` : ''}</span></li>`;
   }
   const postParas = t => String(t || '').split(/\n\s*\n/).map(x => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
   function dealForm(d) {
@@ -602,6 +605,7 @@ tr.owner td{color:var(--muted)}
     return `<div class="dform">
 <label class="w">Headline<input name="title" value="${esc(d.title || '')}" placeholder="Venator 34% off at Big W"></label>
 <label>Store<input name="store" value="${esc(d.store || '')}" placeholder="Big W"></label>
+<label>Country (sets the currency)<select name="country">${Object.entries(DEAL_CC).map(([k, v]) => `<option value="${k}"${k === ccOf(d) ? ' selected' : ''}>${v[0]} · ${v[1]}</option>`).join('')}</select></label>
 <label>Link to the deal<input name="url" value="${esc(d.url || '')}" placeholder="https://…"></label>
 <label>Starts<input name="starts" type="date" value="${esc(d.starts || '')}"></label>
 <label>Ends<input name="ends" type="date" value="${esc(d.ends || '')}"></label>
@@ -625,8 +629,8 @@ tr.owner td{color:var(--muted)}
       const acts = d.st === 'draft' ? `<button class="dbtn go" data-a="publish">Publish</button><button class="dbtn" data-a="edit">Edit</button><button class="dbtn no" data-a="skip">Skip</button>`
         : d.st === 'live' ? `<button class="dbtn" data-a="edit">Edit</button><button class="dbtn no" data-a="down">Take down</button>`
         : `<button class="dbtn" data-a="redraft">Back to To approve</button>`;
-      html += `<div class="deal" data-id="${esc(d.id)}"><h3>${esc(d.title)}</h3><p class="meta"><b>${esc(d.store)}</b>${when ? ' · ' + when : ''}</p>
-${editing ? dealForm(d) : `<ul>${(d.sets || []).map(setLine).join('')}</ul>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}${d.post ? `<div class="post">${postParas(d.post).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}`}
+      html += `<div class="deal" data-id="${esc(d.id)}"><h3>${esc(d.title)}</h3><p class="meta"><b>${esc(d.store)}</b> · ${DEAL_CC[ccOf(d)][0]}${when ? ' · ' + when : ''}</p>
+${editing ? dealForm(d) : `<ul>${(d.sets || []).map(s => setLine(s, ccOf(d))).join('')}</ul>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}${d.post ? `<div class="post">${postParas(d.post).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}`}
 <div class="acts">${editing ? `<button class="dbtn go" data-a="save">Save${d.st === 'live' ? ' (updates the set pages)' : ''}</button><button class="dbtn" data-a="cancel">Cancel</button>` : acts}${d.url ? `<a class="dbtn" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.store)} ↗</a>` : ''}${d.source && d.source.url ? `<a class="dbtn" href="${esc(d.source.url)}" target="_blank" rel="noopener" title="${esc(d.source.title || '')}">Where it was found ↗</a>` : ''}<span class="fine${/^Couldn/.test(m) ? ' warnc' : ''}" data-m>${esc(m)}</span></div></div>`;
     }
     box.innerHTML = html;
@@ -636,7 +640,7 @@ ${editing ? dealForm(d) : `<ul>${(d.sets || []).map(setLine).join('')}</ul>${d.n
     const v = k => (el.querySelector(`[name="${k}"]`).value || '').trim();
     const sets = [], bad = [];
     for (const line of v('sets').split('\n').map(l => l.trim()).filter(Boolean)) {
-      const [num, p, w] = line.split(/[\s,]+/); const price = Number(String(p || '').replace('$', '')), was = w ? Number(String(w).replace('$', '')) : null;
+      const [num, p, w] = line.split(/[\s,]+/); const price = Number(String(p || '').replace(/[^\d.]/g, '')), was = w ? Number(String(w).replace(/[^\d.]/g, '')) : null;
       let n = num; if (/^\d{3,7}$/.test(n)) n += '-1';
       const old = (base.sets || []).find(s => s.n === n);
       const c = names && names.get(n);
@@ -649,39 +653,39 @@ ${editing ? dealForm(d) : `<ul>${(d.sets || []).map(setLine).join('')}</ul>${d.n
     }
     if (bad.length) throw new Error(`check these lines (set number not found, or price missing): ${bad.join(' | ')}`);
     if (!sets.length) throw new Error('add at least one set');
-    const d = { title: v('title'), store: v('store'), url: v('url'), starts: v('starts'), ends: v('ends'), note: v('note'), post: v('post').replace(/\r/g, '').slice(0, 3000), sets };
+    const d = { title: v('title'), store: v('store'), country: v('country'), url: v('url'), starts: v('starts'), ends: v('ends'), note: v('note'), post: v('post').replace(/\r/g, '').slice(0, 3000), sets };
     if (!d.title || !d.store) throw new Error('headline and store are needed');
     if (d.url && !/^https:\/\//.test(d.url)) throw new Error('the link must start with https://');
     if (!d.ends) throw new Error('add an end date (deals come off the site after it)');
     return d;
   }
-  // Put a deal's prices on its set pages. A set already on special elsewhere keeps the cheaper live one.
+  // Put a deal's prices on its set pages. A set already on special elsewhere in the same country keeps the cheaper live one.
   async function putOnSets(id, d) {
-    const today = DEAL_TODAY(); let put = 0, kept = 0;
+    const cc = ccOf(d), f = saleField(cc), today = DEAL_TODAY(cc); let put = 0, kept = 0;
     for (const s of d.sets || []) {
       const ref = BC.fs.doc(`iteminfo/${dbucket(s.n)}`);
       await BC.fs.runTransaction(async tx => {
-        const snap = await tx.get(ref); const cur = snap.exists ? ((snap.data().items || {})[s.n] || {}).sale : null;
+        const snap = await tx.get(ref); const cur = snap.exists ? ((snap.data().items || {})[s.n] || {})[f] : null;
         if (cur && cur.id !== id && cur.ends >= today && cur.p <= s.price && deals[cur.id] && deals[cur.id].status === 'live') { kept++; return; }
-        tx.update(ref, FP('items', s.n, 'sale'), { p: s.price, was: s.was || null, store: d.store, url: d.url || '', ends: d.ends, id, at: Date.now() }); put++;
+        tx.update(ref, FP('items', s.n, f), { p: s.price, was: s.was || null, store: d.store, url: d.url || '', ends: d.ends, id, at: Date.now() }); put++;
       });
     }
     return { put, kept };
   }
   // Take a deal off its set pages. A set that's also in another live deal gets that deal's price (the cheapest) instead.
   async function takeOffSets(id, d) {
-    const today = DEAL_TODAY();
+    const cc = ccOf(d), f = saleField(cc), today = DEAL_TODAY(cc);
     for (const s of d.sets || []) {
       let next = null;
       for (const [oid, o] of Object.entries(deals)) {
-        if (oid === id || o.status !== 'live' || (o.ends && o.ends < today)) continue;
+        if (oid === id || o.status !== 'live' || ccOf(o) !== cc || (o.ends && o.ends < today)) continue;
         const x = (o.sets || []).find(y => y.n === s.n);
         if (x && (!next || x.price < next.p)) next = { p: x.price, was: x.was || null, store: o.store, url: o.url || '', ends: o.ends, id: oid, at: Date.now() };
       }
       const ref = BC.fs.doc(`iteminfo/${dbucket(s.n)}`);
       await BC.fs.runTransaction(async tx => {
-        const snap = await tx.get(ref); const cur = snap.exists ? ((snap.data().items || {})[s.n] || {}).sale : null;
-        if (cur && cur.id === id) tx.update(ref, FP('items', s.n, 'sale'), next || firebase.firestore.FieldValue.delete());
+        const snap = await tx.get(ref); const cur = snap.exists ? ((snap.data().items || {})[s.n] || {})[f] : null;
+        if (cur && cur.id === id) tx.update(ref, FP('items', s.n, f), next || firebase.firestore.FieldValue.delete());
       });
     }
   }
@@ -709,7 +713,7 @@ ${editing ? dealForm(d) : `<ul>${(d.sets || []).map(setLine).join('')}</ul>${d.n
         }
         if (a === 'save') {
           const nd = { ...d, ...readForm(card, d), endsGuess: false, edited: true };
-          if (d.status === 'live') { const gone = (d.sets || []).filter(s => !nd.sets.some(x => x.n === s.n)); if (gone.length) await takeOffSets(id, { sets: gone }); await putOnSets(id, nd); }
+          if (d.status === 'live') { const moved = ccOf(d) !== ccOf(nd), gone = (d.sets || []).filter(s => moved || !nd.sets.some(x => x.n === s.n)); if (gone.length) await takeOffSets(id, { country: ccOf(d), sets: gone }); await putOnSets(id, nd); }
           await putDeal(id, nd); dealEdit = null; dealMsg[id] = 'Saved.'; paintDeals(); return;
         }
         if (a === 'publish') {
