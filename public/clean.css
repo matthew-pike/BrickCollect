@@ -231,3 +231,13 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 .top .hmenu .hm-b{flex:none;margin:8px 0 0;padding:12px 0 0;border-top:1px solid var(--line);border-radius:0;background:none}.top .hmenu .hm-h{padding:0 0 2px;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
 .top .hmenu .hm-cur{min-height:44px;padding:0;font-size:15px;gap:12px}.top .hmenu .hm-cur>svg{width:18px;height:18px}.top .hmenu .hm-theme{min-height:42px;padding-left:0;padding-right:0;font-size:15px}
 .top .hmenu .hm-theme{gap:12px}.top .hmenu .hm-theme>svg{width:18px;height:18px;flex:none}
+/* Tighter page: less empty space above titles, between sections and before the footer */
+main:not(.wrap){padding-block:12px 26px}main.wrap>h1{margin-top:18px}.ab-hero.ab-hero{margin-top:4px!important;padding-top:12px!important}.titlerow.bricks-head{margin-top:17px}.titlerow.bricks-head+h2{margin-top:20px}h3.azh{margin:16px 0 8px}.hsec{margin-top:24px}
+.foot-site{margin-top:26px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}main+.foot-site,main~.foot-site{margin-top:0}
+.ab-hero{padding-bottom:8px!important}h2.ab-h{margin-top:22px}.ab-free{margin-top:18px}.wo-lead{margin-top:10px}.wo-faq{margin-top:24px}
+.timelinepage .timeline{padding-top:4px;padding-bottom:0}.tl-guides{margin-top:14px}.reportpage .insbody{padding-bottom:0}h2#minifigures,.about-set>h2{margin-top:24px}
+/* One light tint: cards and boxes sit on a soft cyan, the page and the tables stay white */
+:root{--tint:color-mix(in srgb,var(--accent) 6%,var(--panel));--tint-line:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.wg,.tile,.feat,.pricebox,.facts,.tl-detail,.tl-card:not(.on){background:var(--tint);border-color:var(--tint-line)!important}
+.track,.tl-card.on{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+a.wg:hover,.tile:hover,a.feat:hover,.tl-card:not(.on):hover{border-color:var(--accent)!important}
