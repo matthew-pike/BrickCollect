@@ -361,3 +361,4 @@ main[data-bv=list] .cards{grid-template-columns:1fr;gap:0}main[data-bv=list] .ca
 .hs-dots{display:flex!important;height:24px;box-sizing:border-box;margin:0;padding:0 6px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel)}.hs-nav .hs-dots button{width:12px;height:22px}.hs-dots button::before{width:6px;height:6px;border:1px solid var(--fg);background:none}.hs-dots button[aria-current]::before{background:var(--fg)}
 .hs-v{flex:none;font-size:58px;line-height:1;font-weight:700;letter-spacing:-.05em;margin-right:4px}@media (max-width:760px){.hs-v{font-size:44px}}
 .cardsview #tableScroll #rows>tr>.c-num{overflow-wrap:anywhere}.cardsview #tableScroll #rows .c-num .numsub{display:inline;white-space:normal}
+@media (max-width:640px){.titlerow.bricks-head.home-head.home-head.home-head>h1{font-size:24px!important}}
