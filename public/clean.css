@@ -257,3 +257,6 @@ a.wg:hover,.tile:hover,a.feat:hover,.tl-card:not(.on):hover{border-color:var(--a
 @media (max-height:690px){.top .hmenu nav a:not(.hm-signin),.top .hmenu .hm-theme,.top .hmenu .hm-cur{min-height:31px;padding-top:2px;padding-bottom:2px}.hm-top b{font-size:18px}}@media (max-height:690px) and (max-width:1179px){.top .hmenu nav a:not(.hm-signin),.top .hmenu .hm-theme,.top .hmenu .hm-cur{min-height:36px}}
 /* Orders: the same light grey heading as the other tables */
 #oHead#oHead th{background:color-mix(in srgb,var(--fg) 6%,var(--panel));border-left:0;border-right:0}
+/* Market and store search row: flat, no box or shadow; the store's three figures as plain text */
+.tools.tools{padding:10px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--bg)}.tools .count{gap:16px}.tools .pill{padding:0;border:0;background:none}
+.store #mcHead{height:38px!important}.store #cartSlot{margin-left:auto}@media (max-width:1180px){.store .chips{order:5;flex-basis:100%}}
