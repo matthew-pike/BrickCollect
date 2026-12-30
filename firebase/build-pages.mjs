@@ -450,7 +450,7 @@ const TL_TEXT = {
   'indiana-jones': ['Indiana Jones movies in chronological order', 'Temple of Doom was the second film made, but its story comes first.'],
   ninjago: ['Ninjago seasons in order', 'Every season from the pilot episodes to Dragons Rising.'],
   bionicle: ['The Bionicle story in order', 'The 2004 and 2005 waves are flashbacks, so they come first.'],
-  'blade-runner': ['Blade Runner movies in order', 'Two films, set thirty years apart.'],
+  'blade-runner': ['Blade Runner movies and shows in order', 'Two films and the 2026 series, spread across eighty years of the same Los Angeles.'],
   terminator: ['Terminator movies in order', 'The first two films, then the later sequels, which each tell their own version of what comes next.'],
   tron: ['Tron movies and shows in chronological order', 'Tron: Uprising came out after Tron: Legacy, but its story happens before it.'],
   dune: ['Dune movies and shows in chronological order', 'Dune: Prophecy is set about 10,000 years before Paul Atreides arrives on Arrakis.'],
@@ -475,7 +475,7 @@ const MCU = [['Captain America: The First Avenger', 2011, '1943–45'], ['Captai
     write(`.${tlPath(f)}.html`, shell({ path: tlPath(f), title: `${h}${all ? ', with LEGO sets' : ''} | BrickCollect`, h1: '', crumbs: [['Timeline', '/timeline'], [f.name, tlPath(f)]],
       desc: `${h}: ${names.slice(0, 4).map(x => x.t).join(', ')} and more. ${names.length} titles${byYear ? '' : ' in story or release order'}${all ? `, with the ${fmt(all)} brick sets that go with them` : ''}.`,
       head: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
-      body: `<div class="titlerow bricks-head"><h1>${esc(h)}</h1><a class="btn primary" href="${app()}">See which sets you own</a></div>
+      body: `<div class="titlerow bricks-head"><h1>${esc(h)}</h1><a class="wo-back" href="${app()}" title="Back to the Timeline" aria-label="Back to the ${esc(f.name)} timeline"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h3.5M9.5 17h5M18.5 17H22"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M7.5 15v-2.5M16.5 15v-2.5"/><rect x="3.5" y="5" width="8" height="7" rx="1.5"/><rect x="13" y="5" width="8" height="7" rx="1.5"/></svg></a></div>
 <nav class="wo-tabs" aria-label="Franchises">${TL.TIMELINES.map(g => `<a href="${tlPath(g)}"${g === f ? ' aria-current="page"' : ''}>${esc(g.name)}</a>`).join('')}</nav>
 <p class="wo-lead">${esc(lead)}</p>${list}${faq}` }));
   }

@@ -196,3 +196,4 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 .searchpage .sumline:not([hidden]){display:flex!important}
 /* Timeline: cards and the line that joins them share one grey and one thickness */
 .tl-strip li::before{height:1px;top:20px;background:var(--line-2)}.tl-card:not(.on):not(:hover){border-color:var(--line-2)}.tl-card.none .tl-era{box-shadow:inset 0 0 0 1px var(--line-2)}
+.wo-back{display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:center;width:38px;height:38px;border:1px solid color-mix(in srgb,var(--accent) 42%,var(--panel));border-radius:7px;color:var(--accent)}.wo-back:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}.titlerow:has(.wo-back){flex-wrap:nowrap}
