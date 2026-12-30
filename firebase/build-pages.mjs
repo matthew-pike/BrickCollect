@@ -295,6 +295,44 @@ function figTotal(figs) {
   return `<div class="figtotal" id="figTotal" data-count="${all}"><p class="ftl" id="figTotalLine">${line}</p><p class="fine" id="figNote"><span id="figNoteWhere">Minifigure values: average of the last 6 months’ sales on BrickLink, from sellers in Australia where there are any, otherwise worldwide.</span><span id="figNoteMore"${priced < all ? '' : ' hidden'}> Minifigures get a price once a collector owns or wants them.</span></p></div>`;
 }
 
+/* ---------- "About this set": facts worked out from BrickCollect's own data, different on every page ----------
+   Theme size rank, sets that year, price per piece against the theme, and BrickLink value against RRP.
+   Only facts the data supports: a sentence is left out when its numbers are missing. */
+const byTheme = new Map();
+for (const x of sets) { const k = `${x.brand}|${x.theme}`; if (!byTheme.has(k)) byTheme.set(k, []); byTheme.get(k).push(x); }
+const themeStats = new Map();
+const median = a => { if (!a.length) return null; const b = [...a].sort((p, q) => p - q), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+for (const [k, list] of byTheme) {
+  const bySize = list.filter(y => y.pieces > 0).sort((a, b) => b.pieces - a.pieces);
+  const ppp = list.map(y => { const r = rrpOf(shared.get(y.n) || {}).rrp; return r > 0 && y.pieces > 0 ? r / y.pieces : null; }).filter(v => v != null);
+  themeStats.set(k, { rank: new Map(bySize.map((y, i) => [y, i + 1])), sized: bySize.length, ppp: ppp.length >= 5 ? median(ppp) : null });
+}
+const ord = n => { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')); };
+const cents = v => v >= 1 ? aud(v) : `${Math.round(v * 100)}¢`;
+// A set counts as thin when it has no pieces and no price at all: kept for collectors, but out of Google (noindex, no sitemap).
+const thinSet = x => { const p = priceOf(x); return !(x.pieces > 0) && p.rrp == null && p.new == null && p.used == null; };
+function aboutSet(x, num) {
+  const k = `${x.brand}|${x.theme}`, list = byTheme.get(k) || [], st = themeStats.get(k) || {}, p = priceOf(x);
+  const tname = x.brand === 'LEGO' ? `LEGO ${x.theme}` : `${x.brand} ${x.theme}`;
+  const out = [];
+  if (x.year) {
+    const same = list.filter(y => y.year === x.year).length;
+    out.push(`${esc(x.name)} came out in ${x.year}${same > 1 ? `, one of ${fmt(same)} ${esc(tname)} sets released that year` : ''}.`);
+  }
+  const r = st.rank && st.rank.get(x);
+  if (r && st.sized >= 5) out.push(r <= 10 ? `With ${fmt(x.pieces)} pieces it is the ${r === 1 ? '' : ord(r) + ' '}largest of the ${fmt(st.sized)} ${esc(tname)} sets in BrickCollect.` : `With ${fmt(x.pieces)} pieces it is larger than ${Math.round((st.sized - r) / st.sized * 100)}% of the ${fmt(st.sized)} ${esc(tname)} sets in BrickCollect.`);
+  if (p.rrp > 0 && x.pieces > 0) {
+    const v = p.rrp / x.pieces;
+    out.push(`At its RRP of ${aud(p.rrp)} it works out at ${cents(v)} a piece${st.ppp ? `, ${Math.abs(v - st.ppp) / st.ppp < 0.05 ? 'about the same as' : v < st.ppp ? 'less than' : 'more than'} the ${esc(tname)} median of ${cents(st.ppp)}` : ''}.`);
+  }
+  if (x.brand === 'LEGO' && p.rrp > 0 && p.new > 0) {
+    const d = Math.round((p.new / p.rrp - 1) * 100);
+    out.push(Math.abs(d) < 3 ? `New copies sell on BrickLink for about its RRP.` : `New copies sell on BrickLink for about ${Math.abs(d)}% ${d > 0 ? 'more' : 'less'} than its RRP.`);
+  }
+  if (x.figs && x.figs.length) out.push(`It comes with ${figCount(x.figs)} minifigure${figCount(x.figs) === 1 ? ', listed below with its own value' : 's, listed below with their own values'}.`);
+  return out.length >= 2 ? `<section class="about-set"><h2>About this set</h2><p>${out.join(' ')}</p></section>` : '';
+}
+
 for (const x of sets) {
   const num = shownNum(x), ret = retState(x), buy = buyHref(x);
   const blNum = (shared.get(x.n) || {}).bl || (x.brand === 'LEGO' ? (bl.sets[x.n] || x.n) : '');
@@ -332,6 +370,7 @@ ${priceBox(x, blNum)}
 ${links ? `<div class="row links">${links}</div>` : ''}
 </div>
 </div>
+${aboutSet(x, num)}
 ${figs.length ? `<h2 id="minifigures">Minifigures in this set (${figCount(figs)})</h2>
 ${figTotal(figs)}
 <div class="figs" id="figVals">${figs.map(f => `<button type="button" class="fig" data-n="${esc(f.n)}"${f.q > 1 ? ` data-q="${f.q}"` : ''}${(shared.get(f.n) || {}).bl || bl.figs[f.n] ? ` data-bl="${esc((shared.get(f.n) || {}).bl || bl.figs[f.n])}"` : ''} data-zoom="${esc(figImg(f))}" data-cap="${esc(f.name)}" data-meta="${esc(bl.figs[f.n] || f.n)}" title="See a larger picture">${f.q > 1 ? `<span class="fq" title="${f.q} of this minifigure in the set">×${f.q}</span>` : ''}<img src="${esc(figImg(f))}" alt="" loading="lazy" width="160" height="160"><span class="cn">${esc(f.name)}</span><span class="cm">${esc(bl.figs[f.n] || f.n)}</span>${figVal(f)}</button>`).join('')}</div>` : ''}
@@ -346,7 +385,7 @@ ${near.length ? `<section class="hsec"><div class="hhead"><h2>More ${esc(x.sub |
     title: `${label} ${x.name}${x.year ? ` (${x.year})` : ''} | BrickCollect`,
     desc, h1: esc(x.name),
     crumbs: [['All sets', '/sets'], [groupName(x), groupPath(x)], [`${num} ${x.name}`, x.path]],
-    body,
+    body, ...(thinSet(x) ? { robots: 'noindex' } : {}),
   }));
 }
 
@@ -855,7 +894,7 @@ write('./404.html', shell({ path: '/404', title: 'Page not found · BrickCollect
 /* ---------- sitemaps ---------- */
 const urlset = paths => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
 write('./sitemap-pages.xml', urlset(['/', '/collection', '/sets', '/deals', '/market', '/about', '/getting-started', '/privacy', '/whats-new', ...(UPDATES.length ? ['/blog', ...UPDATES.map(u => u.path), ...NEWS.map(a => a.path), ...[...TAGS.values()].map(t => tagPath(t.name))] : []), ...[...legoThemes.keys()].map(themePath), ...[...brands.keys()].map(brandPath)]));
-write('./sitemap-sets.xml', urlset(sets.map(x => x.path)));
+write('./sitemap-sets.xml', urlset(sets.filter(x => !thinSet(x)).map(x => x.path)));
 const day = now.toISOString().slice(0, 10);
 write('./sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE}/sitemap-pages.xml</loc><lastmod>${day}</lastmod></sitemap>\n  <sitemap><loc>${SITE}/sitemap-sets.xml</loc><lastmod>${day}</lastmod></sitemap>\n</sitemapindex>\n`);
 
