@@ -249,3 +249,11 @@ a.wg:hover,.tile:hover,a.feat:hover,.tl-card:not(.on):hover{border-color:var(--a
 @media (max-width:1000px){.reportpage .insgrid.three{grid-template-columns:1fr 1fr}.reportpage .insgrid.three>:last-child{grid-column:1/-1}}
 @media (max-width:640px){.reportpage .insgrid.three{grid-template-columns:1fr}#insBrandList{max-height:none}.wg[data-wg=brands]{column-gap:16px}.wg-br{font-size:12.5px}.wg-br>span{grid-template-columns:minmax(0,1fr) auto 74px;gap:8px}}
 .wg-br:not(:has(b+b))>span{grid-template-columns:minmax(0,1fr) auto}
+/* Menu fits without scrolling: tighter rows on computers, two links across on phones and tablets */
+.top .hmenu nav{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}.hm-top{margin-bottom:2px}
+.top .hmenu nav a,.top .hmenu .hm-theme,.top .hmenu .hm-cur{min-height:34px;padding-top:4px;padding-bottom:4px}.top .hmenu nav a.hm-signin{min-height:38px;margin-bottom:4px}
+.top .hmenu .hm-b{margin-top:5px;padding-top:7px}.top .hmenu .hm-h{padding-bottom:0}
+@media (max-width:1179px){.top .hmenu nav a,.top .hmenu .hm-theme,.top .hmenu .hm-cur{min-height:40px}.top .hmenu .hm-b:not(.hm-set){display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.top .hmenu .hm-b>.hm-h{grid-column:1/-1}.top .hmenu nav a{gap:10px;white-space:nowrap}}
+@media (max-height:690px){.top .hmenu nav a:not(.hm-signin),.top .hmenu .hm-theme,.top .hmenu .hm-cur{min-height:31px;padding-top:2px;padding-bottom:2px}.hm-top b{font-size:18px}}@media (max-height:690px) and (max-width:1179px){.top .hmenu nav a:not(.hm-signin),.top .hmenu .hm-theme,.top .hmenu .hm-cur{min-height:36px}}
+/* Orders: the same light grey heading as the other tables */
+#oHead#oHead th{background:color-mix(in srgb,var(--fg) 6%,var(--panel));border-left:0;border-right:0}
