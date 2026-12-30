@@ -126,7 +126,7 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 @media (max-width:640px){.brandrow{grid-auto-columns:158px!important}.brandrow .ttile .cn{font-size:13.5px}}
 .ticks{display:flex;gap:18px}.tcard.on .tick:not(.on){color:var(--muted);font-weight:400}
 /* Search: an icon that opens into the full bar when clicked. Stays open while it has focus or holds a search. */
-.top .search{flex:0 1 auto;width:min(460px,40vw);max-width:none;margin:0 0 0 auto;transition:width .22s ease}.top .top-actions{margin-left:0}
+.top .search{flex:0 1 auto;width:min(460px,40vw);max-width:none;margin:0 0 0 auto}.top .search:focus-within{transition:width .22s ease}.top .top-actions{margin-left:0}
 .top .search:not(:focus-within):has(input:placeholder-shown){flex:none;width:38px}
 .top .search:not(:focus-within):has(input:placeholder-shown) input{width:38px;height:38px;padding:0;background:none;cursor:pointer}
 .top .search:not(:focus-within):has(input:placeholder-shown) input::placeholder{color:transparent}
@@ -192,3 +192,5 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 /* Timeline cards without sets: solid like the rest, with an outlined date and no progress bar */
 .tl-card.none,.tl-card.none *{opacity:1!important}.tl-card.none .tl-era{background:var(--panel);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line-2)}.tl-card.none .tl-bar{visibility:hidden}.tl-card.none b{color:var(--fg)}.tl-card.none .tl-count{color:var(--muted)}
 .wo-lead,.wo p,.wo-faq p{max-width:none}
+.searchpage :is(#welcome,#importBtn,#sumLink,#selAll,#unselAll,#saveNudge),.searchpage .menuwrap:has(#exportMenuBtn){display:none!important}
+.searchpage .sumline:not([hidden]){display:flex!important}

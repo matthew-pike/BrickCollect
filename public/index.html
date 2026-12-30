@@ -1454,6 +1454,14 @@ if (!WANT_PAGE && !REPORT_PAGE && !/^\/timeline/.test(location.pathname)) {
 }
 // /timeline: films and shows in story order, and the sets from each one.
 const TIMELINE_PAGE = /^\/timeline(\.html)?\/?$/.test(location.pathname), SUB_PAGE = REPORT_PAGE || TIMELINE_PAGE;
+// /search?q=…: results from the whole catalog. My collection only ever shows your own.
+const SEARCH_PAGE = /^\/search(\.html)?\/?$/.test(location.pathname), GUEST_PAGE = SUB_PAGE || SEARCH_PAGE; // GUEST_PAGE: its view isn't saved as My collection's
+if (SEARCH_PAGE) {
+  document.body.classList.add('searchpage'); document.title = 'Search · BrickCollect';
+  listView = 'all'; kind = new URLSearchParams(location.search).get('kind') === 'figs' ? 'figs' : 'sets'; focus = null; sort = { key: 'match', dir: 'asc' };
+  $('sortSel')?.add(new Option('Best match', 'match:asc'), 0);
+  document.querySelector('.pagehead .pg-h1').textContent = 'Search';
+}
 if (TIMELINE_PAGE) {
   document.body.classList.add('timelinepage'); document.title = 'Timeline: movies and shows in story order, with their LEGO sets | BrickCollect';
   listView = 'all'; kind = 'sets'; focus = null;
@@ -1998,7 +2006,7 @@ function valueOne(i, c) {
 //   items = shared prices, BrickLink numbers, retired status · subthemes = subthemes, tags, Film / Series
 //   sets = other brands' sets · sync = Sync Prices · usage = Admin page
 const can = p => !!db && !!uid && (role === 'super' || perms?.[role]?.[p] === true);
-function savePrefs() { lsSet('bc-prefs', { kind: SUB_PAGE ? homeKind : kind, sort: WANT_PAGE || SUB_PAGE ? homeSort : sort, wantSort: WANT_PAGE ? sort : prefs.wantSort, focus: SUB_PAGE ? homeFocus : focus, listView: WANT_PAGE || SUB_PAGE ? (['sale', 'sold', 'wanted'].includes(homeView) ? 'all' : homeView) : listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
+function savePrefs() { lsSet('bc-prefs', { kind: GUEST_PAGE ? homeKind : kind, sort: WANT_PAGE || GUEST_PAGE ? homeSort : sort, wantSort: WANT_PAGE ? sort : prefs.wantSort, focus: GUEST_PAGE ? homeFocus : focus, listView: WANT_PAGE || GUEST_PAGE ? (['sale', 'sold', 'wanted'].includes(homeView) ? 'all' : homeView) : listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
 
 /* ---------- buy links (affiliate links when set up) ----------
    Each brand has a link template; {num} is the set number (75192 for LEGO 75192-1) and {name} the set name.
@@ -2363,6 +2371,7 @@ function tlMatches(fr, e, s) {
   return false;
 }
 function tlSetsFor(fr, e) { return CAT.sets.filter(s => tlMatches(fr, e, s)); }
+let searchReady = false; // the address follows the search box once ?q= has been read
 function renderTimeline() {
   const el = $('timeline'), fr = TIMELINES.find(f => f.id === tlId) || TIMELINES[0];
   const f0 = scopedFor('sets') && !tlFilter; // Filters on: only the films and shows with matching sets
@@ -2496,7 +2505,7 @@ function render() {
   paintSortSel();
   if (!CAT) return;
   $('tabSets').setAttribute('aria-selected', !tlOpen && kind === 'sets');
-  $('tabFigs').setAttribute('aria-selected', !tlOpen && kind === 'figs' && !showIn()); $('tabIn').setAttribute('aria-selected', !tlOpen && showIn()); $('tabIn').hidden = !CAT.sets.some(setHeld); $('tabIn').title = WANT_PAGE ? 'Minifigures that come with the sets on your Wanted list' : 'Minifigures that came in the sets you own. They’re already counted in your sets’ value.'; document.body.classList.toggle('insets', showIn());
+  $('tabFigs').setAttribute('aria-selected', !tlOpen && kind === 'figs' && !showIn()); $('tabIn').setAttribute('aria-selected', !tlOpen && showIn()); $('tabIn').hidden = SEARCH_PAGE || !CAT.sets.some(setHeld); $('tabIn').title = WANT_PAGE ? 'Minifigures that come with the sets on your Wanted list' : 'Minifigures that came in the sets you own. They’re already counted in your sets’ value.'; document.body.classList.toggle('insets', showIn());
   $('tabTl').setAttribute('aria-selected', tlOpen);
   document.querySelector('.pills').hidden = tlOpen; document.querySelector('.pills + .tip')?.toggleAttribute('hidden', tlOpen);
   $('regionLabel').textContent = LOCS[priceRegion()].replace(' (EU)', '').replace('United States', 'US').replace('United Kingdom', 'UK');
@@ -2505,15 +2514,15 @@ function render() {
     const any = n > 0 || !!$('q').value.trim() || !!focus || !!tlFilter; const r = $('fiReset'); r.disabled = !any; r.classList.toggle('on', any); $('fiClearM').hidden = $('fiClearS').hidden = !any; }
   const list = kind === 'sets' ? CAT.sets : CAT.figs;
   const isScoped = scoped();
-  const inTab = showIn(), scope = inTab ? list.filter(x => inOwnSets(x) && (!isScoped || inScope(x))) : isScoped ? list.filter(inScope) : list.filter(kind === 'figs' && !WANT_PAGE ? owned : has);
+  const inTab = showIn(), scope = inTab ? list.filter(x => inOwnSets(x) && (!isScoped || inScope(x))) : isScoped ? list.filter(inScope) : SEARCH_PAGE ? [] : list.filter(kind === 'figs' && !WANT_PAGE ? owned : has);
   const ownedIn = inTab ? scope : scope.filter(owned), hasIn = scope.filter(has), needed = scope.filter(x => !has(x));
   const ownSets = CAT.sets.filter(owned).length, ownFigs = CAT.figs.filter(has).length;
-  $('cSets').textContent = (scopedFor('sets') ? CAT.sets.filter(x => inScope(x) && (!WANT_PAGE || wanted(x) && !has(x))).length : CAT.sets.filter(x => WANT_PAGE ? wanted(x) : has(x)).length).toLocaleString();
+  $('cSets').textContent = (scopedFor('sets') ? CAT.sets.filter(x => inScope(x) && (!WANT_PAGE || wanted(x) && !has(x))).length : SEARCH_PAGE ? 0 : CAT.sets.filter(x => WANT_PAGE ? wanted(x) : has(x)).length).toLocaleString();
   let focusSet = focus ? CAT.sets.find(x => x.n === focus) : null;
   // A selected set stays selected whether or not you own it (only filters that hide it clear the selection).
   if (focus && (!focusSet || (scopedFor('sets') && !inScope(focusSet)))) { focus = null; savePrefs(); return render(); }
   const inFocus = focusSet ? CAT.figs.filter(f => f.sets.has(focus)) : [], focusFigs = inFocus.reduce((t, f) => t + (f.qIn.get(focus) || 1), 0); // counts each copy (two Stormtroopers = 2)
-  $('cFigs').textContent = (focusSet ? inFocus.length : scopedFor('figs') ? CAT.figs.filter(x => inScope(x) && (!WANT_PAGE || wanted(x) && !has(x))).length : WANT_PAGE ? CAT.figs.filter(wanted).length : figsAlone()).toLocaleString();
+  $('cFigs').textContent = (focusSet ? inFocus.length : scopedFor('figs') ? CAT.figs.filter(x => inScope(x) && (!WANT_PAGE || wanted(x) && !has(x))).length : SEARCH_PAGE ? 0 : WANT_PAGE ? CAT.figs.filter(wanted).length : figsAlone()).toLocaleString();
   $('cIn').textContent = (scopedFor('sets') && !focus ? CAT.figs.filter(x => inOwnSets(x) && inScope(x)).length : figsInSets()).toLocaleString();
   const retBar = !focusSet && !(tlFilter && !tlOpen) && !!fi.ret.value && !tlOpen;
   const fb = $('focusbar'); fb.hidden = !focusSet && !(tlFilter && !tlOpen) && !retBar;
@@ -2575,7 +2584,12 @@ function render() {
   if (WANT_PAGE) paintWantStats(isScoped ? list.filter(inScope) : list, isScoped, noun, sum, nm, list);
 
   // My collection's one summary line (the full figures are on /reports).
-  if (!WANT_PAGE && !SUB_PAGE) {
+  if (SEARCH_PAGE) {
+    const q = $('q').value.trim(), n = v => v.toLocaleString(), c = [CAT.sets.filter(x => isScoped && inScope(x)).length, CAT.figs.filter(x => scopedFor('figs') && inScope(x)).length];
+    document.querySelector('.pagehead .pg-h1').textContent = q ? `Results for “${q}”` : 'Search'; document.title = `${q ? `${q}: search` : 'Search'} · BrickCollect`;
+    $('sumLine').hidden = !isScoped; $('sumText').innerHTML = `<b>${n(c[0])}</b> set${c[0] === 1 ? '' : 's'} · <b>${n(c[1])}</b> minifigure${c[1] === 1 ? '' : 's'}`;
+    const u = q ? `?q=${encodeURIComponent(q)}${kind === 'figs' ? '&kind=figs' : ''}` : ''; if (searchReady && location.search !== u) history.replaceState(null, '', location.pathname + u);
+  } else if (!WANT_PAGE && !SUB_PAGE) {
     const n = v => v.toLocaleString(), show = !tlOpen && (hasIn.length || isScoped);
     $('sumLine').hidden = !show;
     if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : (() => { const one = (v, w) => `<b>${n(v)}</b> ${w}${v === 1 ? '' : 's'}`; return `${one(ownSets, 'set')} · ${one(figsAlone(), 'minifigure')}${figsInSets() ? ` · <span title="Minifigures that came in your sets, counting each copy"><b>${n(figsInSets())}</b> in sets</span>` : ''}`; })();
@@ -2605,6 +2619,8 @@ function render() {
     const r = typeof A === 'number' && typeof B === 'number' ? A - B : String(A).localeCompare(String(B), undefined, { numeric: true });
     return sort.dir === 'asc' ? r : -r;
   });
+  // Best match: an exact number, then number and name matches; Gear and Books after real sets; newest first.
+  if (sort.key === 'match') { const q = $('q').value.trim().toLowerCase(), r = new Map(rows.map(x => [x, (q ? sgScore(x, q) ?? 4 : 4) + (/^(Gear|Books)$/.test(x.theme) ? 10 : 0)])); rows.sort((a, b) => r.get(a) - r.get(b) || (b.year || 0) - (a.year || 0) || (b.pieces || 0) - (a.pieces || 0)); }
   if (fi.ret.value === 'S' && kind === 'sets') { const ex = x => Date.parse((shared.get(x.n) || {}).exit || '') || Infinity; rows.sort((a, b) => ex(a) - ex(b)); }
 
   const tipOf = c => c.tip ? `<button type="button" class="tip" data-tip="${esc(c.tip)}" aria-label="What is this?">i</button>` : '';
@@ -2710,8 +2726,9 @@ function render() {
   const empty = $('empty');
   // A first-time visitor with nothing ticked: hide the empty stat cards and selling box, and shorten
   // Getting started on phones, so "Tick the sets you own" and the popular sets are near the top.
-  document.body.classList.toggle('fresh', !showRows && ![...mine.values()].some(v => v && (v.owned || v.wanted || (Array.isArray(v.sold) && v.sold.length))));
-  if (!showRows) {
+  document.body.classList.toggle('fresh', !SEARCH_PAGE && !showRows && ![...mine.values()].some(v => v && (v.owned || v.wanted || (Array.isArray(v.sold) && v.sold.length))));
+  if (SEARCH_PAGE && !isScoped) { empty.hidden = false; empty.innerHTML = '<h3>What are you looking for?</h3><p>Type a name, set number, subtheme or tag in the search box, or open Filters. You can paste several set numbers at once.</p>'; }
+  else if (!showRows) {
     empty.hidden = false;
     const pop = ['Star Wars', 'Technic', 'Harry Potter', 'Icons', 'Ideas', 'Ninjago'].filter(t => [...fi.theme.options].some(o => o.value === t));
     const otherBrands = [...new Set(CAT.sets.filter(x => x.extra).map(x => x.brand))].sort();
@@ -2950,7 +2967,7 @@ document.addEventListener('change', e => {
     if (el === fi.theme && el.value) track('pick_theme', { theme: el.value }); }
   Object.values(fi).forEach(s => s.classList.toggle('set-on', s.value !== '' && s.value !== 'all'));
 });
-let qT, qTrackT; $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { if (kind === 'sets') focus = null; limit = PAGE; render(); }, 150);
+let qT, qTrackT; $('q').addEventListener('input', () => { clearTimeout(qT); if (SEARCH_PAGE) qT = setTimeout(() => { if (kind === 'sets') focus = null; limit = PAGE; render(); }, 150);
   // Count a search once the person stops typing (what people look for, to improve the catalog).
   clearTimeout(qTrackT); qTrackT = setTimeout(() => { const q = $('q').value.trim(); if (q.length >= 2) track('search', { search_term: q.slice(0, 60), results: $('rows') ? $('rows').rows.length : undefined }); }, 1500); });
 $('more').onclick = () => { limit += PAGE; render(); };
@@ -2994,12 +3011,12 @@ function sgMove(d) { if (sg.el.hidden) return; const n = sg.items.length + 1; sg
   if (sg.i >= 0) { $('q').setAttribute('aria-activedescendant', 'sg' + sg.i); lis[sg.i].scrollIntoView({ block: 'nearest' }); } else $('q').removeAttribute('aria-activedescendant'); }
 function sgPick(i) {
   const it = sg.items[i]; if (!it) return; sgClose(); clearTimeout(qT);
-  if (it.t === 'all') { track('search_suggest', { pick: 'all' }); if (SUB_PAGE) { location.href = `/collection?q=${encodeURIComponent($('q').value.trim())}`; return; } clearFilters(); if (kind === 'sets') focus = null; limit = PAGE; savePrefs(); render(); $('q').blur(); return; }
-  tlFilter = null; tlOpen = false; listView = 'all'; leaveSale(); clearFilters();
-  if (it.t === 'theme') { $('q').value = ''; kind = 'sets'; focus = null; fi.theme.value = it.v; fi.theme.classList.add('set-on'); tlFollowTheme(); subOptions(''); filmOptions(''); track('search_suggest', { pick: 'theme' }); }
-  else { const x = it.x; kind = x.k === 's' ? 'sets' : 'figs'; focus = x.k === 's' ? x.n : null; $('q').value = x.k === 's' ? (x.brand === 'LEGO' ? x.n : shownNum(x)) : x.name; track('search_suggest', { pick: x.k === 's' ? 'set' : 'minifig' }); }
-  if (SUB_PAGE) { savePrefs(); location.href = it.t === 'theme' ? '/collection' : `/collection?q=${encodeURIComponent($('q').value)}${kind === 'figs' ? '&kind=figs' : ''}`; return; } // the list lives on My collection
-  limit = PAGE; savePrefs(); render(); $('q').blur(); $('boardHead')?.scrollIntoView({ block: 'start' }); }
+  if (it.t === 'all') { track('search_suggest', { pick: 'all' }); if (!SEARCH_PAGE) { location.href = `/search?q=${encodeURIComponent($('q').value.trim())}`; return; } clearFilters(); if (kind === 'sets') focus = null; limit = PAGE; savePrefs(); render(); $('q').blur(); return; }
+  // A theme or set opens its own page; minifigures (and anything without a page) open in Search.
+  const x = it.x; let href;
+  if (it.t === 'theme') { track('search_suggest', { pick: 'theme' }); href = CAT.sets.some(y => y.brand === 'LEGO' && y.theme === it.v && y.pieces > 0) ? `/theme/${pageSlug(it.v)}` : `/search?q=${encodeURIComponent(it.v)}`; }
+  else { track('search_suggest', { pick: x.k === 's' ? 'set' : 'minifig' }); href = setPage(x) || `/search?q=${encodeURIComponent(x.k === 's' ? shownNum(x) : x.name)}${x.k === 's' ? '' : '&kind=figs'}`; }
+  location.href = href; }
 let sgT; $('q').addEventListener('input', () => { clearTimeout(sgT); sgT = setTimeout(sgOpen, 90); });
 $('q').addEventListener('focus', () => { if ($('q').value.trim().length >= 2) sgOpen(); });
 $('q').addEventListener('blur', () => setTimeout(sgClose, 120));
@@ -3011,7 +3028,7 @@ sg.el.addEventListener('mousedown', e => e.preventDefault());
 sg.el.addEventListener('click', e => { const li = e.target.closest('[data-sg]'); if (li) sgPick(Number(li.dataset.sg)); });
 // Enter (or the phone keyboard's Search key) searches everything: filters are cleared, the search text stays.
 $('q').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || !$('q').value.trim()) return;
-  if (SUB_PAGE && sg.i < 0 && !e.defaultPrevented) { location.href = `/collection?q=${encodeURIComponent($('q').value.trim())}`; return; }
+  if (!SEARCH_PAGE && sg.i < 0 && !e.defaultPrevented) { location.href = `/search?q=${encodeURIComponent($('q').value.trim())}`; return; }
   clearTimeout(qT); const cleared = clearFilters(); if (kind === 'sets') focus = null; limit = PAGE; savePrefs(); render();
   if (cleared) { toast('Filters cleared to search everything'); track('search_clear_filters'); } });
 // Filters: a panel that slides out from the right, on every screen size.
@@ -5228,6 +5245,9 @@ function linkAction() {
   const q = new URLSearchParams(location.search), n = q.get('set');
   // From the header search on the other pages (/collection?q=…), and their About / Sign in buttons.
   // A search from another page looks through everything, so saved filters are cleared first.
+  // Old links to /collection?q=… go to Search.
+  if (q.get('q') && !n && !SEARCH_PAGE && !WANT_PAGE && !SUB_PAGE) { location.replace(`/search?q=${encodeURIComponent(q.get('q'))}${q.get('kind') === 'figs' ? '&kind=figs' : ''}`); return; }
+  if (SEARCH_PAGE) { clearFilters(); $('q').value = q.get('q') || ''; searchReady = true; limit = PAGE; render(); if (q.get('q')) track('search_from_page'); else $('q').focus(); return; }
   if (q.get('q') && !n) { clearFilters(); $('q').value = q.get('q'); q.delete('q'); { const figs = q.get('kind') === 'figs'; q.delete('kind'); history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash); kind = figs ? 'figs' : 'sets'; } tlOpen = false; limit = PAGE; savePrefs(); render(); track('search_from_page'); }
   if (['S', 'R'].includes(q.get('ret')) && !n) { fi.ret.value = q.get('ret'); fi.ret.classList.add('set-on'); q.delete('ret'); history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash); kind = 'sets'; tlOpen = false; limit = PAGE; render(); }
   // /collection#sell (from My sale or trade list): open Sell or trade and scroll to it.

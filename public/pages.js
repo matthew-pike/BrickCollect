@@ -552,7 +552,7 @@
         const row = (it, html) => `<li role="option" id="sg${items.push(it) - 1}" data-sg="${items.length - 1}" aria-selected="false">${html}</li>`, head = (t, c) => `<li class="sg-h" role="presentation">${esc(t)}${c ? `<b>${c.toLocaleString()}</b>` : ''}</li>`;
         ul.innerHTML = (g.length ? head('Themes and brands') + g.map(([t, path, c]) => row({ g: true, path }, `<span class="sg-t">${hi(t, q)}</span><span class="sg-m">${c.toLocaleString()} sets</span>`)).join('') : '')
           + top.map((e, gi) => head(e.k, e.k === 'Best match' ? 0 : e.l.length) + e.l.sort((a, b) => a[0] - b[0] || b[1].year - a[1].year || b[1].pieces - a[1].pieces).slice(0, per === 2 && !gi ? 4 : per).map(([, it]) => row(it, `${pic(it) ? `<img src="${esc(pic(it))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="sg-ic">SET</span>'}<span class="sg-t">${hi(it.name, q)}</span><span class="sg-m">${esc(it.num)}${it.year ? ' · ' + it.year : ''}</span>`)).join('')).join('')
-          + row({ all: true, path: `/collection?q=${encodeURIComponent(inp.value.trim())}` }, `<span class="sg-t">See all results for “${esc(inp.value.trim())}”</span>`).replace('<li ', '<li class="sg-all" ');
+          + row({ all: true, path: `/search?q=${encodeURIComponent(inp.value.trim())}` }, `<span class="sg-t">See all results for “${esc(inp.value.trim())}”</span>`).replace('<li ', '<li class="sg-all" ');
         ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); };
       const move = d => { if (ul.hidden) return; const n = items.length + 1; sel = (sel + 1 + d + n) % n - 1;
         const lis = [...ul.querySelectorAll('[data-sg]')]; lis.forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
