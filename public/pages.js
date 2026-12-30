@@ -195,7 +195,7 @@
         });
         $('yrCount').textContent = y ? `${total.toLocaleString('en-AU')} set${total === 1 ? '' : 's'} from ${y}` : $('yrCount').dataset.all;
         if ($('yrRange')) $('yrRange').hidden = !!y;
-        sel.classList.toggle('on', !!y);
+        sel.classList.toggle('on', !!y); if ($('filtMore')) $('filtMore').textContent = y ? ` · ${y}` : '';
         const u = new URL(location.href); if (y) u.searchParams.set('year', y); else u.searchParams.delete('year'); history.replaceState(null, '', u);
         if (from) track('theme_year', { year: y || 'all', page: location.pathname });
       };
@@ -225,6 +225,7 @@
       t.onclick = () => open(true); b.onclick = $('filtX').onclick = () => open(false);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
       addEventListener('pageshow', () => open(false));
+      f.addEventListener('click', e => { if (e.target.closest('.jump a')) open(false); });
       // Bricks: type to narrow the panel's list; a heading hides when nothing under it matches.
       const find = $('filtFind');
       if (find) find.oninput = () => {

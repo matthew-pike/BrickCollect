@@ -91,3 +91,12 @@ button.filtlink{width:100%;border-width:0 0 1px;background:none;font:inherit;fon
 .pagehead .sumline{line-height:1.2}.home-hero h1{margin:0}
 .board .toolbar .pills{display:none!important}
 #filtToggle{align-items:baseline!important}#filtToggle svg{align-self:center}
+/* One size and one position for every page title */
+main.wrap h1:not(.home-hero h1),.pagehead .pg-h1{font-size:24px!important;font-weight:500;line-height:1.2;letter-spacing:0}
+.bricks-head .totals b{white-space:nowrap}
+/* Theme pages: Year and subthemes in the Filters panel */
+.filtyear label{display:block;margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.filtyear .yrsel{width:100%;min-height:44px;border-radius:8px;font-size:15px}
+.filtlist .jump{display:flex;flex-direction:column;gap:0;margin:0}.filtlist .jump a{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:15px}.filtlist .jump a:hover{color:var(--accent)}
+.bricks-head{margin-top:25px}.crumbs+.bricks-head{margin-top:0}
+.slim-hero:not(:has(.titlerow)) h1,.about .ab-hero h1{margin-top:6px}.slim-hero .titlerow{margin-top:1.7px}
+main.wrap>h1:first-child{margin-top:26px}

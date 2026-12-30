@@ -392,6 +392,10 @@ ${near.length ? `<section class="hsec"><div class="hhead"><h2>More ${esc(x.sub |
 }
 
 /* ---------- theme and brand pages ---------- */
+// The Filters button and its side panel (opened by pages.js), shared by Bricks, the blog and Deals.
+const filtBtn = (more = '') => `<button type="button" class="btn filtbtn" id="filtToggle" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span id="filtMore">${more}</span></button>`;
+const filtPanel = (label, items) => `<div class="filtback" id="filtBack"></div><nav class="filters" id="filters" aria-label="${label}" tabindex="-1"><div class="filthead"><h2>Filters</h2><button type="button" class="icon-btn" id="filtX" aria-label="Close filters" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="filtlist">${items}</div></nav>`;
+const tagLink = (href, name, n, on) => `<a class="filtlink" href="${esc(href)}"${on ? ' aria-current="page"' : ''}><span>${esc(name)}</span><b>${n}</b></a>`;
 function listPage(path, name, list, by, crumbName, intro) {
   const groups = new Map();
   for (const x of list) { const k = x[by] || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
@@ -400,15 +404,14 @@ function listPage(path, name, list, by, crumbName, intro) {
   const years = list.map(x => x.year).filter(Boolean);
   // Year filter (pages.js): one option per year with its set count, newest first; ?year= in the address.
   const yc = new Map(); for (const y of years) yc.set(y, (yc.get(y) || 0) + 1);
-  const yearSel = yc.size > 1 ? `<div class="yrf"><label for="yrSel">Year</label><select id="yrSel" class="yrsel"><option value="">All years</option>${[...yc].sort((a, b) => b[0] - a[0]).map(([y, n]) => `<option value="${y}">${y} (${fmt(n)})</option>`).join('')}</select></div>` : '';
-  const body = `<p class="sub"><span id="yrCount" data-all="${fmt(list.length)} set${list.length === 1 ? '' : 's'}">${fmt(list.length)} set${list.length === 1 ? '' : 's'}</span>${years.length ? `<span id="yrRange"> · ${Math.min(...years)}–${Math.max(...years)}</span>` : ''}${ret.length ? ` · <span class="pill soon">${ret.length} retiring soon</span>` : ''}</p>
-${yearSel}
-${order.length > 1 ? `<nav class="jump">${order.map(k => `<a href="#${slug(k || 'other')}">${esc(k || 'Other')} <span class="muted">${groups.get(k).length}</span></a>`).join('')}</nav>` : ''}
+  const yearSel = yc.size > 1 ? `<div class="filtyear"><label for="yrSel">Year</label><select id="yrSel" class="yrsel"><option value="">All years</option>${[...yc].sort((a, b) => b[0] - a[0]).map(([y, n]) => `<option value="${y}">${y} (${fmt(n)})</option>`).join('')}</select></div>` : '';
+  const jump = order.length > 1 ? `<h3>${by === 'sub' ? 'Subthemes' : 'Themes'}</h3><nav class="jump">${order.map(k => `<a href="#${slug(k || 'other')}">${esc(k || 'Other')} <span class="muted">${groups.get(k).length}</span></a>`).join('')}</nav>` : '';
+  const body = `<div class="titlerow bricks-head"><h1>${esc(crumbName)} sets</h1><p class="totals"><b id="yrCount" data-all="${fmt(list.length)} set${list.length === 1 ? '' : 's'}">${fmt(list.length)} set${list.length === 1 ? '' : 's'}</b>${years.length ? `<span id="yrRange"> · ${Math.min(...years)}–${Math.max(...years)}</span>` : ''}${ret.length ? ` · ${ret.length} retiring soon` : ''}</p>${yearSel || jump ? filtBtn() : ''}</div>${yearSel || jump ? filtPanel('Filter sets', yearSel + jump) : ''}
 ${order.map(k => `${order.length > 1 ? `<h2 id="${slug(k || 'other')}">${esc(k || 'Other')}</h2>` : ''}<div class="cards">${groups.get(k).sort(byNewest).map(card).join('')}</div>`).join('\n')}`;
   write(`.${path}.html`, shell({
     path, title: `${crumbName} sets: all ${fmt(list.length)}, with pieces and minifigures | BrickCollect`,
     desc: `Every ${crumbName} set (${fmt(list.length)}) with year, pieces, minifigures and retired status. Select “I own it” to add them to your collection, free in BrickCollect.`,
-    h1: `${esc(crumbName)} sets`, crumbs: [['Bricks', '/sets'], [crumbName, path]], body,
+    h1: '', crumbs: [['Bricks', '/sets'], [crumbName, path]], body,
   }));
 }
 const legoThemes = new Map(), brands = new Map();
@@ -426,10 +429,6 @@ for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
 /* ---------- directory ---------- */
-// The Filters button and its side panel (opened by pages.js), shared by Bricks, the blog and Deals.
-const filtBtn = (more = '') => `<button type="button" class="btn filtbtn" id="filtToggle" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span id="filtMore">${more}</span></button>`;
-const filtPanel = (label, items) => `<div class="filtback" id="filtBack"></div><nav class="filters" id="filters" aria-label="${label}" tabindex="-1"><div class="filthead"><h2>Filters</h2><button type="button" class="icon-btn" id="filtX" aria-label="Close filters" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="filtlist">${items}</div></nav>`;
-const tagLink = (href, name, n, on) => `<a class="filtlink" href="${esc(href)}"${on ? ' aria-current="page"' : ''}><span>${esc(name)}</span><b>${n}</b></a>`;
 // Each tile shows a faded picture on the right: the biggest set with a picture.
 const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
 const tile = (path, name, n, pic = '') => `<a class="tile" href="${esc(path)}">${pic ? `<img class="tp" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="cn">${esc(name)}</span><span class="cm">${fmt(n)} set${n === 1 ? '' : 's'}</span></a>`;
