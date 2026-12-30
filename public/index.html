@@ -5052,7 +5052,10 @@ const RELEASES = [
 const VERSION = RELEASES[0].v;
 
 function openNews() {
-  $('newsBody').innerHTML = RELEASES.map(r => `<section class="rel"><h3><span class="v">v${esc(r.v)}</span> ${esc(r.title)} <span class="d">${esc(r.date)}</span></h3><ul>${r.items.map(([b, t]) => `<li><b>${esc(b)}</b>: ${esc(t)}</li>`).join('')}</ul></section>`).join('');
+  const one = r => `<section class="rel"><h3><span class="v">v${esc(r.v)}</span> ${esc(r.title)} <span class="d">${esc(r.date)}</span></h3><ul>${r.items.map(([b, t]) => `<li><b>${esc(b)}</b>: ${esc(t)}</li>`).join('')}</ul></section>`;
+  // The beta (0.x) releases fold away together under the current ones.
+  const beta = RELEASES.filter(r => r.v.startsWith('0.'));
+  $('newsBody').innerHTML = RELEASES.filter(r => !r.v.startsWith('0.')).map(one).join('') + `<details class="betarel"><summary>Beta <span>${beta.length} releases · October to December 2026</span></summary>${beta.map(one).join('')}</details>`;
   try { $('newsDlg').showModal(); } catch { $('newsDlg').setAttribute('open', ''); }
   lsSet('bc-seen-version', VERSION); $('newsPill').hidden = true;
 }

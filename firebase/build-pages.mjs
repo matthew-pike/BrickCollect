@@ -707,8 +707,10 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
   const a = src.indexOf('const RELEASES = ['), b = src.indexOf('\n];', a);
   if (a < 0 || b < 0) throw new Error('RELEASES not found in index.html; update build-pages.mjs');
   const rel = vm.runInNewContext(`(${src.slice(a + 'const RELEASES = '.length, b + 2)})`);
-  const body = `<div class="prose" data-seen="${esc(rel[0].v)}"><section class="box rels">${rel.map(r => `<div class="rel"><h2><span class="v">v${esc(r.v)}</span> ${esc(r.title)} <span class="d">${esc(r.date)}</span></h2><ul>${r.items.map(([t, d]) => `<li><b>${esc(t)}</b>: ${esc(d)}</li>`).join('')}</ul></div>`).join('\n')}</section></div>`;
-  write('./whats-new.html', shell({ path: '/whats-new', title: 'What’s new · BrickCollect', desc: 'New features and improvements in BrickCollect, the free collection tracker for LEGO and other brick brands.', h1: '', crumbs: [['What’s new', '/whats-new']], body: slimHero('What’s new', 'New features and improvements in BrickCollect, newest first.', [`Latest: v${esc(rel[0].v)}`, `${rel.length} releases`]) + body, notice: false }));
+  const isBeta = r => r.v.startsWith('0.'); // 0.x: folded together under the current releases
+  const one = r => `<div class="rel"><h2><span class="v">v${esc(r.v)}</span> ${esc(r.title)} <span class="d">${esc(r.date)}</span></h2><ul>${r.items.map(([t, d]) => `<li><b>${esc(t)}</b>: ${esc(d)}</li>`).join('')}</ul></div>`;
+  const body = `<div class="prose" data-seen="${esc(rel[0].v)}"><section class="box rels">${rel.filter(r => !isBeta(r)).map(one).join('\n')}<details class="betarel"><summary>Beta <span>${rel.filter(isBeta).length} releases · October to December 2026</span></summary>${rel.filter(isBeta).map(one).join('\n')}</details></section></div>`;
+  write('./whats-new.html', shell({ path: '/whats-new', title: 'What’s new · BrickCollect', desc: 'New features and improvements in BrickCollect, the free collection tracker for LEGO and other brick brands.', h1: '', crumbs: [['What’s new', '/whats-new']], body: `<div class="titlerow bricks-head"><h1>What’s new</h1><p class="totals">Version <b>${esc(rel[0].v)}</b></p></div>` + body, notice: false }));
 }
 
 /* ---------- Admin page: same header, menu and footer as the other pages ----------
