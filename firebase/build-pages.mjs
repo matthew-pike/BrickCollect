@@ -573,16 +573,23 @@ const ALL_POSTS = [...UPDATES.map(u => ({ date: u.date, title: updHead(u), tags:
   .map(p => ({ ...p, html: p.html.replace('<article ', `<article data-date="${esc(p.date)}" `) })).sort((a, b) => b.date.localeCompare(a.date));
 const TAGS = new Map();
 for (const p of ALL_POSTS) for (const t of p.tags || []) { const k = slug(t); if (!TAGS.has(k)) TAGS.set(k, { name: t, posts: [] }); TAGS.get(k).posts.push(p); }
-// The tag bar on /blog and the tag pages: every tag, most posts first (the current one highlighted).
-const tagBar = cur => TAGS.size ? `<nav class="tagbar" aria-label="Tags">${[...TAGS].sort((a, b) => b[1].posts.length - a[1].posts.length || a[1].name.localeCompare(b[1].name)).map(([k, { name, posts }]) => `<a class="tag${k === cur ? ' on' : ''}" href="${esc(tagPath(name))}"${k === cur ? ' aria-current="page"' : ''}>${esc(name)} <span>${posts.length}</span></a>`).join('')}</nav>` : '';
+// The Filters button and its side panel (opened by pages.js), shared by the blog and Deals.
+const filtBtn = (more = '') => `<button type="button" class="btn filtbtn" id="filtToggle" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span id="filtMore">${more}</span></button>`;
+const filtPanel = (label, items) => `<div class="filtback" id="filtBack"></div><nav class="filters" id="filters" aria-label="${label}" tabindex="-1"><div class="filthead"><h2>Filters</h2><button type="button" class="icon-btn" id="filtX" aria-label="Close filters" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="filtlist">${items}</div></nav>`;
+// Filters on /blog and the tag pages: a button that opens a panel on the right (pages.js), like the lists in the app.
+// All posts, Deals and New sets first, then every other tag A to Z.
+const FIRST = ['deals', 'new-sets'], tagRank = k => { const i = FIRST.indexOf(k); return i < 0 ? 9 : i; };
+const tagLink = (href, name, n, on) => `<a class="filtlink" href="${esc(href)}"${on ? ' aria-current="page"' : ''}><span>${esc(name)}</span><b>${n}</b></a>`;
+const tagFilterBtn = cur => TAGS.size ? filtBtn(cur ? ' · 1' : '') : '';
+const tagPanel = cur => TAGS.size ? filtPanel('Filter posts', tagLink('/blog', 'All posts', ALL_POSTS.length, !cur) + [...TAGS].sort((a, b) => tagRank(a[0]) - tagRank(b[0]) || a[1].name.localeCompare(b[1].name)).map(([k, { name, posts }]) => tagLink(tagPath(name), name, posts.length, k === cur)).join('')) : '';
 if (UPDATES.length) {
   write('./blog.html', shell({ path: '/blog', title: 'Blog: LEGO and Brick news | BrickCollect', h1: '', crumbs: [['Blog', '/blog']],
     desc: `LEGO and brick news, and the new sets that arrive in BrickCollect every week. Latest: ${latestUpdate.title}.`,
-    body: `${slimHero('Blog', 'LEGO and brick news, deals, and the new sets that arrive in BrickCollect every week.', ['News', 'Deals', 'New sets every week'])}${tagBar()}<div class="posts" id="dealsFeed" data-fb="${esc(FB_KEY)}">${ALL_POSTS.map(p => p.html).join('\n')}</div>` }));
+    body: `<section class="hero ab-hero slim-hero"><div class="titlerow"><h1>Blog</h1>${tagFilterBtn()}</div><p class="lead">LEGO and brick news, deals, and the new sets that arrive in BrickCollect every week.</p></section>${tagPanel()}<div class="posts" id="dealsFeed" data-fb="${esc(FB_KEY)}">${ALL_POSTS.map(p => p.html).join('\n')}</div>` }));
   for (const [k, { name, posts }] of TAGS) {
     write(`.${tagPath(name)}.html`, shell({ path: tagPath(name), title: `${name}: BrickCollect blog`, h1: esc(name), crumbs: [['Blog', '/blog'], [name, tagPath(name)]],
       desc: `BrickCollect blog posts tagged ${name}: ${posts.slice(0, 3).map(p => p.title).join('; ')}.`,
-      body: `<p class="sub">${posts.length} post${posts.length === 1 ? '' : 's'} · <a href="/blog">All posts</a></p>${tagBar(k)}<div class="posts">${posts.map(p => p.html).join('\n')}</div>` }));
+      body: `<div class="titlerow"><p class="sub">${posts.length} post${posts.length === 1 ? '' : 's'} · <a href="/blog">All posts</a></p>${tagFilterBtn(k)}</div>${tagPanel(k)}<div class="posts">${posts.map(p => p.html).join('\n')}</div>` }));
   }
   for (const a of NEWS) {
     const lead = leadImg(a);
@@ -604,7 +611,7 @@ ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(
 /* ---------- /deals: Deals ---------- */
 write('./deals.html', shell({ path: '/deals', title: 'LEGO deals: sets on special now in Australia, US, UK, Canada and Europe | BrickCollect', h1: '', crumbs: [['Deals', '/deals']],
   desc: 'LEGO and brick sets on special right now at stores in Australia, the US, the UK, Canada and Europe: the special price, the usual price, how much you save and until when.',
-  body: `${slimHero('Deals', 'LEGO and brick sets on special right now at stores in your country.', ['Five regions', 'Prices in local currency', 'Saving and end date shown'])}<p class="sub">Prices checked by BrickCollect; stores can change them or sell out, so check the price on the store’s page before you buy.</p>
+  body: `<section class="hero ab-hero slim-hero"><div class="titlerow"><h1>Deals</h1>${filtBtn()}</div><p class="lead">LEGO and brick sets on special right now. Stores can change prices or sell out, so check the store’s page before you buy.</p></section>${filtPanel('Filter deals by country', '')}
 <div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait" style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px">Loading the specials…</p></div>
 <p class="fine">Spotted a special we missed? Tell us on <a href="https://instagram.com/brickcollect.app" target="_blank" rel="noopener">Instagram</a>.</p>` }));
 

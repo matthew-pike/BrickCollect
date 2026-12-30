@@ -218,6 +218,15 @@
   /* clicks worth counting */
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-cta]'); if (a) track('set_page_cta', { cta: a.dataset.cta, page: location.pathname }); });
 
+  /* Filters (blog): a panel that slides out from the right, the same as My collection's */
+  { const f = $('filters'), t = $('filtToggle'), b = $('filtBack');
+    if (f && t && b) {
+      const open = o => { if (f.classList.contains('open') === o) return; f.classList.toggle('open', o); b.classList.toggle('open', o); t.setAttribute('aria-expanded', o); (o ? f : t).focus({ preventScroll: true }); if (o) track('filters_open', { from: 'blog' }); };
+      t.onclick = () => open(true); b.onclick = $('filtX').onclick = () => open(false);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+      addEventListener('pageshow', () => open(false));
+    } }
+
   /* larger picture (set picture, minifigures): click to open, close with ×, Esc or a click outside */
   document.addEventListener('click', e => {
     const z = e.target.closest && e.target.closest('[data-zoom]');
@@ -296,8 +305,12 @@
           const after = [...feed.querySelectorAll(':scope > article[data-date]')].find(x => !x.classList.contains('dealpost') && x.dataset.date <= day);
           feed.insertBefore(art, after || null);
         }
-        const bar = document.querySelector('.tagbar');
-        if (bar && live.length) { const t = el('a', 'tag', 'Deals '); t.href = '/deals'; t.append(el('span', '', String(live.length))); bar.prepend(t); }
+        // Filters panel: Deals goes right under All posts, whose number counts the deal posts too.
+        const all = document.querySelector('.filtlist .filtlink');
+        if (all) {
+          const c = all.querySelector('b'); c.textContent = String(Number(c.textContent) + posts.length);
+          if (live.length) { const t = el('a', 'filtlink'); t.href = '/deals'; t.append(el('span', '', 'Deals'), el('b', '', String(live.length))); all.after(t); }
+        }
         track('deals_blog', { live: live.length, ended: ended.length });
       };
       fetch(`https://firestore.googleapis.com/v1/projects/${proj}/databases/(default)/documents/meta/deals?key=${key}&mask.fieldPaths=deals`)
@@ -310,14 +323,15 @@
           if (feed) try { dealPosts(feed, live, every); } catch (e) { console.warn('deal posts', e); }
           if (all) {
             const h = decodeURIComponent(location.hash.slice(1)), linked = h && liveAll.find(d => `deal-${d.id}` === h);
-            const bar = el('nav', 'tagbar'); bar.setAttribute('aria-label', 'Country'); all.before(bar);
+            const bar = document.querySelector('.filtlist');
             const paint = pick => {
             bar.textContent = ''; all.textContent = '';
             for (const k of [...Object.keys(DEAL_CC), 'world']) {
               const c = k === 'world' ? liveAll.length : liveAll.filter(d => ccOf(d) === k).length;
-              const b = el('button', `tag${k === pick ? ' on' : ''}`, k === 'world' ? 'All countries ' : `${DEAL_CC[k][0]} `); b.type = 'button'; b.style.cursor = 'pointer'; b.style.fontFamily = 'inherit';
-              b.setAttribute('aria-pressed', String(k === pick)); b.append(el('span', '', String(c))); b.onclick = () => { paint(k); track('deals_country', { country: k }); }; bar.append(b);
+              const b = el('button', 'filtlink'); b.type = 'button'; b.append(el('span', '', k === 'world' ? 'All countries' : DEAL_CC[k][0]), el('b', '', String(c)));
+              b.setAttribute('aria-pressed', String(k === pick)); b.onclick = () => { paint(k); $('filtBack').click(); track('deals_country', { country: k }); }; bar.append(b);
             }
+            $('filtMore').textContent = ` · ${pick === 'world' ? 'All countries' : DEAL_CC[pick][0]}`;
             const show = pick === 'world' ? liveAll : liveAll.filter(d => ccOf(d) === pick);
             if (!show.length) { all.append(el('p', 'muted', `No deals${pick === 'world' ? '' : ` in ${pick === 'US' || pick === 'UK' ? 'the ' : ''}${DEAL_CC[pick][0]}`} right now. Check back soon: we look for new specials a few times a week.`)); return; }
             for (const d of show) {
