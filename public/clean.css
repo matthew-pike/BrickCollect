@@ -86,3 +86,8 @@ button.filtlink{width:100%;border-width:0 0 1px;background:none;font:inherit;fon
 /* Footer: light grey */
 .foot-site{--ft:color-mix(in srgb,var(--fg) 4%,var(--panel));background:var(--ft)!important;box-shadow:0 0 0 100vmax var(--ft)!important}
 #filtMore:empty{display:none}
+/* Totals sit on the same line as the title's text */
+.pagehead:has(.filtrow),.pagehead .filtrow,.pagehead .sumline,.wantpage .pagehead .stats,.wantpage .pagehead .stat,.bricks-head{align-items:baseline}
+.pagehead .sumline{line-height:1.2}.home-hero h1{margin:0}
+.board .toolbar .pills{display:none!important}
+#filtToggle{align-items:baseline!important}#filtToggle svg{align-self:center}

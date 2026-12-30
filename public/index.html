@@ -585,14 +585,8 @@ body:has(#saveNudge) .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))
   #rows .price{min-width:0;padding:0 2px;justify-content:flex-start}
   #rows .price.world,#rows .price.mine,#rows .price.manual{padding-right:10px}
   #rows .c-used{margin-right:6px}
-  .ticktip{top:34px}
 }
 /* First-tick pointer */
-.ticktip{position:absolute;left:2px;top:calc(100% - 6px);z-index:3;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:7px 30px 7px 11px;font-size:12.5px;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.25);display:flex;gap:6px;align-items:baseline}
-.ticktip::before{content:"";position:absolute;left:12px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--accent)}
-.ticktip b{font-weight:600}
-.ticktip span{opacity:.85}
-.ticktip button{all:unset;cursor:pointer;position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1;opacity:.8}
 /* NEW feature call-out: shown once per browser, next to the first visible place the feature lives */
 .newtip{position:absolute;z-index:15;max-width:min(300px,calc(100vw - 24px));background:var(--panel);color:var(--fg);border:2px solid var(--coral);border-radius:10px;padding:10px 34px 10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 24px rgb(0 0 0/.28)}
 .newtip::before{content:"";position:absolute;left:var(--arrow,16px);top:-8px;width:13px;height:13px;background:var(--panel);border-left:2px solid var(--coral);border-top:2px solid var(--coral);transform:rotate(45deg)}
@@ -603,7 +597,6 @@ body:has(#saveNudge) .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))
 .newtip .nthead{margin-bottom:8px}
 .newtip .ntfoot{text-align:right;margin-top:6px}
 .newtip .ok{all:unset;cursor:pointer;display:inline-block;color:var(--accent);font-weight:600}
-@media (max-width:640px){.ticktip span{display:none}}
 .empty{padding:56px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
 .empty h3{margin:0;font-family:var(--font-display);color:var(--fg);font-weight:500;font-size:17px}
 .empty p{margin:0;max-width:56ch}
@@ -1450,7 +1443,7 @@ if (prefs.focus) focus = prefs.focus;
 if (prefs.listView) listView = prefs.listView;
 // /wanted: My collection locked to the Wanted view (its own page; My collection keeps its own saved view).
 const WANT_PAGE = /^\/wanted(\.html)?\/?$/.test(location.pathname), homeView = listView, homeSort = sort;
-if (!WANT_PAGE && listView === 'wanted') listView = 'all';
+if (!WANT_PAGE && (listView === 'wanted' || listView === 'owned')) listView = 'all'; // Owned is in Filters → Set
 // /reports: the summary cards, Collection insights and Sell or trade. The list shows only for the Sale or trade and Sold lists.
 const REPORT_PAGE = /^\/reports(\.html)?\/?$/.test(location.pathname), homeKind = kind, homeFocus = focus;
 if (!WANT_PAGE && (listView === 'sale' || listView === 'sold')) listView = 'all'; // those lists live on /reports
@@ -1780,7 +1773,7 @@ function setInfo(n, patch, { quiet } = {}) {
   if ('sold' in patch) { const a = (patch.sold || []).map(cleanSold).filter(Boolean).slice(-500); if (a.length) me.sold = a; else delete me.sold; }
   if ('mytags' in patch) { const t = [...new Set((patch.mytags || []).map(cleanTag).filter(Boolean))].slice(0, MY_TAG_MAX); if (t.length) me.mytags = t; else delete me.mytags; }
   { const was = mine.get(n) || {}, it = n.startsWith('fig-') ? 'minifigure' : 'set';
-    if ('owned' in patch && !!me.owned !== !!was.owned) { track(me.owned ? 'set_ticked' : 'set_unticked', { item_type: it }); trackSize(); if (me.owned) { lsSet('bc-tick-tip', 1); document.getElementById('tickTip')?.remove(); if (!quiet) setTimeout(() => tallyToast(n), 0); } }
+    if ('owned' in patch && !!me.owned !== !!was.owned) { track(me.owned ? 'set_ticked' : 'set_unticked', { item_type: it }); trackSize(); if (me.owned) { if (!quiet) setTimeout(() => tallyToast(n), 0); } }
     if ('wanted' in patch && me.wanted && !was.wanted) track('add_to_wanted', { item_type: it }); }
   if (!me.wanted) delete me.wanted;
   const sharedPatch = {};
@@ -2036,16 +2029,6 @@ document.addEventListener('error', e => { const t = e.target; if (t && t.tagName
 const POPULAR = ['75192-1', '76419-1', '10294-1', '10316-1', '75313-1', '10497-1', '42143-1', '10305-1'];
 let popCache = null;
 // Points at the first checkbox until the person ticks something (or closes it).
-function tickTip() {
-  document.getElementById('tickTip')?.remove();
-  if (lsGet('bc-tick-tip') || [...mine.values()].some(v => v && v.owned)) return;
-  const box = document.querySelector('#rows .chk:not([disabled])'); if (!box) return;
-  const cell = box.closest('td'); if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative'; // phones already place this cell
-  const tip = document.createElement('div'); tip.id = 'tickTip'; tip.className = 'ticktip'; tip.setAttribute('role', 'note');
-  tip.innerHTML = '<b>Select “I own it” to add to your collection</b><span>· star the ones you want</span><button type="button" aria-label="Hide tip">×</button>';
-  tip.querySelector('button').onclick = () => { lsSet('bc-tick-tip', 1); tip.remove(); };
-  cell.append(tip);
-}
 /* NEW feature call-outs. For each new feature: a short note pointing at where it lives, shown once per browser,
    one per visit, only to people who were already using BrickCollect before the feature came out, and for 30 days.
    Add an entry here with each new feature (newest first). sel = the first visible match on screen gets the note. */
@@ -2087,7 +2070,7 @@ function placeNewTip(tip, el) {
 function newTips() {
   const old = document.getElementById('newTip');
   if (newTipShown) { const t = NEW_TIPS.find(x => x.id === newTipShown); const el = t && old && [...document.querySelectorAll(t.sel)].find(e => e.offsetParent); if (old && el) placeNewTip(old, el); else old?.remove(); return; }
-  if (document.body.classList.contains('fresh') || document.getElementById('tickTip') || tlOpen) return;
+  if (document.body.classList.contains('fresh') || tlOpen) return;
   const seen = lsGet('bc-new-seen') || {}, now = Date.now(), vh = innerHeight;
   for (const t of NEW_TIPS) {
     const at = Date.parse(t.at);
@@ -2550,7 +2533,7 @@ function render() {
   if (!WANT_PAGE && !SUB_PAGE) {
     const n = v => v.toLocaleString(), show = !tlOpen && (hasIn.length || isScoped);
     $('sumLine').hidden = !show;
-    if (show) $('sumText').innerHTML = isScoped ? `You own <b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun} in view${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : `You own <b>${n(hasIn.length)}</b> ${hasIn.length === 1 ? noun.slice(0, -1) : noun}`;
+    if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : `<b>${n(hasIn.length)}</b> ${hasIn.length === 1 ? noun.slice(0, -1) : noun}`;
   }
 
   if (REPORT_PAGE) renderInsights();
@@ -2677,7 +2660,7 @@ function render() {
       <td class="num c-new">${price(x, 'new')}</td>${WANT_PAGE ? `<td class="num c-best">${bestCell(x)}</td>` : ''}${listView === 'sale' ? `<td class="num c-my">${myPriceCell(x)}</td>` : ''}${listView === 'sold' ? `<td class="num c-sold">${soldCell(x)}</td>` : ''}
       <td class="c-links"><div class="links">${WANT_PAGE && !has(x) ? `<button class="btn mini gotit" data-gotit="${esc(x.n)}" title="Bought it? Move it to My collection" aria-label="Got ${esc(x.name)}: move it to My collection">Got it</button>` : ''}${x.k === 's' && x.figN ? `<button class="btn mini figsbtn" data-figsof="${esc(x.n)}" aria-label="View the minifigures in ${esc(x.name)}">Minifigures <b>${x.figN}</b></button>` : ''}${buyLink(x)}${x.extra ? (can('sets') ? `<button class="btn mini" data-editset="${esc(x.n)}">Edit</button>` : '') : `<a class="btn mini bl" href="${bl(x)}" target="_blank" rel="noopener" title="${blLoc ? `View on BrickLink, sellers in ${LOCS[priceRegion()]}` : 'View on BrickLink'}" aria-label="View ${esc(x.name)} on BrickLink">BL</a>`}</div></td>
     </tr>`).join('');
-  tickTip(); setTimeout(newTips, 0);
+  setTimeout(newTips, 0);
 
   const empty = $('empty');
   // A first-time visitor with nothing ticked: hide the empty stat cards and selling box, and shorten
