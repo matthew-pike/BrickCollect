@@ -550,21 +550,32 @@
     const setN = figBar.dataset.set, owns = [...document.querySelectorAll('[data-figown]')], msg = $('figMsg'), FREE_FIGS = 10;
     let items = null, ref = null, api = null, busy = false;
     const e0 = n => (items && items[n]) || {}, withSet = () => !!e0(setN).owned;
-    const copies = v => v.qty && typeof v.qty === 'object' ? Object.values(v.qty).reduce((t, q) => t + (Number(q) || 0), 0) : 1;
+    // Copies you own as { new, used, 'used-inc' }, read the same way as My collection. The Used box covers incomplete copies too.
+    const CS = ['new', 'used', 'used-inc'], figNs = [...new Set(owns.map(b => b.dataset.figown))];
+    const copies = v => {
+      const o = { new: 0, used: 0, 'used-inc': 0 }; if (!v.owned) return o;
+      if (v.qty && typeof v.qty === 'object') { for (const c of CS) o[c] = Math.max(0, Number(v.qty[c]) || 0); if (o.new + o.used + o['used-inc']) return o; }
+      o[CS.includes(v.cond) ? v.cond : 'used'] = 1; return o;
+    };
+    const under = (o, c) => c === 'new' ? Number(o.new) || 0 : (Number(o.used) || 0) + (Number(o['used-inc']) || 0);
     const paintFigs = () => {
       const w = withSet(); let have = 0;
       owns.forEach(b => {
-        const v = e0(b.dataset.figown), on = !!v.owned || w, c = b.closest('.figc'), s = c.querySelector('.figstar');
-        if (on) have++;
-        b.checked = on; b.disabled = busy || !items || (w && !v.owned); c.classList.toggle('on', on);
-        b.nextElementSibling.textContent = v.owned ? (copies(v) > 1 ? `I own ${copies(v)}` : 'I own it') : w ? 'With your set' : 'I own it';
+        const v = e0(b.dataset.figown), k = under(copies(v), b.dataset.c);
+        b.checked = k > 0; b.disabled = busy || !items; b.closest('.tick').hidden = w && !v.owned; b.closest('.tick').classList.toggle('on', k > 0);
+        b.nextElementSibling.textContent = (b.dataset.c === 'new' ? 'New' : 'Used') + (k > 1 ? ` ×${k}` : '');
+      });
+      document.querySelectorAll('.figstar').forEach(s => {
+        const v = e0(s.dataset.figwant), on = !!v.owned || w, c = s.closest('.figc'); if (on) have++;
+        c.classList.toggle('on', on); c.querySelector('.figset').hidden = !w || !!v.owned;
         s.hidden = on; s.disabled = busy || !items; s.setAttribute('aria-pressed', String(!!v.wanted)); s.title = v.wanted ? 'Remove from your Wanted list' : 'Add to your Wanted list';
       });
-      $('figAll').hidden = w || have === owns.length; $('figAll').disabled = busy || !items;
+      $('figAlls').hidden = w || have === figNs.length; document.querySelectorAll('[data-figall]').forEach(b => { b.disabled = busy || !items; });
       return have;
     };
+    const figCard = n => (owns.find(b => b.dataset.figown === n).closest('.figc').querySelector('.fig') || {}).dataset;
     const say = t => { msg.textContent = t; };
-    const status = () => { const have = paintFigs(); say(withSet() ? 'You own this set, so its minifigures are in your collection.' : have ? `You own ${have} of these ${owns.length}.` : 'Got some of these? Tick the ones you own.'); };
+    const status = () => { const have = paintFigs(); say(withSet() ? 'You own this set, so its minifigures are in your collection.' : have ? `You own ${have} of these ${figNs.length}.` : 'Got some of these? Tick New or Used.'); };
     const load = async () => {
       if (!acct) { items = lsGet('bc-collection') || {}; status(); return; }
       paintFigs();
@@ -599,16 +610,25 @@
       busy = false; status();
       if (err) say('Couldn’t save that change. Try again.'); else if (ok) track(ev, { item_type: 'minifigure', from: 'set_page' });
     };
-    const own = q => me => { if (me.owned) return me; me.owned = true; delete me.wanted; if (!me.cond) me.cond = prefs().lastCond || 'used'; if (q > 1) me.qty = { [me.cond]: q }; return me; };
+    // Set how many copies you own under one box (New or Used); the other box is left alone.
+    const setCopies = (c, k) => me => {
+      const q = copies(me); q[c] = k; if (c === 'used' && !k) q['used-inc'] = 0;
+      const total = q.new + q.used + q['used-inc'];
+      if (!total) { for (const f of ['owned', 'cond', 'qty', 'sale', 'saleInfo']) delete me[f]; return me; }
+      me.owned = true; delete me.wanted; me.cond = CS.find(x => q[x]); delete me.qty;
+      if (total > 1) me.qty = Object.fromEntries(CS.filter(x => q[x]).map(x => [x, q[x]]));
+      return me;
+    };
     owns.forEach(b => b.addEventListener('change', () => {
-      const n = b.dataset.figown, v = e0(n);
-      if (b.checked) { run({ [n]: own(1) }, 'set_ticked'); return; }
-      if (v.sale && Object.keys(v.sale).length) { status(); say('That one is on your sale or trade list. Take it off there first, in My collection.'); return; }
-      if (copies(v) > 1 && !confirm(`Remove all ${copies(v)} copies from your collection?`)) { status(); return; }
-      run({ [n]: me => { for (const k of ['owned', 'cond', 'qty', 'sale', 'saleInfo']) delete me[k]; return me; } }, 'set_unticked');
+      const n = b.dataset.figown, c = b.dataset.c, v = e0(n), k = under(copies(v), c);
+      if (b.checked) { run({ [n]: setCopies(c, 1) }, 'set_ticked'); return; }
+      if (v.sale && under(v.sale, c)) { status(); say('That one is on your sale or trade list. Take it off there first, in My collection.'); return; }
+      if (k > 1 && !confirm(`Remove all ${k} ${c} copies from your collection?`)) { status(); return; }
+      run({ [n]: setCopies(c, 0) }, 'set_unticked');
     }));
     document.querySelectorAll('[data-figwant]').forEach(b => b.addEventListener('click', () => { const n = b.dataset.figwant, on = !e0(n).wanted; run({ [n]: me => { if (on && !me.owned) me.wanted = true; else delete me.wanted; return me; } }, on ? 'add_to_wanted' : 'remove_wanted'); }));
-    $('figAll').onclick = () => run(Object.fromEntries(owns.filter(b => !e0(b.dataset.figown).owned).map(b => [b.dataset.figown, own(Number(b.closest('.figc').querySelector('.fig').dataset.q) || 1)])), 'minifigures_add_all');
+    // Add all: only the ones you don't own yet, with as many copies as come in the set.
+    document.querySelectorAll('[data-figall]').forEach(b => { b.onclick = () => run(Object.fromEntries(figNs.filter(n => !e0(n).owned).map(n => [n, me => me.owned ? me : setCopies(b.dataset.figall, Number((figCard(n) || {}).q) || 1)(me)])), 'minifigures_add_all'); });
     const start = () => load().catch(e => { console.warn('minifigures', e); say('Couldn’t load your collection. Reload the page to try again.'); });
     start(); addEventListener('pageshow', e => { if (e.persisted) start(); });
   }
