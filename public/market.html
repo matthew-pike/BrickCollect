@@ -136,6 +136,13 @@ footer.bot .grow{flex:1 1 300px}
     .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:39}
   .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 }
+/* One-row header, the same as a store's: title over its totals, then country, search, sort, view and cart */
+.tools.mkhead{margin:8px 0 0;gap:10px 12px}.mkhead .who{flex:0 1 auto;min-width:0;margin-right:10px}.mkhead h1{margin:0;font-size:24px;font-weight:500;line-height:1.2;white-space:nowrap}.mkhead .meta{margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted)}.mkhead .meta b{color:var(--fg);font-weight:500}
+.mkhead .inp{flex:1 1 180px!important;min-width:150px}.mkhead .chips:empty,.mkhead.nothing>:not(.who){display:none!important}.mkhead #cartBtn{margin-left:auto}
+.mkstores{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:12px 0 14px;font-size:14px}.mkstores[hidden]{display:none}.mkstores .lab{font-weight:500}.mkstores #stores{display:flex;flex-wrap:wrap;gap:6px 18px}.mkstores a{color:var(--accent);text-decoration:none;font-weight:500}.mkstores a:hover{text-decoration:underline}.mkstores b{font-weight:400;color:var(--muted)}.mkstores small{color:var(--muted);font-weight:400}.mkstores .nearyou{color:var(--accent)}.mkstores .chips{margin-left:auto}.mkstores .chips:empty{display:none}.mkstores .chips:empty+.sell{margin-left:auto}
+.mknote{margin:22px 0 0;max-width:80ch;font-size:13px;line-height:1.5;color:var(--muted)}
+@media (max-width:640px){.mkstores .chips{order:5;flex-basis:100%;margin:0}.mkstores .sell{margin-left:auto}}
+@media (max-width:640px){.mkhead h1{font-size:20px}.mkhead .who{order:-2;flex:1 1 55%;margin:0}.mkhead #cartBtn{order:-1}.mkhead .inp{flex:1 1 100%!important;order:0}.mkhead select{flex:1 1 40%;min-width:0;order:1}.mkhead .views{order:2}}
 </style>
 <link rel="stylesheet" href="/market-cart.css">
 </head>
@@ -151,13 +158,8 @@ footer.bot .grow{flex:1 1 300px}
     <p class="sellnote">Selling? Mark your sets in <a href="/reports#sell">Sell or trade</a>, or open <a href="/selling">My store</a>.</p>
   </section>
   <!-- market:start -->
-  <section class="storesWrap" id="storesWrap" hidden>
-    <div class="sh"><h2>Stores</h2></div>
-    <div class="stores" id="stores"></div>
-    <p class="empty" id="none2" hidden></p>
-  </section>
-  <h2 class="listH" id="listH">All listings</h2>
-  <div class="tools" id="tools" hidden>
+  <div class="tools mkhead nothing" id="tools">
+    <div class="who"><h1>BrickCollect Market</h1><div class="meta" id="count">&nbsp;</div></div>
     <select id="cty" aria-label="Country"></select>
     <select id="reg" aria-label="Region" hidden></select>
     <input class="inp" id="q" type="search" placeholder="Search by name, number or theme" aria-label="Search">
@@ -172,14 +174,14 @@ footer.bot .grow{flex:1 1 300px}
         <button type="button" data-view="cards" aria-pressed="true" title="Cards with pictures"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Cards</button>
         <button type="button" data-view="list" aria-pressed="false" title="A compact list"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>List</button>
       </div>
-    <div class="chips" id="brands"></div>
-    <span class="count" id="count"></span>
     <button class="btn primary" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button>
   </div>
+  <div class="mkstores" id="storesWrap" hidden><span class="lab">Stores</span><span id="stores"></span><span class="muted" id="none2" hidden></span><div class="chips" id="brands"></div><a class="sell" href="/reports#sell">Sell on the Market</a></div>
   <div class="state" id="state"><img src="/loader.svg?3" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></div>
   <div id="layout" hidden>
     <div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p>
   </div>
+  <p class="mknote">Add what you’d like to your cart and send the seller your request, then arrange payment with them. Postage uses Australia Post for buyers in Australia. Selling? Mark sets in <a href="/reports#sell">Sell or trade</a> and they join the Market from <a href="/selling">My store</a>.</p>
   <div class="mc-scrim" id="mcScrim"></div>
   <aside class="mc-drawer" id="mcDrawer" aria-label="Cart"><h2>Your cart <button class="btn mini" type="button" id="mcClose">Close</button></h2><div id="mcBody"></div></aside>
   <!-- market:end -->
@@ -242,17 +244,15 @@ footer.bot .grow{flex:1 1 300px}
     if (!ctys.includes(cty)) ctys.push(cty);
     $('cty').innerHTML = ctys.map(c => [c, ctyName(c)]).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => `<option value="${esc(c)}" ${c === cty ? 'selected' : ''}>${esc(n)}</option>`).join('');
     paintRegions(); paintStores();
-    $('state').hidden = true; $('tools').hidden = false; $('layout').hidden = false; $('storesWrap').hidden = false;
+    $('state').hidden = true; $('tools').classList.remove('nothing'); $('layout').hidden = false; $('storesWrap').hidden = false;
     $('cartN').textContent = cart.count(); paintGrid(); cart.paint(); track('market_view', { items: data.items.length, stores: data.sellers.length });
   }
 
   function paintStores() {
     const here = data.sellers.filter(inCty).sort((a, b) => near(b) - near(a));
     $('none2').hidden = here.length > 0; $('none2').textContent = `No stores in ${ctyName(cty)} yet. Pick another country, or open your own store from My collection.`;
-    $('stores').innerHTML = here.map(s => `<article class="tile store${s.id === store ? ' on' : ''}">${s.ims[0] ? `<img class="tp" src="${esc(s.ims[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-      <div class="sbody"><b class="cn">${esc(s.store || (s.name ? `${s.name}’s store` : 'A collector’s store'))}</b><span class="mksub">${s.count.toLocaleString()} ${s.count === 1 ? 'item' : 'items'} for sale${s.reg ? ` · ${esc(norm(s.reg))}` : ''}${near(s) ? ' · <b class="nearyou">Near you</b>' : ''}</span>
-        <div class="srow"><a class="btn primary mini" href="/sale/${esc(s.id)}">Visit store</a><button class="btn mini" type="button" data-store="${esc(s.id)}">${s.id === store ? 'Show all stores' : 'Show here'}</button></div></div></article>`).join('');
-    $('stores').querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove(), { once: true }));
+    $('stores').innerHTML = here.map(s => `<a class="mkst" href="/sale/${esc(s.id)}">${esc(s.store || (s.name ? `${s.name}’s store` : 'A collector’s store'))} <b>${s.count.toLocaleString()}</b>${s.reg ? ` <small>${esc(norm(s.reg))}</small>` : ''}${near(s) ? ' <small class="nearyou">Near you</small>' : ''}</a>`).join('')
+      + (store ? '<button type="button" class="linkbtn" data-allstores>Show all stores</button>' : '');
   }
 
   function paintGrid() {
@@ -266,10 +266,8 @@ footer.bot .grow{flex:1 1 300px}
     }[sort];
     const byNear = (a, b) => near(sellerOf(b.s)) - near(sellerOf(a.s));
     const rows = data.items.filter(x => inCty(sellerOf(x.s)) && (!store || x.s === store) && (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort((a, b) => byNear(a, b) || cmp(a, b));
-    const st = store && sellerOf(store);
-    $('listH').textContent = st ? (st.store || (st.name ? st.name + '’s store' : 'This store')) : 'All listings';
     const nS = new Set(rows.map(x => x.s)).size;
-    $('count').innerHTML = `<span class="pill" title="Listings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><b>${rows.length.toLocaleString()}</b></span><span class="pill" title="Stores"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg><b>${nS}</b></span>`;
+    $('count').innerHTML = `<b>${rows.length.toLocaleString()}</b> listing${rows.length === 1 ? '' : 's'} · <b>${nS}</b> store${nS === 1 ? '' : 's'}`;
     $('none').hidden = rows.length > 0;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     $('grid').className = view === 'list' ? 'list' : 'grid';
@@ -302,10 +300,8 @@ footer.bot .grow{flex:1 1 300px}
 
   $('grid').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; const x = data.items.find(y => lkey(y) === b.dataset.add); if (x) cart.add(x); });
   $('stores').addEventListener('click', e => {
-    const b = e.target.closest('[data-store]'); if (!b) return;
-    store = store === b.dataset.store ? '' : b.dataset.store;
-    const u = new URL(location.href); if (store) u.searchParams.set('store', store); else u.searchParams.delete('store'); history.replaceState(null, '', u);
-    paintStores(); paintGrid(); $('listH').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!e.target.closest('[data-allstores]')) return;
+    store = ''; const u = new URL(location.href); u.searchParams.delete('store'); history.replaceState(null, '', u); paintStores(); paintGrid();
   });
   const openCart = on => { $('mcDrawer').classList.toggle('open', on); $('mcScrim').classList.toggle('open', on); };
   $('cartBtn').onclick = () => openCart(true);

@@ -277,3 +277,5 @@ a.wg:hover,.tile:hover,a.feat:hover,.tl-card:not(.on):hover{border-color:var(--a
 @media (min-width:1001px){.home-head .home-tag{margin-left:-9px}}
 /* Blog post page: no outside box, text lines up with the title */
 .post-page.post-page{border:0;border-radius:0;background:none;box-shadow:none;padding:0;margin-top:8px}.post-page .article-pic,.post-page .slides{border-color:transparent}
+/* Market and store cards: price and button wrap instead of being cut off on narrow phones */
+#grid.grid .foot{flex-wrap:wrap}#grid.grid .foot .btn{white-space:nowrap}@media (max-width:640px){#grid.grid .foot .btn{flex:1 0 auto}}
