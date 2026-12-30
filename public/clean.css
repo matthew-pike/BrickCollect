@@ -267,3 +267,7 @@ a.wg:hover,.tile:hover,a.feat:hover,.tl-card:not(.on):hover{border-color:var(--a
 .home-tag{margin:-6px 0 0;font-size:17px;line-height:1.4;color:var(--muted)}.home-tag~.hsec:not(.hsec~.hsec){margin-top:20px}
 @media (max-width:640px){.home-head h1{font-size:21px!important}.home-tag{margin-top:-2px;font-size:16px}}
 @media (max-width:640px){.titlerow.bricks-head.home-head.home-head{column-gap:8px}.titlerow.bricks-head.home-head.home-head>h1.h1,.titlerow.bricks-head.home-head.home-head.home-head>h1{font-size:20px!important;white-space:nowrap}}
+/* Store and Market search: the same grey pill and magnifier as the header; text boxes go cyan, not black, when you type in them */
+.tools.tools .inp[type=search]{height:38px;padding:0 16px 0 40px;border:1px solid transparent;border-radius:19px;background:color-mix(in srgb,var(--fg) 5%,var(--panel)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.8-3.8'/%3E%3C/svg%3E") no-repeat 15px 50%;color:var(--fg)}
+.tools.tools .inp[type=search]:focus{outline:0;border-color:var(--accent);background-color:var(--panel);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+:where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
