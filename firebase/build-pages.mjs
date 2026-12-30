@@ -365,8 +365,9 @@ for (const x of sets) {
 <div class="setgrid">
 <div class="pic">${imgUrl(x) ? `<button type="button" class="picbtn" data-zoom="${esc(imgUrl(x))}" data-cap="${esc(x.name)}" data-meta="${esc(`${x.brand} ${num}${x.year ? ` · ${x.year}` : ''}`)}" title="See a larger picture"><img src="${esc(imgUrl(x))}" alt="${esc(`${x.brand} ${num} ${x.name}`)}"></button>` : '<span class="noimg big"></span>'}</div>
 <div class="side">
-<div class="track"><b>Got this set?</b><span class="muted">Add it to your collection as new or used, and keep count of your sets, pieces and minifigures. It’s free.</span>
-<div class="row"><a class="btn primary" href="${esc(app)}&amp;add=own&amp;cond=new" rel="nofollow" data-cta="own">✓ New</a><a class="btn primary" href="${esc(app)}&amp;add=own&amp;cond=used" rel="nofollow" data-cta="own">✓ Used</a><a class="btn" href="${esc(app)}&amp;add=want" rel="nofollow" data-cta="want">☆ I want it</a></div></div>
+<div class="track" id="setBox" data-set="${esc(x.n)}"><b>Got this set?</b>
+<div class="setticks">${['new', 'used'].map(c => `<label class="tick"><input type="checkbox" data-setown data-c="${c}" disabled> <span>${c === 'new' ? 'New' : 'Used'}</span></label>`).join('')}<button class="btn" type="button" id="setWant" aria-pressed="false" disabled>☆ I want it</button></div>
+<p class="muted" id="setMsg" role="status">Tick New or Used to add it to your collection. It’s free.</p></div>
 ${priceBox(x, blNum)}
 <dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
 ${links ? `<div class="row links">${links}</div>` : ''}

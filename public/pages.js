@@ -591,11 +591,22 @@
     return me;
   };
   const figBar = $('figBar');
-  if (figBar) {
-    const setN = figBar.dataset.set, owns = [...document.querySelectorAll('[data-figown]')], msg = $('figMsg'), FREE_FIGS = 10;
+  const setBox = $('setBox');
+  if (figBar || setBox) {
+    const setN = (setBox || figBar).dataset.set, owns = [...document.querySelectorAll('[data-figown]')], msg = $('figMsg'), FREE_FIGS = 10;
     let items = null, ref = null, api = null, busy = false;
     const e0 = n => (items && items[n]) || {}, withSet = () => !!e0(setN).owned;
     const figNs = [...new Set(owns.map(b => b.dataset.figown))];
+    // Got this set? New and Used boxes and the star, saved the same way.
+    const setOwns = [...document.querySelectorAll('[data-setown]')], setWant = $('setWant');
+    const paintSet = err => {
+      if (!setBox) return; const v = e0(setN), q = copies(v), off = busy || !items;
+      setOwns.forEach(b => { const k = under(q, b.dataset.c); b.checked = k > 0; b.disabled = off; b.closest('.tick').classList.toggle('on', k > 0); b.nextElementSibling.textContent = (b.dataset.c === 'new' ? 'New' : 'Used') + (k > 1 ? ` ×${k}` : ''); });
+      setWant.hidden = !!v.owned; setWant.disabled = off; setWant.setAttribute('aria-pressed', String(!!v.wanted)); setWant.textContent = v.wanted ? '★ Wanted' : '☆ I want it';
+      const m = $('setMsg'); if (!items || busy) return;
+      if (v.owned || v.wanted) { m.textContent = v.owned ? 'In your collection. ' : 'On your Wanted list. '; const a = document.createElement('a'); a.href = v.owned ? '/collection' : '/wanted'; a.textContent = v.owned ? 'Open My collection' : 'Open Wanted'; m.append(a); }
+      else m.textContent = 'Tick New or Used to add it to your collection. It’s free.';
+    };
     const paintFigs = () => {
       const w = withSet(); let have = 0;
       owns.forEach(b => {
@@ -608,17 +619,18 @@
         c.classList.toggle('on', on); c.querySelector('.figset').hidden = !w || !!v.owned;
         s.hidden = on; s.disabled = busy || !items; s.setAttribute('aria-pressed', String(!!v.wanted)); s.title = v.wanted ? 'Remove from your Wanted list' : 'Add to your Wanted list';
       });
+      paintSet(); if (!figBar) return have;
       $('figAlls').hidden = w || have === figNs.length; document.querySelectorAll('[data-figall]').forEach(b => { b.disabled = busy || !items; });
       return have;
     };
     const figCard = n => (owns.find(b => b.dataset.figown === n).closest('.figc').querySelector('.fig') || {}).dataset;
-    const say = t => { msg.textContent = t; };
+    const say = t => { if (msg) msg.textContent = t; };
     const status = () => { const have = paintFigs(); say(withSet() ? 'You own this set, so its minifigures are in your collection.' : have ? `You own ${have} of these ${figNs.length}.` : 'Got some of these? Tick New or Used.'); };
     const load = async () => {
       if (!acct) { items = lsGet('bc-collection') || {}; status(); return; }
       paintFigs();
       api = await loadFB(); const uid = await api.user.id();
-      if (!uid) { say('Sign in again to add minifigures.'); return; }
+      if (!uid) { say('Sign in again to add minifigures.'); if (setBox) $('setMsg').textContent = 'Sign in again to add this set.'; return; }
       ref = api.fs.doc(`data/users/${uid}/collection`);
       const d = await ref.get(); items = (d.exists && d.data().items) || {}; status();
     };
@@ -641,13 +653,21 @@
       });
       return true;
     };
-    const run = async (change, ev) => {
+    const run = async (change, ev, type = 'minifigure') => {
       if (busy || !items) return;
       busy = true; paintFigs(); let ok = false, err = false;
       try { ok = await save(change); } catch (e) { err = true; console.warn('minifigures', e); }
       busy = false; status();
-      if (err) say('Couldn’t save that change. Try again.'); else if (ok) track(ev, { item_type: 'minifigure', from: 'set_page' });
+      if (err) { say('Couldn’t save that change. Try again.'); if (type === 'set') $('setMsg').textContent = 'Couldn’t save that change. Try again.'; } else if (ok) track(ev, { item_type: type, from: 'set_page' });
     };
+    setOwns.forEach(b => b.addEventListener('change', () => {
+      const c = b.dataset.c, v = e0(setN), k = under(copies(v), c);
+      if (b.checked) { run({ [setN]: setCopies(c, 1) }, 'set_ticked', 'set'); return; }
+      if (v.sale && under(v.sale, c)) { status(); $('setMsg').textContent = 'That one is on your sale or trade list. Take it off there first, in My collection.'; return; }
+      if (k > 1 && !confirm(`Remove all ${k} ${c} copies from your collection?`)) { status(); return; }
+      run({ [setN]: setCopies(c, 0) }, 'set_unticked', 'set');
+    }));
+    if (setWant) setWant.onclick = () => { const on = !e0(setN).wanted; run({ [setN]: me => { if (on && !me.owned) me.wanted = true; else delete me.wanted; return me; } }, on ? 'add_to_wanted' : 'remove_wanted', 'set'); };
     owns.forEach(b => b.addEventListener('change', () => {
       const n = b.dataset.figown, c = b.dataset.c, v = e0(n), k = under(copies(v), c);
       if (b.checked) { run({ [n]: setCopies(c, 1) }, 'set_ticked'); return; }
@@ -658,7 +678,7 @@
     document.querySelectorAll('[data-figwant]').forEach(b => b.addEventListener('click', () => { const n = b.dataset.figwant, on = !e0(n).wanted; run({ [n]: me => { if (on && !me.owned) me.wanted = true; else delete me.wanted; return me; } }, on ? 'add_to_wanted' : 'remove_wanted'); }));
     // Add all: only the ones you don't own yet, with as many copies as come in the set.
     document.querySelectorAll('[data-figall]').forEach(b => { b.onclick = () => run(Object.fromEntries(figNs.filter(n => !e0(n).owned).map(n => [n, me => me.owned ? me : setCopies(b.dataset.figall, Number((figCard(n) || {}).q) || 1)(me)])), 'minifigures_add_all'); });
-    const start = () => load().catch(e => { console.warn('minifigures', e); say('Couldn’t load your collection. Reload the page to try again.'); });
+    const start = () => load().catch(e => { console.warn('minifigures', e); say('Couldn’t load your collection. Reload the page to try again.'); if (setBox) $('setMsg').textContent = 'Couldn’t load your collection. Reload the page to try again.'; });
     start(); addEventListener('pageshow', e => { if (e.persisted) start(); });
   }
 

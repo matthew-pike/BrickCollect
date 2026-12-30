@@ -185,3 +185,5 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 .tl-guides{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:22px;font-size:13.5px}.tl-guides b{font-weight:500}.tl-guides a{color:var(--accent);text-decoration:none}.tl-guides a:hover{text-decoration:underline}
 @media (max-width:640px){.wo li{grid-template-columns:26px minmax(0,1fr);gap:0 8px}.wo-sets img{width:70px;height:52px}.wo-sets a:nth-child(n+4):not(.wo-all){display:none}}
 .titlerow a.btn.primary{padding:8px 14px;font-size:13px;border-radius:7px}
+.setticks{display:flex;align-items:center;gap:22px;margin:6px 0 2px}.setticks .tick{margin:0;min-height:40px;font-size:16px;color:var(--fg)}.setticks .tick input{width:22px;height:22px}.setticks .tick.on{color:var(--accent);font-weight:500}.setticks .btn{margin-left:auto}.setticks .btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 9%,var(--panel));border-color:var(--accent)}.track #setMsg{margin:0}.track #setMsg a{color:var(--accent)}
+#setWant[hidden]{display:none!important}
