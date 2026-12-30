@@ -1143,8 +1143,9 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
     <div class="board-head" id="boardHead">
     <div class="toolbar">
       <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="tabFigs" data-kind="figs" aria-selected="false">Minifigures <b id="cFigs">0</b></button>
         <button class="tab" role="tab" id="tabSets" data-kind="sets" aria-selected="true">Sets <b id="cSets">0</b></button>
+        <button class="tab" role="tab" id="tabFigs" data-kind="figs" aria-selected="false" title="Minifigures you added on their own">Minifigures <b id="cFigs">0</b></button>
+        <button class="tab" role="tab" id="tabIn" data-kind="figs" data-insets="1" aria-selected="false" title="Minifigures that came in the sets you own. They're already counted in your sets' value.">Minifigures in sets <b id="cIn">0</b></button>
         <button class="tab" role="tab" id="tabTl" data-tl="1" aria-selected="false">Timeline</button>
       </div>
       <div class="pills" role="group" aria-label="Show">
@@ -1209,7 +1210,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
         <tfoot id="tfoot"></tfoot>
       </table>
     </div>
-    <div class="empty" id="empty"><img src="/loader.svg?2" width="56" height="56" alt="Loading"></div>
+    <div class="empty" id="empty"><img src="/loader.svg?3" width="56" height="56" alt="Loading"></div>
     <div class="foot" id="foot" hidden><span class="footleft"><span id="footCount"></span><span class="savemode" id="saveMode" hidden></span><button class="linkbtn" id="unselAll" hidden>Unmark all</button></span><span class="morebtns"><button class="btn" id="more">Show 50 more</button><button class="btn" id="moreAll" hidden>Show all</button></span><span id="footHint"><span class="pk-d">Click a set to open its page</span><span class="pk-m">Tap a set to open its page</span></span></div>
   </section>
 </main>
@@ -1468,7 +1469,7 @@ if (REPORT_PAGE) {
   // One report at a time: Dashboard (totals and highlights), Insights (the ring) and Sell or trade.
   const row = document.createElement('div'); row.className = 'rtabs';
   row.innerHTML = '<div class="tabs" role="tablist" aria-label="Reports">' + [['dashboard', 'Dashboard'], ['insights', 'Insights'], ['sell', 'Sell or trade']].map(([k, l]) => `<button class="tab" role="tab" data-rt="${k}">${l}</button>`).join('') + '</div>';
-  tabs.classList.add('rkind'); row.append(tabs); st.before(row); { const d = document.createElement('div'); d.id = 'dash'; st.after(d); }
+  tabs.classList.add('rkind'); row.append(tabs); st.before(row); { const n = document.createElement('p'); n.className = 'innote'; n.textContent = 'These came with your sets, so they’re already part of your sets’ value.'; st.before(n); } { const d = document.createElement('div'); d.id = 'dash'; st.after(d); }
   row.addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { reportTab(b.dataset.rt); history.replaceState(null, '', location.pathname + location.search + (b.dataset.rt === 'dashboard' ? '' : '#' + b.dataset.rt)); track('report_tab', { tab: b.dataset.rt }); } });
   reportTab({ '#insights': 'insights', '#sell': 'sell' }[location.hash] || 'dashboard');
 }
@@ -1925,6 +1926,14 @@ const wanted = x => !!(mine.get(x.n) || {}).wanted;
 // Minifigures that come with a set you own count as in your collection (but aren't valued twice).
 const fromSet = x => x.k === 'm' && !owned(x) && x.so.some(owned);
 const has = x => owned(x) || fromSet(x);
+// Minifigures have two tabs: the ones added on their own, and the ones that came in your sets (inSets).
+let inSets = false;
+const inOwnSets = x => x.k === 'm' && x.so.some(owned);
+const showIn = () => inSets && kind === 'figs' && !focus && !WANT_PAGE;
+// Copies of a minifigure that came in your sets, in each set's condition.
+function setCopiesOf(x) { const q = { new: 0, used: 0, 'used-inc': 0 }; for (const st of x.so) if (owned(st)) { const c = copiesOf(st), k = x.qIn.get(st.n) || 1; for (const v of CONDS) q[v] += c[v] * k; } return q; }
+const figsAlone = () => CAT.figs.reduce((t, f) => t + copyCount(f), 0);
+const figsInSets = () => CAT.sets.reduce((t, s) => t + (owned(s) ? copyCount(s) * (s.figN || 0) : 0), 0);
 const COND = { new: 'New', used: 'Used (complete)', 'used-inc': 'Used (incomplete)' };
 const COND_SHORT = { new: 'New', used: 'Used', 'used-inc': 'Incomplete' };
 function condLabel(x) {
@@ -1950,8 +1959,6 @@ function copiesOf(x, entry) {
   if (me.qty && typeof me.qty === 'object') { for (const c of CONDS) out[c] = Math.max(0, Number(me.qty[c]) || 0); if (out.new + out.used + out['used-inc']) return out; }
   out[me.cond || 'used'] = 1; return out;
 }
-// Every single minifigure you own: the ones that come in your sets (each copy), plus the ones added on their own.
-const figsOwned = () => CAT.sets.reduce((t, s) => t + (owned(s) ? copyCount(s) * (s.figN || 0) : 0), 0) + CAT.figs.reduce((t, f) => t + copyCount(f), 0);
 const copyCount = x => { const q = copiesOf(x); return q.new + q.used + q['used-inc']; };
 // Copies you've marked for sale or trade, per condition.
 function saleOf(x) { const own = copiesOf(x), s = (mine.get(x.n) || {}).sale || {}, out = {}; for (const c of CONDS) out[c] = Math.min(own[c], Math.max(0, Number(s[c]) || 0)); return out; }
@@ -2483,7 +2490,7 @@ function render() {
   paintSortSel();
   if (!CAT) return;
   $('tabSets').setAttribute('aria-selected', !tlOpen && kind === 'sets');
-  $('tabFigs').setAttribute('aria-selected', !tlOpen && kind === 'figs');
+  $('tabFigs').setAttribute('aria-selected', !tlOpen && kind === 'figs' && !showIn()); $('tabIn').setAttribute('aria-selected', !tlOpen && showIn()); $('tabIn').hidden = WANT_PAGE || !CAT.sets.some(owned); document.body.classList.toggle('insets', showIn());
   $('tabTl').setAttribute('aria-selected', tlOpen);
   document.querySelector('.pills').hidden = tlOpen; document.querySelector('.pills + .tip')?.toggleAttribute('hidden', tlOpen);
   $('regionLabel').textContent = LOCS[priceRegion()].replace(' (EU)', '').replace('United States', 'US').replace('United Kingdom', 'UK');
@@ -2492,15 +2499,16 @@ function render() {
     const any = n > 0 || !!$('q').value.trim() || !!focus || !!tlFilter; const r = $('fiReset'); r.disabled = !any; r.classList.toggle('on', any); $('fiClearM').hidden = $('fiClearS').hidden = !any; }
   const list = kind === 'sets' ? CAT.sets : CAT.figs;
   const isScoped = scoped();
-  const scope = isScoped ? list.filter(inScope) : list.filter(has);
-  const ownedIn = scope.filter(owned), hasIn = scope.filter(has), needed = scope.filter(x => !has(x));
+  const inTab = showIn(), scope = inTab ? list.filter(x => inOwnSets(x) && (!isScoped || inScope(x))) : isScoped ? list.filter(inScope) : list.filter(kind === 'figs' && !WANT_PAGE ? owned : has);
+  const ownedIn = inTab ? scope : scope.filter(owned), hasIn = scope.filter(has), needed = scope.filter(x => !has(x));
   const ownSets = CAT.sets.filter(owned).length, ownFigs = CAT.figs.filter(has).length;
   $('cSets').textContent = (scopedFor('sets') ? CAT.sets.filter(x => inScope(x) && (!WANT_PAGE || wanted(x) && !has(x))).length : CAT.sets.filter(x => WANT_PAGE ? wanted(x) : has(x)).length).toLocaleString();
   let focusSet = focus ? CAT.sets.find(x => x.n === focus) : null;
   // A selected set stays selected whether or not you own it (only filters that hide it clear the selection).
   if (focus && (!focusSet || (scopedFor('sets') && !inScope(focusSet)))) { focus = null; savePrefs(); return render(); }
   const inFocus = focusSet ? CAT.figs.filter(f => f.sets.has(focus)) : [], focusFigs = inFocus.reduce((t, f) => t + (f.qIn.get(focus) || 1), 0); // counts each copy (two Stormtroopers = 2)
-  $('cFigs').textContent = (focusSet ? inFocus.length : scopedFor('figs') ? CAT.figs.filter(x => inScope(x) && (!WANT_PAGE || wanted(x) && !has(x))).length : CAT.figs.filter(x => WANT_PAGE ? wanted(x) : has(x)).length).toLocaleString();
+  $('cFigs').textContent = (focusSet ? inFocus.length : scopedFor('figs') ? CAT.figs.filter(x => inScope(x) && (!WANT_PAGE || wanted(x) && !has(x))).length : WANT_PAGE ? CAT.figs.filter(wanted).length : figsAlone()).toLocaleString();
+  $('cIn').textContent = (scopedFor('sets') && !focus ? CAT.figs.filter(x => inOwnSets(x) && inScope(x)).length : figsInSets()).toLocaleString();
   const retBar = !focusSet && !(tlFilter && !tlOpen) && !!fi.ret.value && !tlOpen;
   const fb = $('focusbar'); fb.hidden = !focusSet && !(tlFilter && !tlOpen) && !retBar;
   if (retBar) { const w = { S: 'Sets retiring soon', R: 'Retired sets' }[fi.ret.value]; fb.innerHTML = `<span><b>${w}</b>${fi.ret.value === 'S' ? ', soonest first' : ''}${kind === 'figs' ? ' (minifigures from them)' : ''}. Other filters still apply.</span><span class="spacer"></span><button class="btn mini" data-retclear="1">Clear</button>`; }
@@ -2535,7 +2543,7 @@ function render() {
     const ok = prefs.sellPct !== '' && prefs.sellPct != null && isFinite(pct) && pct > 0;
     // Market value of what you own, split by condition; the total applies your percentage.
     // In the Sale/trade view, only the copies marked for sale or trade count.
-    const saleMode = listView === 'sale', soldMode = listView === 'sold', src = saleMode ? (isScoped ? list.filter(inScope) : list).filter(x => saleCount(x) > 0) : ownedIn, qOf = saleMode ? saleOf : copiesOf;
+    const saleMode = listView === 'sale', soldMode = listView === 'sold', src = saleMode ? (isScoped ? list.filter(inScope) : list).filter(x => saleCount(x) > 0) : ownedIn, qOf = saleMode ? saleOf : inTab ? setCopiesOf : copiesOf;
     const byVal = { new: 0, used: 0, 'used-inc': 0 }, byN = { new: 0, used: 0, 'used-inc': 0 }; src.forEach(x => { const q = qOf(x), i = info(x.n); for (const c of CONDS) if (q[c]) { byVal[c] += (valueOne(i, c) || 0) * q[c]; byN[c] += q[c]; } });
     const tot = byVal.new + byVal.used + byVal['used-inc'];
     $('sellSub').textContent = soldMode ? 'What you’ve sold or traded' : saleMode ? 'Your sale or trade list' : 'See what your collection is worth';
@@ -2564,7 +2572,7 @@ function render() {
   if (!WANT_PAGE && !SUB_PAGE) {
     const n = v => v.toLocaleString(), show = !tlOpen && (hasIn.length || isScoped);
     $('sumLine').hidden = !show;
-    if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : (() => { const one = (v, w) => `<b>${n(v)}</b> ${w}${v === 1 ? '' : 's'}`; return `${one(ownSets, 'set')} · <span title="Every minifigure you own: the ones in your sets, plus any you added on their own, counting each copy">${one(figsOwned(), 'minifigure')}</span>`; })();
+    if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : (() => { const one = (v, w) => `<b>${n(v)}</b> ${w}${v === 1 ? '' : 's'}`; return `${one(ownSets, 'set')} · ${one(figsAlone(), 'minifigure')}${figsInSets() ? ` · <span title="Minifigures that came in your sets, counting each copy"><b>${n(figsInSets())}</b> in sets</span>` : ''}`; })();
   }
 
   if (REPORT_PAGE) { renderInsights(); renderDash(); }
@@ -2576,7 +2584,7 @@ function render() {
   let rows = figFocus ? (fi.set.value === 'owned' ? ownedIn : fi.set.value === 'missing' ? needed : scope)
     : listView === 'owned' ? base.filter(has) : listView === 'wanted' ? base.filter(wanted) : listView === 'sale' ? (isScoped ? base : list).filter(x => saleCount(x) > 0)
     : listView === 'sold' ? (isScoped ? base : list).filter(x => soldCount(x) > 0)
-    : !isScoped ? list.filter(has)
+    : !isScoped || inTab ? scope
     : fi.set.value === 'owned' ? ownedIn : fi.set.value === 'missing' ? needed : scope;
   $('cOwned').textContent = list.filter(has).length.toLocaleString();
   $('cWanted').textContent = list.filter(wanted).length.toLocaleString();
@@ -2707,6 +2715,7 @@ function render() {
   else if (!rows.length && listView === 'sold') { empty.hidden = false; empty.innerHTML = '<h3>Nothing sold or traded yet</h3><p>When you let something go, open its condition chip, mark the copies for sale or trade, then click Sold or traded. What you got for them is kept here, even after they leave your collection.</p>'; }
   else if (!rows.length && listView === 'wanted') { empty.hidden = false; empty.innerHTML = '<h3>Your wanted list is empty</h3><p>Tap the star next to any set or minifigure to add it here.</p>'; }
   else if (!rows.length && listView === 'owned') { empty.hidden = false; empty.innerHTML = '<h3>Nothing owned here yet</h3><p>Tick your sets and minifigures to add them to your collection, and they’ll show here.</p>'; }
+  else if (!rows.length && kind === 'figs' && !isScoped) { empty.hidden = false; empty.innerHTML = '<h3>No minifigures on their own yet</h3><p>Search for a minifigure, or open a set’s page, and tick New or Used to add it. The ones that came with your sets are under Minifigures in sets.</p>'; }
   else if (!rows.length) { empty.hidden = false; empty.innerHTML = '<h3>Nothing matches</h3><p>Try a different search, or reset the filters.</p>'; }
   else empty.hidden = true;
   $('foot').hidden = !page.length || tlOpen;
@@ -2858,7 +2867,7 @@ document.addEventListener('click', e => {
   if (t.dataset.tlback) { tlOpen = true; if (tlFilter) { tlId = tlFilter.fr; tlPick = tlFilter.i; } render(); document.querySelector('.tl-card.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); return; }
   if (t.dataset.tlclear) { tlFilter = null; limit = PAGE; render(); return; }
   if (t.dataset.retclear) { fi.ret.value = ''; fi.ret.classList.remove('set-on'); limit = PAGE; savePrefs(); render(); return; }
-  if (t.dataset.kind) { tlOpen = false; kind = t.dataset.kind; limit = PAGE; themeOptions(); filmOptions(); savePrefs(); render(); return; }
+  if (t.dataset.kind) { tlOpen = false; kind = t.dataset.kind; inSets = !!t.dataset.insets; if (inSets) { focus = null; leaveSale(); } limit = PAGE; themeOptions(); filmOptions(); savePrefs(); render(); return; }
   if (t.dataset.subfilter !== undefined && t.dataset.subtheme !== undefined) {
     focus = null; tlFilter = null; listView = 'all'; fi.brand.value = ''; themeOptions();
     fi.theme.value = t.dataset.subtheme; subOptions(t.dataset.subfilter); fi.sub.value = t.dataset.subfilter; filmOptions(''); fi.film.value = ''; fi.year.value = ''; fi.set.value = 'all'; $('q').value = '';
@@ -2890,7 +2899,7 @@ document.addEventListener('click', e => {
   if (t.dataset.copy) { soldConfirm = false; const n = copiesFor, q = copiesOf({ n }); q[t.dataset.copy] += Number(t.dataset.d); setInfo(n, { qty: q }); if (copyCount({ n })) placeCopies(); else closeCopies(); return; }
   if (t.dataset.gotit) { const n = t.dataset.gotit, x = [...CAT.sets, ...CAT.figs].find(y => y.n === n); setInfo(n, { owned: true }); toast(`${x ? x.name : n} moved to My collection. Tap its condition there to change it.`, 4000); track('wanted_got_it'); return; }
   if (t.dataset.want) { setInfo(t.dataset.want, { wanted: !wanted({ n: t.dataset.want }) }); return; }
-  if (t.dataset.salemode) { const m = t.dataset.salemode, want = m === 'own' ? (listView === 'sale' || listView === 'sold' ? 'all' : listView) : m; if (want !== listView) { listView = want; limit = PAGE; if (want === 'sold') sort = { key: 'solddate', dir: 'desc' }; savePrefs(); render(); if (m === 'sold') { track('sold_view'); newTipSeen('sold', 'used'); } } return; }
+  if (t.dataset.salemode) { if (t.dataset.salemode !== 'own') inSets = false; const m = t.dataset.salemode, want = m === 'own' ? (listView === 'sale' || listView === 'sold' ? 'all' : listView) : m; if (want !== listView) { listView = want; limit = PAGE; if (want === 'sold') sort = { key: 'solddate', dir: 'desc' }; savePrefs(); render(); if (m === 'sold') { track('sold_view'); newTipSeen('sold', 'used'); } } return; }
   if (t.dataset.view === 'wanted' && !WANT_PAGE) { track('open_wanted', { from: 'pill' }); location.href = '/wanted'; return; }
   if (t.dataset.view) { listView = t.dataset.view === listView ? 'all' : t.dataset.view; limit = PAGE; savePrefs(); render(); return; }
   if (t.dataset.fs) { fsOpen(t.dataset.fs); return; }
@@ -3448,7 +3457,7 @@ function insArc(cx, cy, r0, r1, a0, a1) {
 function insMid(sl) {
   const m = $('insDonut').querySelector('.insmid'); if (!m) return;
   const cq = prefs.insCond === 'new' ? 'new ' : prefs.insCond === 'used' ? 'used ' : '';
-  const unit = prefs.insMetric === 'value' ? (cq ? `Value of ${cq}copies` : kind === 'figs' ? 'Minifigure value' : 'Collection value') : prefs.insMetric === 'pieces' ? `${cq}pieces` : `${cq}${kind === 'figs' ? 'minifigures' : 'sets'}`;
+  const unit = prefs.insMetric === 'value' ? (cq ? `Value of ${cq}copies` : kind === 'figs' ? 'Minifigure value' : 'Collection value') : prefs.insMetric === 'pieces' ? `${cq}pieces` : `${cq}${kind === 'figs' ? 'minifigure' : 'set'}${insTotal === 1 ? '' : 's'}`;
   if (!sl) { m.innerHTML = `<b>${esc(insFmt(insTotal, true))}</b><span>${esc(unit)}</span>`; return; }
   const pc = insTotal ? Math.round(sl.v / insTotal * 1000) / 10 : 0;
   m.innerHTML = `<b>${pc}%</b><span>${esc(sl.label)}</span><span>${esc(insFmt(sl.v))}</span>`;
@@ -3461,11 +3470,11 @@ function insHover(i) {
 }
 function renderInsights() {
   const box = $('insbox');
-  // Follows the Minifigures / Sets switch. Minifigures count the ones that come in your sets too, in the set's condition.
-  const figs = kind === 'figs', word = figs ? 'minifigure' : 'set', allOwned = figs ? CAT.figs.filter(has) : CAT.sets.filter(owned);
-  const held = x => { const q = copiesOf(x); if (figs) for (const st of x.so) if (owned(st)) { const c = copiesOf(st), k = x.qIn.get(st.n) || 1; for (const v of CONDS) q[v] += c[v] * k; } return q; };
+  // Follows the Sets / Minifigures / Minifigures in sets switch.
+  const figs = kind === 'figs', inTab = showIn(), word = figs ? 'minifigure' : 'set', allOwned = inTab ? CAT.figs.filter(inOwnSets) : figs ? CAT.figs.filter(owned) : CAT.sets.filter(owned);
+  const held = inTab ? setCopiesOf : x => copiesOf(x);
   document.querySelector('[data-insm="sets"]').textContent = figs ? 'Minifigures' : 'Sets';
-  box.hidden = allOwned.length < INS_MIN || tlOpen;
+  box.hidden = (figs ? CAT.sets.filter(owned) : allOwned).length < INS_MIN || tlOpen;
   if (box.hidden) return;
   const metric = ['sets', 'value', 'pieces'].includes(prefs.insMetric) ? prefs.insMetric : 'sets';
   document.querySelectorAll('[data-insm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.insm === metric)));
@@ -3477,7 +3486,7 @@ function renderInsights() {
   const vc = x => { const i = info(x.n), q = held(x); let v = 0, ok = false; for (const c of cs) if (q[c]) { const p = valueOne(i, c); if (p != null) { v += p * q[c]; ok = true; } } return ok ? v : null; };
   const own = (scopedFor(kind) ? allOwned.filter(inScope) : allOwned).filter(x => cond === 'all' || qn(x) > 0);
   const bySub = !!fi.theme.value;
-  const mv = x => metric === 'value' ? (vc(x) || 0) : metric === 'pieces' ? (Number(x.pieces) || 0) * Math.max(1, qn(x)) : 1;
+  const mv = x => metric === 'value' ? (vc(x) || 0) : metric === 'pieces' ? (Number(x.pieces) || 0) * Math.max(1, qn(x)) : figs ? qn(x) : 1;
   insFmt = (v, big) => metric === 'value' ? money(v) : metric === 'pieces' ? `${Math.round(v).toLocaleString()}${big ? '' : ' pcs'}` : `${v.toLocaleString()}${big ? '' : ` ${word}${v === 1 ? '' : 's'}`}`;
   // Group: brand -> theme (or subtheme). Count is kept beside the measure so colours follow set count.
   const groups = new Map();
@@ -3544,7 +3553,7 @@ function renderInsights() {
     for (const i of g.rows) {
       const sl = insSlices[i];
       const ct = metric === 'sets' ? '' : insFmt(sl.v);
-      lh += `<li><button type="button" class="insrow" data-sl="${i}"${sl.go ? ' data-insgo="1"' : ' disabled'} title="${sl.go ? `Show ${esc(sl.label)}` : esc(sl.label)}"><i class="sw" style="--c:${sl.col}"></i><span class="nm">${esc(sl.label)}</span><span class="ct">${metric === 'sets' ? `${sl.n} ${figs ? 'minifig' : 'set'}${sl.n === 1 ? '' : 's'}` : esc(ct)}</span><span class="pc">${pct(sl.v)}</span></button></li>`;
+      lh += `<li><button type="button" class="insrow" data-sl="${i}"${sl.go ? ' data-insgo="1"' : ' disabled'} title="${sl.go ? `Show ${esc(sl.label)}` : esc(sl.label)}"><i class="sw" style="--c:${sl.col}"></i><span class="nm">${esc(sl.label)}</span><span class="ct">${metric === 'sets' ? `${(figs ? sl.v : sl.n).toLocaleString()} ${figs ? 'minifig' : 'set'}${(figs ? sl.v : sl.n) === 1 ? '' : 's'}` : esc(ct)}</span><span class="pc">${pct(sl.v)}</span></button></li>`;
     }
   }
   const unpriced = metric === 'value' ? own.filter(x => vc(x) == null).length : metric === 'pieces' ? own.filter(x => !x.pieces).length : 0;
@@ -3565,7 +3574,7 @@ function renderDash() {
   const each = x => { const i = info(x.n), q = copiesOf(x); let m = null; for (const c of CONDS) if (q[c]) { const v = valueOne(i, c); if (v != null && (m == null || v > m)) m = v; } return m; };
   const val = { new: 0, used: 0 }, cnt = { new: 0, used: 0 }; let pieces = 0, unpriced = 0;
   for (const x of own) { const i = info(x.n), q = copiesOf(x); let any = false; for (const c of CONDS) if (q[c]) { const k = c === 'new' ? 'new' : 'used', v = valueOne(i, c); cnt[k] += q[c]; if (v != null) { val[k] += v * q[c]; any = true; } } if (!any) unpriced++; pieces += (Number(x.pieces) || 0) * copyCount(x); }
-  const figs = own.reduce((t, x) => t + copyCount(x) * (x.figN || 0), 0) + (sc ? 0 : CAT.figs.reduce((t, f) => t + copyCount(f), 0));
+  const figs = own.reduce((t, x) => t + copyCount(x) * (x.figN || 0), 0), alone = (sc ? CAT.figs.filter(inScope) : CAT.figs).reduce((t, f) => t + copyCount(f), 0);
   const total = val.new + val.used, split = total ? val.new / total : cnt.new / Math.max(1, cnt.new + cnt.used);
   const by = new Map(); for (const x of own) { const k = fi.theme.value ? (x.sub || 'No subtheme') : x.brand === 'LEGO' ? x.theme || 'Unsorted' : x.brand; by.set(k, (by.get(k) || 0) + 1); }
   const top = [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4);
@@ -3582,7 +3591,7 @@ function renderDash() {
   const none = (id, t) => box(id, `<span class="wg-s">${t}</span>`);
   const made = {
     value: () => box('value', `${big(money(total), unpriced ? `${n(unpriced)} without a price yet` : 'At today’s prices')}<span class="wg-split"><i style="width:${pct(split)}"></i></span><span class="wg-s wg-leg"><span>New <b>${total ? money(val.new) : n(cnt.new)}</b></span><span>Used <b>${total ? money(val.used) : n(cnt.used)}</b></span></span>`),
-    count: () => box('count', `${big(n(own.length), `set${own.length === 1 ? '' : 's'}`)}<span class="wg-s wg-leg"><span><b>${n(figs)}</b> minifigures</span><span><b>${n(pieces)}</b> pieces</span></span>`, '/collection'),
+    count: () => box('count', `${big(n(own.length), `set${own.length === 1 ? '' : 's'} · ${n(pieces)} pieces`)}<span class="wg-s wg-leg"><span><b>${n(alone)}</b> minifigure${alone === 1 ? '' : 's'}</span><span><b>${n(figs)}</b> in sets</span></span>`, '/collection'),
     themes: () => top.length ? box('themes', `<span class="wg-bars">${top.map(([k, v]) => `<span><em>${esc(k)}</em><b>${n(v)}</b><i style="width:${pct(v / top[0][1])}"></i></span>`).join('')}</span>`, '#insights', '', fi.theme.value ? 'Top subthemes' : '') : none('themes', 'Add some sets to see your themes.'),
     // With a filter on, this one is about that range: how many are left and what they'd cost.
     close: () => sc && pool.length ? (() => { const left = pool.filter(x => !owned(x)), sum = c => left.reduce((t, x) => t + (valueOne(info(x.n), c) || 0), 0), u = sum('used'), w = sum('new'); return box('close', `${big(`${n(own.length)} of ${n(pool.length)}`, left.length ? `${n(left.length)} to go` : 'Complete')}<span class="wg-split one"><i style="width:${pct(own.length / pool.length)}"></i></span><span class="wg-s wg-leg">${left.length ? (u || w ? `<span>Used <b>${money(u)}</b></span><span>New <b>${money(w)}</b></span>` : '<span>No prices for the rest yet</span>') : '<span>You own them all</span>'}</span>`, '', '', 'To complete'); })() : close ? box('close', `${big(`${close.o} of ${close.t}`, `${esc(close.x.sub)} · ${esc(close.x.theme)}`)}<span class="wg-split one"><i style="width:${pct(close.o / close.t)}"></i></span><span class="wg-s">${close.t - close.o} to go</span>`) : none('close', 'Own a few sets from one subtheme to see it here.'),
@@ -4095,7 +4104,7 @@ async function fsOpen(n) {
   const x = findItem(n); if (!x) return;
   const ids = fsShops(x);
   $('fsItem').innerHTML = `<b>${esc(x.name)}</b><span>${esc([x.brand, shownNum(x), x.year].filter(Boolean).join(' · '))}</span>`;
-  $('fsList').innerHTML = '<p class="fine" style="text-align:center"><img src="/loader.svg?2" width="40" height="40" alt="Loading" style="display:block;margin:0 auto 6px"></p>';
+  $('fsList').innerHTML = '<p class="fine" style="text-align:center"><img src="/loader.svg?3" width="40" height="40" alt="Loading" style="display:block;margin:0 auto 6px"></p>';
   if (!fsDlg.open) fsDlg.showModal();
   track('fs_open', { item_type: x.k === 's' ? 'set' : 'minifig', lists: ids.length });
   const COND_W = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };

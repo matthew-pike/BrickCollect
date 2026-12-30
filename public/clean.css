@@ -169,3 +169,9 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 @media (min-width:641px){.top .search:not(:focus-within):has(input:placeholder-shown),.top .search:not(:focus-within):has(input:placeholder-shown) input{width:112px}
 .top .search:not(:focus-within):has(input:placeholder-shown) input{border-radius:19px;background:color-mix(in srgb,var(--fg) 5%,var(--panel))}
 .top .search:not(:focus-within):has(input:placeholder-shown)::after{content:"Search";position:absolute;left:39px;top:50%;transform:translateY(-50%);font-size:14.5px;font-weight:500;color:var(--fg);pointer-events:none}.top .search:not(:focus-within):has(input:placeholder-shown)>svg{left:14px;width:17px;height:17px}.top .search+.top-actions{margin-left:-6px}}
+.innote{display:none;margin:0 0 4px;font-size:13.5px;color:var(--muted)}.insets .innote{display:block}.reportpage[data-rt="dashboard"] .innote,.tab[hidden]{display:none!important}
+@media (max-width:640px){.toolbar .tabs,.rtabs .rkind{gap:16px}.toolbar .tab,.rtabs .rkind .tab{font-size:13px;white-space:nowrap}}
+/* Filters and Clear: same height, same line, on every page */
+.pagehead .filtrow>.btn{display:inline-flex;align-items:baseline;align-self:baseline;gap:8px;height:37px;margin:0;padding:0 13px;font-size:13px;line-height:35px}.pagehead .filtrow>.btn svg{align-self:center}.pagehead .filtrow>.btn[hidden]{display:none!important}
+.insets tr.fromset .nm::after{display:none!important}
+.ttile .cm,.tile .cm{color:var(--fg);font-weight:400}
