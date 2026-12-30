@@ -365,3 +365,4 @@ main[data-bv=list] .cards{grid-template-columns:1fr;gap:0}main[data-bv=list] .ca
 /* Carousel controls sit fully below the banner, smaller */
 .homestrip{margin-bottom:18px}.hs-nav{top:calc(100% + 6px);bottom:auto;height:18px;gap:3px}.hs-nav button[data-hs]{width:18px;height:18px}.hs-nav button[data-hs] svg{width:8px;height:8px}.hs-dots{height:18px;padding:0 5px;border-radius:9px}.hs-nav .hs-dots button{width:10px;height:16px}.hs-dots button::before{width:5px;height:5px}
 .homestrip{margin-bottom:27px}.homestrip+main .home-head{padding-top:4px!important}
+@media (max-height:690px) and (max-width:1179px){.top .hmenu nav a:not(.hm-signin),.top .hmenu .hm-theme,.top .hmenu .hm-cur{min-height:34px}.top .hmenu .hm-b{margin-top:3px;padding-top:5px}}

@@ -402,7 +402,7 @@ const filtPanel = (label, items) => `<div class="filtback" id="filtBack"></div><
 const tagLink = (href, name, n, on) => `<a class="filtlink" href="${esc(href)}"${on ? ' aria-current="page"' : ''}><span>${esc(name)}</span><b>${n}</b></a>`;
 function listPage(path, name, list, by, crumbName, intro) {
   const groups = new Map();
-  for (const x of list) { const k = x[by] || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+  for (const x of list) { const k = x[by] === 'Unsorted' ? '' : x[by] || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
   const order = [...groups.keys()].sort((a, b) => (a === '') - (b === '') || groups.get(b).length - groups.get(a).length || a.localeCompare(b));
   const ret = list.filter(x => (retState(x) || {}).s === 'S');
   const years = list.map(x => x.year).filter(Boolean);
