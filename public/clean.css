@@ -271,3 +271,6 @@ a.wg:hover,.tile:hover,a.feat:hover,.tl-card:not(.on):hover{border-color:var(--a
 .tools.tools .inp[type=search]{height:38px;padding:0 16px 0 40px;border:1px solid transparent;border-radius:19px;background:color-mix(in srgb,var(--fg) 5%,var(--panel)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.8-3.8'/%3E%3C/svg%3E") no-repeat 15px 50%;color:var(--fg)}
 .tools.tools .inp[type=search]:focus{outline:0;border-color:var(--accent);background-color:var(--panel);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 :where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+/* Blog: no box around the list, just a line under each post */
+.posts.posts{border:0;border-radius:0;background:none;box-shadow:none;padding:0;overflow:visible;margin-top:6px}.posts.posts>.post{margin-left:0;margin-right:0;padding-left:0;padding-right:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}.posts.posts>.post:last-child{border-bottom:0}
+.deals.deals{border:0;border-radius:0;background:none;padding:0;margin-top:6px}
