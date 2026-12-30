@@ -294,3 +294,5 @@ main[data-bv=pic] .tile .tp.tp.tp.tp,main[data-bv=list] .tile .tp.tp.tp.tp{posit
 main[data-bv=pic] .tile .tp.tp.tp.tp{flex:0 0 100%;width:100%;height:120px;padding:6px;border-radius:7px}
 main[data-bv=list] .tiles{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}main[data-bv=list] .tile{align-items:center;gap:12px;padding:6px 0;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0;background:none}main[data-bv=list] .tile .cn{flex:1;max-width:none!important}main[data-bv=list] .tile:hover .cn{color:var(--accent)}main[data-bv=list] .tile .tp.tp.tp.tp{width:44px;height:33px;border-radius:4px;flex:none}
 @media (max-width:640px){main[data-bv=pic] .tiles{grid-template-columns:1fr 1fr}main[data-bv=pic] .tile .tp.tp.tp.tp{height:96px}main[data-bv=list] .tiles{grid-template-columns:1fr}}
+/* Timeline labels always stay on one line */
+.tl-card .tl-era{max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
