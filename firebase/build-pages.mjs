@@ -637,7 +637,7 @@ const tagPanel = cur => TAGS.size ? filtPanel('Filter posts', tagLink('/blog', '
 if (UPDATES.length) {
   write('./blog.html', shell({ path: '/blog', title: 'Blog: LEGO and Brick news | BrickCollect', h1: '', crumbs: [['Blog', '/blog']],
     desc: `LEGO and brick news, and the new sets that arrive in BrickCollect every week. Latest: ${latestUpdate.title}.`,
-    body: `<section class="hero ab-hero slim-hero"><div class="titlerow"><h1>Blog</h1>${tagFilterBtn()}</div><p class="lead">LEGO and brick news, deals, and the new sets that arrive in BrickCollect every week.</p></section>${tagPanel()}<div class="posts" id="dealsFeed" data-fb="${esc(FB_KEY)}">${ALL_POSTS.map(p => p.html).join('\n')}</div>` }));
+    body: `<div class="titlerow bricks-head"><h1>Blog</h1><p class="totals"><b>${ALL_POSTS.length}</b> post${ALL_POSTS.length === 1 ? '' : 's'}</p>${tagFilterBtn()}</div>${tagPanel()}<div class="posts" id="dealsFeed" data-fb="${esc(FB_KEY)}">${ALL_POSTS.map(p => p.html).join('\n')}</div>` }));
   for (const [k, { name, posts }] of TAGS) {
     write(`.${tagPath(name)}.html`, shell({ path: tagPath(name), title: `${name}: BrickCollect blog`, crumbs: [['Blog', '/blog'], [name, tagPath(name)]],
       desc: `BrickCollect blog posts tagged ${name}: ${posts.slice(0, 3).map(p => p.title).join('; ')}.`,
