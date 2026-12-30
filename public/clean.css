@@ -29,7 +29,7 @@
 @media (max-width:640px){.board .toolbar .tabs{width:100%;padding-left:0}.toolbar .tab{padding:8px 0}}
 
 /* Top bar: logo, plain text links, a rounded search bar, icons */
-.top{border-bottom-color:transparent}.top .wrap{gap:12px 26px;padding-block:12px}
+.top{border-bottom:1px solid var(--line-2)}.top .wrap{gap:12px 26px;padding-block:12px}
 .brand>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.brandmark{width:40px;height:40px}.brand:has(#previewBadge:not([hidden])) .brandmark{outline:3px solid #f2b84b}
 .topnav{display:flex;gap:24px;white-space:nowrap}.topnav a{padding:8px 0;border-bottom:2px solid transparent;color:var(--fg);font-size:15px;font-weight:500;text-decoration:none}.topnav a:hover{color:var(--accent)}.topnav a[aria-current]{border-bottom-color:var(--accent)}
 .top .search{flex:1 1 200px;max-width:560px}.top .search input{height:42px;padding:9px 18px 9px 44px;border:1px solid transparent;border-radius:21px;background:color-mix(in srgb,var(--fg) 5%,var(--panel));font-size:14.5px}.top .search input:focus{outline:0;border-color:var(--accent);background:var(--panel)}.top .search>svg{left:17px}
@@ -40,3 +40,12 @@
 @media (min-width:1180px){.top .wrap{flex-wrap:nowrap}.top #collBtn,.top #wantBtn{display:none}}
 @media (max-width:1179px){.topnav{display:none}}
 @media (max-width:640px){.top .wrap{gap:10px}.top .search{order:3;flex-basis:100%;max-width:none}.brandmark{width:36px;height:36px}.top .top-actions{gap:2px}}
+/* My collection: no theme strip or breadcrumbs; Filters on the right of the title */
+.collpage #themeWrap,.collpage .pagehead .crumbs,.reportpage .pagehead .crumbs,.wantpage .pagehead .crumbs{display:none!important}
+.collpage .pagehead{flex-direction:row;flex-wrap:wrap;gap:6px 18px;margin-top:6px}.collpage .filtrow{flex:1}.collpage .sumline:not([hidden]){order:-1;margin:0;padding:0}.collpage .sumline a{margin-right:10px}.collpage .filtrow:has(.sumline[hidden]){justify-content:flex-end}
+.wantpage .pagehead .pg-h1{padding:0!important;margin-top:8px;font-size:24px}
+/* Table header: light grey */
+.board thead th{background:color-mix(in srgb,var(--fg) 6%,var(--panel))!important}
+/* Wide screens: the menu leaves out what the top bar already shows */
+@media (min-width:1180px){.top .hmenu nav a:is([href="/collection"],[href="/wanted"],[href="/reports"],[href="/sets"],[href="/deals"],[href="/market"],[href="/blog"]){display:none}}
+@media (max-width:640px){.collpage .filtrow{flex-basis:100%}}

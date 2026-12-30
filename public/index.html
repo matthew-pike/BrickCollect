@@ -1452,7 +1452,11 @@ if (!WANT_PAGE && listView === 'wanted') listView = 'all';
 // /reports: the summary cards, Collection insights and Sell or trade. The list shows only for the Sale or trade and Sold lists.
 const REPORT_PAGE = /^\/reports(\.html)?\/?$/.test(location.pathname), homeKind = kind, homeFocus = focus;
 if (!WANT_PAGE && (listView === 'sale' || listView === 'sold')) listView = 'all'; // those lists live on /reports
-if (!WANT_PAGE && !REPORT_PAGE) document.body.classList.add('collpage');
+if (!WANT_PAGE && !REPORT_PAGE) {
+  // One row: title and count on the left, Reports and Filters on the right. Themes are browsed on /sets.
+  document.body.classList.add('collpage');
+  document.querySelector('.pagehead').append(document.querySelector('.filtrow'));
+}
 if (REPORT_PAGE) {
   document.body.classList.add('reportpage'); document.title = 'Reports · BrickCollect';
   listView = 'all'; kind = 'sets'; focus = null; prefs.insOpen = prefs.sellOpen = true;
@@ -4743,7 +4747,7 @@ const RELEASES = [
   { v: '0.70', date: '30 December 2026', title: 'Add minifigures from the set page', items: [
     ['Set pages', 'every minifigure now has New and Used tick boxes and a star for your Wanted list, plus buttons to add them all. It saves right there, without leaving the page.'],
     ['Reports', 'a new page in the ☰ menu with your collection’s value, what’s left to collect, Collection insights and Sell or trade.'],
-    ['My collection', 'tidied up: it’s now just your list, with one summary line and a link to Reports.'],
+    ['My collection', 'tidied up: it’s now just your list, with Filters and Reports beside the title. Browse by theme on All sets.'],
     ['A cleaner look', 'white background, thin lines and a simple top bar with links to every main page. Light or dark is now in the ☰ menu.'],
   ] },
   { v: '0.65', date: '29 December 2026', title: 'Deals in more countries', items: [
