@@ -47,7 +47,7 @@
 /* Table header: light grey */
 .board thead th{background:color-mix(in srgb,var(--fg) 6%,var(--panel))!important}
 /* Wide screens: the menu leaves out what the top bar already shows */
-@media (min-width:1180px){.top .hmenu nav a:is([href="/collection"],[href="/wanted"],[href="/reports"],[href="/sets"],[href="/deals"],[href="/market"],[href="/blog"]){display:none}}
+@media (min-width:1180px){.top .hmenu nav a:is([href="/collection"],[href="/wanted"],[href="/reports"],[href="/sets"],[href="/timeline"],[href="/market"],[href="/blog"]){display:none}}
 @media (max-width:640px){.collpage .filtrow{flex-basis:100%}}
 /* Filters: a panel from the right, one filter per line */
 .filters,.filters.open{position:fixed;top:0;right:0;bottom:0;z-index:41;display:flex!important;flex-direction:column;align-items:stretch;gap:14px;width:min(360px,100vw);padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;border:0;border-left:1px solid var(--line-2);border-radius:0;background:var(--panel);transform:translateX(100%);visibility:hidden;transition:transform .2s ease,visibility .2s;outline:0}
@@ -55,3 +55,19 @@
 .filthead{display:flex;align-items:center;justify-content:space-between}.filthead h2{margin:0;font-size:20px;font-weight:500}.filthead .icon-btn{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--fg)}
 .filters .field,.filters .field select{width:100%}.filters .field select{min-height:44px}.filters>.btn{width:100%;min-height:42px}.filters #filtDone{margin-top:auto;flex:none}
 .filtback{position:fixed;inset:0;z-index:40;background:rgb(10 20 35/.28);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}.filtback.open{opacity:1;visibility:visible}
+/* /timeline: just the timeline; the toolbar comes back when you open one entry's sets */
+#tabTl,.timelinepage #themeWrap,.timelinepage #welcome,.timelinepage .pagehead .crumbs,.timelinepage .filtrow,.timelinepage .toolbar .pills,.timelinepage .toolbar .pills+.tip,.timelinepage:not(.tlist) .toolbar{display:none!important}
+.timelinepage .pagehead .pg-h1{padding:0!important;font-size:24px}.timelinepage .timeline{padding-left:0;padding-right:0}.timelinepage:not(.tlist) .board{border-top:0}
+/* Page intros: bigger heading, one short line, and the facts as plain text instead of chips */
+.home-hero{padding:28px 0 8px!important;margin-top:0!important}.home-hero h1{font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px}.home-hero .lead{max-width:38em;margin:0;font-size:18px;line-height:1.5;color:var(--muted)}
+.ab-hero .hl{gap:0;margin:16px 0 22px;color:var(--muted)}.ab-hero .hl li{padding:0;border:0;background:none;color:var(--muted);font-size:14px}.ab-hero .hl li::before{display:none}.ab-hero .hl li:not(:last-child)::after{content:"·";margin:0 9px;color:var(--faint)}
+.home-hero .btn{padding:11px 22px;border-radius:22px}.slim-hero{padding-top:20px!important;margin-top:0!important}.slim-hero .hl{margin:8px 0 0}
+#fiClearS{display:none!important}.toolbar .pills{padding-left:0;border-left:0}
+/* Wanted list: its four figures in one line beside the title */
+.wantpage .pagehead{flex-wrap:wrap;gap:8px 22px}.wantpage .pagehead .filtrow{flex:none;margin-left:auto}
+.wantpage .pagehead .stats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+.wantpage .pagehead .stat{display:flex;flex-direction:row;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:14px}
+.wantpage .pagehead .stat .v{order:-1;font-size:15px;font-weight:600;font-family:inherit}.wantpage .pagehead .stat .v small{font-size:12px}
+.wantpage .pagehead .stat .k{padding:0;min-height:0;gap:8px;font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)}.wantpage .pagehead .stat .k>span:first-child::first-letter{text-transform:lowercase}.wantpage .pagehead .stat .k>span:first-child{display:inline-block}.wantpage .pagehead .stat .tip,.wantpage .pagehead .stat .bar{display:none}.wantpage .pagehead .stat .k .seg{margin-left:0}
+.wantpage .pagehead .stat .s{font-size:13px}.wantpage .pagehead .stat .s:not(#sNeedS):not(:has(button)){display:none}
+@media (max-width:640px){.wantpage .pagehead .stats{order:3;flex-basis:100%;gap:4px 16px}}

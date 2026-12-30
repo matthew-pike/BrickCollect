@@ -62,7 +62,7 @@ const FOOTER = (() => {
 const CURS = ['AUD', 'USD', 'EUR', 'GBP', 'CAD', 'NZD', 'JPY', 'CHF'];
 const HEADER = `<header class="top"><div class="wrap">
 <div class="brand"><a href="/" class="brandmark" aria-hidden="true" tabindex="-1">${MARK}</a><div><p class="bname"><a href="/">BrickCollect</a> <span class="beta">BETA</span></p><p class="tagline">Collect. Track. Value. Export. In one place.</p></div></div>
-<nav class="topnav" aria-label="Main"><a href="/collection">My collection</a><a href="/wanted">Wanted list</a><a href="/reports">Reports</a><a href="/sets">All sets</a><a href="/deals">Deals</a><a href="/market">Market</a><a href="/blog">Blog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/sets">Bricks</a><a href="/collection">My collection</a><a href="/wanted">Wanted list</a><a href="/reports">Reports</a><a href="/timeline">Timeline</a><a href="/market">Market</a><a href="/blog">Blog</a></nav>
 <form class="search" action="/collection" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search name, set #, subtheme or tag…" autocomplete="off" aria-label="Search by set name, number, subtheme or tag"></form>
 <div class="top-actions">
 <a class="icon-btn" id="collBtn" href="/collection" title="My collection" aria-label="My collection"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="1.5"/><rect x="6" y="5.5" width="4.5" height="3.5" rx=".8"/><rect x="13.5" y="5.5" width="4.5" height="3.5" rx=".8"/></svg></a><a class="icon-btn" id="wantBtn" href="/wanted" title="Wanted list" aria-label="Wanted list"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></a>
@@ -190,7 +190,7 @@ ${CLEAN}
 ${HEADER}
 <main class="wrap">
 ${notice ? NOTICE : ''}
-${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span>${crumbs.map((c, i) => i === crumbs.length - 1 ? `<span>${esc(c[0])}</span>` : `<a href="${esc(c[1])}">${esc(c[0])}</a>`).join('<span class="sep">›</span>')}</nav>` : path === '/' ? '<nav class="crumbs" aria-label="Breadcrumb"><span>Home</span></nav>' : ''}
+${crumbs.length > 1 ? `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span>${crumbs.map((c, i) => i === crumbs.length - 1 ? `<span>${esc(c[0])}</span>` : `<a href="${esc(c[1])}">${esc(c[0])}</a>`).join('<span class="sep">›</span>')}</nav>` : ''}
 ${h1 ? `<h1>${h1}</h1>\n` : ''}${body}
 </main>
 <div class="wrap">${FOOTER}</div>
@@ -386,7 +386,7 @@ ${near.length ? `<section class="hsec"><div class="hhead"><h2>More ${esc(x.sub |
     path: x.path, img: imgUrl(x),
     title: `${label} ${x.name}${x.year ? ` (${x.year})` : ''} | BrickCollect`,
     desc, h1: esc(x.name),
-    crumbs: [['All sets', '/sets'], [groupName(x), groupPath(x)], [`${num} ${x.name}`, x.path]],
+    crumbs: [['Bricks', '/sets'], [groupName(x), groupPath(x)], [`${num} ${x.name}`, x.path]],
     body, ...(thinSet(x) ? { robots: 'noindex' } : {}),
   }));
 }
@@ -408,7 +408,7 @@ ${order.map(k => `${order.length > 1 ? `<h2 id="${slug(k || 'other')}">${esc(k |
   write(`.${path}.html`, shell({
     path, title: `${crumbName} sets: all ${fmt(list.length)}, with pieces and minifigures | BrickCollect`,
     desc: `Every ${crumbName} set (${fmt(list.length)}) with year, pieces, minifigures and retired status. Select “I own it” to add them to your collection, free in BrickCollect.`,
-    h1: `${esc(crumbName)} sets`, crumbs: [['All sets', '/sets'], [crumbName, path]], body,
+    h1: `${esc(crumbName)} sets`, crumbs: [['Bricks', '/sets'], [crumbName, path]], body,
   }));
 }
 const legoThemes = new Map(), brands = new Map();
@@ -445,8 +445,8 @@ const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h
 write('./sets.html', shell({
   path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
-  h1: '', crumbs: [['All sets', '/sets']],
-  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg>${slimHero('All sets', 'Every set by brand and theme, with pieces, minifigures and retired status. Tick the ones you own.', [`${fmt(sets.length)} sets`, `${brands.size + 1} brand${brands.size ? 's' : ''}`, `${legoThemes.size} LEGO themes`])}
+  h1: '', crumbs: [['Bricks', '/sets']],
+  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg>${slimHero('Bricks', 'Every set by brand and theme, with pieces, minifigures and retired status. Tick the ones you own.', [`${fmt(sets.length)} sets`, `${brands.size + 1} brand${brands.size ? 's' : ''}`, `${legoThemes.size} LEGO themes`])}
 ${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length, tilePic(l))).join('')}</div>` : ''}
 <h2>LEGO themes</h2>${azThemes()}`,
 }));
@@ -518,6 +518,8 @@ const dealsPeek = where => `<section class="hsec dealspeek" id="dealsPeek" data-
   writeFileSync(new URL('collection.html', OUT), a);
   // /wanted: the same app, which opens locked to the Wanted list (see WANT_PAGE in index.html).
   // /reports: the same app, showing the summary, insights and Sell or trade (see REPORT_PAGE in index.html).
+  // /timeline: the same app, opened on the Timeline (see TIMELINE_PAGE).
+  writeFileSync(new URL('timeline.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Timeline: LEGO sets by film and show, in story order | BrickCollect</title>').replaceAll('https://brickcollect.app/collection"', 'https://brickcollect.app/timeline"'));
   writeFileSync(new URL('reports.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Reports · BrickCollect</title>'));
   writeFileSync(new URL('wanted.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Wanted list · BrickCollect</title>'));
 }
@@ -554,7 +556,7 @@ write('./index.html', shell({
   desc: `Track your LEGO collection free: select “I own it” to add sets to your collection, see pieces, minifigures and what it's worth, keep a Wanted list and see what's retiring soon. ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''}.`,
   h1: '', crumbs: [],
   body: `<section class="hero ab-hero home-hero"><div><h1>Your brick collection, all in one place</h1>
-<p class="lead">The free collection tracker for LEGO and a growing list of other brick brands. Tick the sets you own, keep a Wanted list, see what your collection is worth in your own currency, and share or sell it, all in one place.</p>
+<p class="lead">Track the sets and minifigures you own, see what they’re worth, and keep a list of what you want next.</p>
 <ul class="hl"><li>${brands.size ? `LEGO and ${brands.size} more brands` : "LEGO and other brick brands"}</li><li>${fmt(sets.length)} sets</li><li>Free</li><li>Values in your currency</li></ul>
 <div class="row"><a class="btn primary" href="/collection#signin" id="heroBtn" data-cta="hero">Sign in to view your collection</a><a class="btn" href="/sets" data-cta="hero_sets">Browse all ${fmt(sets.length)} sets</a></div></div></section>
 <section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)} sets</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>

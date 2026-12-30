@@ -50,7 +50,7 @@
         ]
       },
       {
-        "source": "/@(collection|wanted|reports|sets|about)",
+        "source": "/@(collection|wanted|reports|timeline|sets|about)",
         "headers": [
           {
             "key": "Cache-Control",
