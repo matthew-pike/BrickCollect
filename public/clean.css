@@ -314,7 +314,7 @@ main[data-bv=list] .tiles{grid-template-columns:repeat(auto-fill,minmax(300px,1f
 .collpage .pagehead .sumline a{display:inline-flex;align-items:center;box-sizing:border-box;height:38px;padding:0 14px;border:1px solid color-mix(in srgb,var(--accent) 42%,var(--panel));border-radius:8px;background:var(--panel);font-size:13px;font-weight:500;line-height:36px}.collpage .pagehead .sumline a:hover{border-color:var(--accent);text-decoration:none}@media (max-width:640px){.collpage .pagehead .sumline a{display:none}}
 .collpage .pagehead .sumline a{font-size:14px;align-self:baseline;position:relative;top:0}.collpage .pagehead .sumline:has(a){align-items:baseline}
 /* Home: thin full-width carousel (change --hs to make it taller or thinner) */
-.hstrip{--hs:80px;position:relative;height:var(--hs);overflow:hidden;background:#0a86b8}.hs-track{height:100%}
+.homestrip{--hs:80px;position:relative;height:var(--hs);overflow:hidden;background:#0a86b8}.hs-track{height:100%}
 .hs{position:absolute;inset:0;display:block;color:#fff;text-decoration:none;transform:translateX(100%);visibility:hidden;transition:transform .55s cubic-bezier(.3,.7,.2,1),visibility .55s}.hs.on{transform:none;visibility:visible}
 .hs-news{background:#0a86b8}.hs-day{background:#f7c02c;color:#0f1b2b}.hs-ret{background:#ffd9d1;color:#0f1b2b}.hs-tl{background:#0f1b2b}
 .hs-news::before{content:"";position:absolute;right:12%;top:50%;width:420px;height:420px;box-sizing:border-box;border:22px solid rgb(255 255 255/.13);border-radius:50%;transform:translateY(-50%)}
@@ -355,7 +355,7 @@ main[data-bv=list] .cards{grid-template-columns:1fr;gap:0}main[data-bv=list] .ca
 .cardsview #tableScroll #rows .c-own .ownc{width:auto}.cardsview #tableScroll #rows .c-own .ob{flex-direction:row!important;justify-content:flex-start;width:auto!important;gap:6px;padding:0}.cardsview #tableScroll #rows .c-own .ob span{display:inline!important;font-size:13px}
 @media (max-width:640px){.cardsview #tableScroll #rows .c-own .ownc{gap:9px;flex-direction:row!important}.cardsview #tableScroll #rows .c-own .ob{gap:4px}.cardsview #tableScroll #rows .c-own .ob span{font-size:12px}.cardsview #tableScroll #rows .c-num .numsub::before{display:none}.cardsview #tableScroll #rows>tr>.c-nm{font-size:14px}}
 /* Carousel controls: the dots in a pill, then three round buttons, small and centred on the banner's bottom edge */
-.hstrip{overflow:visible;margin-bottom:12px}.hs-track{position:relative;overflow:hidden}.hs-in{max-width:1320px;padding:0 16px}
+.homestrip{overflow:visible;margin-bottom:12px}.hs-track{position:relative;overflow:hidden}.hs-in{max-width:1320px;padding:0 16px}
 .hs-nav{top:auto;bottom:-12px;left:50%;right:auto;z-index:1;width:max-content;height:24px;max-width:none;margin:0;padding:0;gap:4px;transform:translateX(-50%);pointer-events:auto}
 .hs-nav button[data-hs]{display:grid!important;width:24px;height:24px;box-sizing:border-box;border:1px solid var(--line-2);border-radius:50%;background:var(--panel);color:var(--fg)}.hs-nav button[data-hs]:hover{border-color:var(--accent);color:var(--accent);background:var(--panel)}.hs-nav button[data-hs] svg{width:11px;height:11px}
 .hs-dots{display:flex!important;height:24px;box-sizing:border-box;margin:0;padding:0 6px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel)}.hs-nav .hs-dots button{width:12px;height:22px}.hs-dots button::before{width:6px;height:6px;border:1px solid var(--fg);background:none}.hs-dots button[aria-current]::before{background:var(--fg)}
@@ -363,5 +363,5 @@ main[data-bv=list] .cards{grid-template-columns:1fr;gap:0}main[data-bv=list] .ca
 .cardsview #tableScroll #rows>tr>.c-num{overflow-wrap:anywhere}.cardsview #tableScroll #rows .c-num .numsub{display:inline;white-space:normal}
 @media (max-width:640px){.titlerow.bricks-head.home-head.home-head.home-head>h1{font-size:24px!important}}
 /* Carousel controls sit fully below the banner, smaller */
-.hstrip{margin-bottom:18px}.hs-nav{top:calc(100% + 6px);bottom:auto;height:18px;gap:3px}.hs-nav button[data-hs]{width:18px;height:18px}.hs-nav button[data-hs] svg{width:8px;height:8px}.hs-dots{height:18px;padding:0 5px;border-radius:9px}.hs-nav .hs-dots button{width:10px;height:16px}.hs-dots button::before{width:5px;height:5px}
-.hstrip{margin-bottom:27px}.hstrip+main .home-head{padding-top:4px!important}
+.homestrip{margin-bottom:18px}.hs-nav{top:calc(100% + 6px);bottom:auto;height:18px;gap:3px}.hs-nav button[data-hs]{width:18px;height:18px}.hs-nav button[data-hs] svg{width:8px;height:8px}.hs-dots{height:18px;padding:0 5px;border-radius:9px}.hs-nav .hs-dots button{width:10px;height:16px}.hs-dots button::before{width:5px;height:5px}
+.homestrip{margin-bottom:27px}.homestrip+main .home-head{padding-top:4px!important}

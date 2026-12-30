@@ -163,7 +163,7 @@
     } }
 
   /* Home's thin carousel: moves every 7 seconds; stops while you point at it, when you use the buttons, and for people who prefer less motion */
-  { const h = $('hStrip'), tr = h && h.querySelector('.hs-track');
+  { const h = $('homeStrip'), tr = h && h.querySelector('.hs-track');
     if (h) try {
       const d = JSON.parse($('hsData').textContent), now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
       const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
