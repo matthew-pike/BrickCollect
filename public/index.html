@@ -1079,11 +1079,11 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
       <p>A simple checklist for your brick collection including LEGO and a growing list of other brick brands. It’s easy to get started and you only need an email to sign up to save your collection and have it on every device.</p>
     </div>
     <ol class="steps">
-      <li><b>Pick a brand or theme</b><span>Tap a theme at the top, use the filters below, or search by name, set number, subtheme or tag.</span></li>
+      <li><b>Pick a brand or theme</b><span>Open Filters, browse Bricks, or search by name, set number, subtheme or tag.</span></li>
       <li><b>Select “I own it”</b><span>Select “I own it” (the box beside a set) to add it to your collection. Tap its condition to set new, used or incomplete and how many copies.</span></li>
       <li><b>Star what you want</b><span>Starred sets go on your Wanted list with prices and Buy buttons. Export any list as a spreadsheet.</span></li>
     </ol>
-    <div class="welcome-foot"><span class="hint">Open Timeline to see sets from your favourite films and shows in story order. Selling? Reports (in the ☰ menu) shows what your collection is worth and keeps your sale or trade list. Already tracking your sets somewhere else? <button class="linkbtn" type="button" data-import>Import them</button>.</span><button class="btn primary" type="button" id="gotIt">Got it</button></div>
+    <div class="welcome-foot"><span class="hint">Open Timeline to see sets from your favourite films and shows in story order. Selling? Reports shows what your collection is worth and keeps your sale or trade list. Already tracking your sets somewhere else? <button class="linkbtn" type="button" data-import>Import them</button>.</span><button class="btn primary" type="button" id="gotIt">Got it</button></div>
     <button class="icon-btn x" id="hideWelcome" aria-label="Hide getting started"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </section>
   <section class="stats" aria-label="Collection summary">
@@ -1839,7 +1839,7 @@ function themeOptions() {
   for (const x of list) if (!fi.brand.value || x.brand === fi.brand.value) for (const t of (x.k === 's' ? [x.theme] : x.themes)) counts.set(t, (counts.get(t) || 0) + 1);
   fill(fi.theme, 'All themes', [...counts].sort((a, b) => a[0].localeCompare(b[0])).map(([t, c]) => [t, `${t} (${c.toLocaleString()})`]), fi.theme.value || saved.theme);
   subOptions(saved.sub); filmOptions(saved.film); saved.film = undefined;
-  const years = new Set(); for (const x of list) { if (x.k === 's') years.add(x.year); else x.years.forEach(y => years.add(y)); }
+  const years = new Set(); for (const x of list) { if (x.k === 's') years.add(x.year); else x.years.forEach(y => years.add(y)); } years.delete(null); years.delete(undefined); // some brands' sets have no year
   fill(fi.year, 'All', [...years].sort((a, b) => b - a).map(y => [String(y), String(y)]), fi.year.value || saved.year);
   saved.theme = saved.sub = saved.year = undefined;
 }
@@ -2049,11 +2049,11 @@ const NEW_TIPS = [
   { id: 'bestPrice', at: '2026-12-06T15:30:00+11:00', sel: '#rows .c-best .best', title: 'Best price', text: 'The cheapest way to get each set right now: a deal, the store price or BrickLink used or new, and how far under RRP it is. Sort by Cheapest first or Biggest saving.' },
   { id: 'gotIt', at: '2026-12-06T15:30:00+11:00', sel: '#rows .gotit', title: 'Got it?', text: 'Bought something on your list? Got it moves it to My collection in one click.' },
   { id: 'wantRet', at: '2026-12-06T15:30:00+11:00', sel: '[data-rettoggle]', title: 'Before they’re gone', text: 'Click the Retiring soon number, or Already retired, to see just those sets on your Wanted list.', phone: 'Tap the Retiring soon number, or Already retired, to see just those sets on your Wanted list.' },
-  { id: 'sold', at: '2026-11-21T09:00:00+11:00', sel: '#sellToggle', title: 'Keep what you sold', text: 'Marking copies Sold or traded now asks what you got for them. They’re kept under Sell or trade → Sold, with a Sold price column and your total.' },
+  { id: 'sold', at: '2026-11-21T09:00:00+11:00', sel: '#sellToggle', title: 'Keep what you sold', text: 'Marking copies Sold or traded now asks what you got for them. They’re kept in Reports, under Sell or trade → Sold, with a Sold price column and your total.' },
   { id: 'myprice', at: '2026-11-13T12:00:00+11:00', sel: '#rows .c-my .myin', title: 'Your price, right in the list', text: 'Type a price in the Your price column to change it. It’s saved straight away and goes on your shared page and BrickLink upload.' },
   { id: 'menu', at: '2026-11-13T06:00:00+11:00', sel: '#hMenu summary', title: 'Everything in the menu', text: 'Your account, your sale or trade list, every set by theme, Getting started and What’s new are now in the ☰ menu, on every page.' },
   { id: 'unlisted', at: '2026-11-11T07:30:00+11:00', sel: '#shareOpen2', title: 'Listed or unlisted', text: 'Reserved something? In a copy’s Listing details, set Shared page to Unlisted: it stays on your Sale or trade list but leaves your shared page.' },
-  { id: 'shareCard', at: '2026-11-10T19:30:00+11:00', sel: '#insToggle', title: 'Share your collection', text: 'Open Collection insights and tap Share to make a picture of your collection for Instagram, Facebook or anywhere.' },
+  { id: 'shareCard', at: '2026-11-10T19:30:00+11:00', sel: '#insToggle', title: 'Share your collection', text: 'On Reports, open Collection insights and tap Share to make a picture of your collection for Instagram, Facebook or anywhere.' },
   { id: 'shareSale', at: '2026-11-09T20:45:00+11:00', sel: '#exportMenuBtn', title: 'Share your sale or trade list', text: 'Export → Share your sale or trade list gives you a link to a page of everything you’re letting go, any brand, to post in Facebook groups or on Instagram.' },
   { id: 'blupload', at: '2026-11-09T10:30:00+11:00', sel: '#exportMenuBtn', title: 'Sell on BrickLink', text: 'Mark copies for sale or trade, add details and your price to each, then Export → BrickLink store upload to list them all in one go.' },
   { id: 'mytags', at: '2026-11-09T09:20:00+11:00', sel: '#rows .mytagadd', title: 'My tags', text: 'Add your own tags, like On display or In storage, to the sets you own or want. Only you see them, and the Tag filter finds them.' },
@@ -2791,7 +2791,7 @@ function soldForm(x, ns) {
   const ab = { new: 'N', used: 'UC', 'used-inc': 'UI' };
   return `<div class="soldform" role="group" aria-label="Sold or traded"><h4>What did you get for ${ns === 1 ? 'it' : 'them'}?</h4>${soldGroups(x).map((e, i) => `<label class="soldrow"><span class="lab">${COND_SHORT[e.c]} <span class="code">${ab[e.c]}</span>${e.q > 1 ? ` ×${e.q}` : ''}</span><input class="inp mono myin" type="number" min="0" step="0.01" inputmode="decimal" data-soldin="${i}" value="${e.v == null ? '' : e.v.toFixed(2)}" placeholder="Trade" aria-label="Sold price in ${cur()}${e.q > 1 ? ' for each copy' : ''}, ${esc(COND[e.c])}"><span class="code">${cur()}${e.q > 1 ? ' each' : ''}</span></label>`).join('')}
     <label class="soldrow"><span class="lab">Date</span><input class="inp" type="date" id="soldDate" value="${todayIso()}" max="${todayIso()}" aria-label="Date sold or traded"></label>
-    <span class="hint">Leave a price empty for a trade. You’ll find these under Sell or trade → Sold.</span>
+    <span class="hint">Leave a price empty for a trade. You’ll find these in Reports, under Sell or trade → Sold.</span>
     <div class="soldbtns"><button type="button" class="btn ghost" data-soldcancel="1">Cancel</button><button type="button" class="soldbtn confirm" data-sold="1">Remove ${ns} ${ns === 1 ? 'copy' : 'copies'}</button></div></div>`;
 }
 function placeCopies() {
@@ -3906,7 +3906,7 @@ function blPaint() {
   ].join('');
   const day = new Date().toISOString().slice(0, 10);
   $('blFiles').innerHTML = (files.length ? `<div class="blfile"><span>Spreadsheet to check in Excel (BrickLink needs the upload file)</span><button class="btn" type="button" data-blcsv="1">Spreadsheet</button></div>` : '') + files.map((f, i) => `<div class="blfile"><span>${files.length > 1 ? `File ${i + 1} of ${files.length}` : 'Upload file'} · ${(new TextEncoder().encode(f).length / 1024).toFixed(0)} KB</span><button class="btn primary" type="button" data-blget="${i}">Download</button><button class="btn" type="button" data-blcopy="${i}">Copy</button></div>`).join('');
-  $('blFine').textContent = files.length ? `Your BrickLink store’s currency must be ${cur()}: change BrickCollect’s currency at the top if it isn’t.${files.length > 1 ? ' BrickLink takes one file at a time (up to 200 KB), so upload them one after another.' : ''}` : '';
+  $('blFine').textContent = files.length ? `Your BrickLink store’s currency must be ${cur()}: change BrickCollect’s currency in the ☰ menu if it isn’t.${files.length > 1 ? ' BrickLink takes one file at a time (up to 200 KB), so upload them one after another.' : ''}` : '';
   $('blFiles').onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.blcsv) {

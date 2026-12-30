@@ -879,7 +879,7 @@ const LOST = (() => {
   return `<svg class="lost" viewBox="0 0 250 185" role="img" aria-label="A wall of bricks with one missing">${r}<line x1="0" y1="181" x2="250" y2="181" stroke="var(--line-2)" stroke-width="2"/></svg>`;
 })();
 write('./404.html', shell({ path: '/404', title: 'Page not found · BrickCollect', desc: '', h1: 'Page not found', crumbs: [['Page not found', '/404']], robots: 'noindex', notice: false,
-  body: `<div class="prose"><section class="box lostbox">${LOST}<div><h2>This brick’s gone missing</h2><p>That page doesn’t exist, or the link was copied only in part. Try searching above, or:</p><p class="row"><a class="btn primary" href="/">Home</a><a class="btn" href="/collection">My collection</a><a class="btn" href="/sets">All sets</a></p></div></section></div>` }));
+  body: `<div class="prose"><section class="box lostbox">${LOST}<div><h2>This brick’s gone missing</h2><p>That page doesn’t exist, or the link was copied only in part. Try searching above, or:</p><p class="row"><a class="btn primary" href="/">Home</a><a class="btn" href="/collection">My collection</a><a class="btn" href="/sets">Bricks</a></p></div></section></div>` }));
 
 
 /* ---------- old addresses of sets whose number was corrected: send them on to the set's page ---------- */
