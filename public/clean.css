@@ -362,3 +362,6 @@ main[data-bv=list] .cards{grid-template-columns:1fr;gap:0}main[data-bv=list] .ca
 .hs-v{flex:none;font-size:58px;line-height:1;font-weight:700;letter-spacing:-.05em;margin-right:4px}@media (max-width:760px){.hs-v{font-size:44px}}
 .cardsview #tableScroll #rows>tr>.c-num{overflow-wrap:anywhere}.cardsview #tableScroll #rows .c-num .numsub{display:inline;white-space:normal}
 @media (max-width:640px){.titlerow.bricks-head.home-head.home-head.home-head>h1{font-size:24px!important}}
+/* Carousel controls sit fully below the banner, smaller */
+.hstrip{margin-bottom:18px}.hs-nav{top:calc(100% + 6px);bottom:auto;height:18px;gap:3px}.hs-nav button[data-hs]{width:18px;height:18px}.hs-nav button[data-hs] svg{width:8px;height:8px}.hs-dots{height:18px;padding:0 5px;border-radius:9px}.hs-nav .hs-dots button{width:10px;height:16px}.hs-dots button::before{width:5px;height:5px}
+.hstrip{margin-bottom:27px}.hstrip+main .home-head{padding-top:4px!important}
