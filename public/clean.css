@@ -71,3 +71,4 @@
 .wantpage .pagehead .stat .k{padding:0;min-height:0;gap:8px;font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)}.wantpage .pagehead .stat .k>span:first-child::first-letter{text-transform:lowercase}.wantpage .pagehead .stat .k>span:first-child{display:inline-block}.wantpage .pagehead .stat .tip,.wantpage .pagehead .stat .bar{display:none}.wantpage .pagehead .stat .k .seg{margin-left:0}
 .wantpage .pagehead .stat .s{font-size:13px}.wantpage .pagehead .stat .s:not(#sNeedS):not(:has(button)){display:none}
 @media (max-width:640px){.wantpage .pagehead .stats{order:3;flex-basis:100%;gap:4px 16px}}
+.home-hero{padding-bottom:26px!important;margin-bottom:22px!important;border-bottom:1px solid var(--line-2)!important;border-radius:0!important}

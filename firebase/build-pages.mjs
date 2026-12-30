@@ -61,7 +61,7 @@ const FOOTER = (() => {
 })();
 const CURS = ['AUD', 'USD', 'EUR', 'GBP', 'CAD', 'NZD', 'JPY', 'CHF'];
 const HEADER = `<header class="top"><div class="wrap">
-<div class="brand"><a href="/" class="brandmark" aria-hidden="true" tabindex="-1">${MARK}</a><div><p class="bname"><a href="/">BrickCollect</a> <span class="beta">BETA</span></p><p class="tagline">Collect. Track. Value. Export. In one place.</p></div></div>
+<div class="brand"><a href="/" class="brandmark" aria-hidden="true" tabindex="-1">${MARK}</a><div><p class="bname"><a href="/">BrickCollect</a></p><p class="tagline">Collect. Track. Value. Export. In one place.</p></div></div>
 <nav class="topnav" aria-label="Main"><a href="/sets">Bricks</a><a href="/collection">My collection</a><a href="/wanted">Wanted list</a><a href="/reports">Reports</a><a href="/timeline">Timeline</a><a href="/market">Market</a><a href="/blog">Blog</a></nav>
 <form class="search" action="/collection" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search name, set #, subtheme or tag…" autocomplete="off" aria-label="Search by set name, number, subtheme or tag"></form>
 <div class="top-actions">
@@ -556,9 +556,7 @@ write('./index.html', shell({
   desc: `Track your LEGO collection free: select “I own it” to add sets to your collection, see pieces, minifigures and what it's worth, keep a Wanted list and see what's retiring soon. ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''}.`,
   h1: '', crumbs: [],
   body: `<section class="hero ab-hero home-hero"><div><h1>Your brick collection, all in one place</h1>
-<p class="lead">Track the sets and minifigures you own, see what they’re worth, and keep a list of what you want next.</p>
-<ul class="hl"><li>${brands.size ? `LEGO and ${brands.size} more brands` : "LEGO and other brick brands"}</li><li>${fmt(sets.length)} sets</li><li>Free</li><li>Values in your currency</li></ul>
-<div class="row"><a class="btn primary" href="/collection#signin" id="heroBtn" data-cta="hero">Sign in to view your collection</a><a class="btn" href="/sets" data-cta="hero_sets">Browse all ${fmt(sets.length)} sets</a></div></div></section>
+<p class="lead">Track the sets and minifigures you own, see what they’re worth, and keep a list of what you want next.</p></div></section>
 <section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)} sets</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
 ${section('Popular sets', `<a href="/collection" data-cta="more_popular">Find more in My collection${ARR}</a>`, popular)}
 ${dealsPeek('home')}
