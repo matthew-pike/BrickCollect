@@ -1455,7 +1455,7 @@ if (!WANT_PAGE && !REPORT_PAGE && !/^\/timeline/.test(location.pathname)) {
 // /timeline: films and shows in story order, and the sets from each one.
 const TIMELINE_PAGE = /^\/timeline(\.html)?\/?$/.test(location.pathname), SUB_PAGE = REPORT_PAGE || TIMELINE_PAGE;
 if (TIMELINE_PAGE) {
-  document.body.classList.add('timelinepage'); document.title = 'Timeline · BrickCollect';
+  document.body.classList.add('timelinepage'); document.title = 'Timeline: movies and shows in story order, with their LEGO sets | BrickCollect';
   listView = 'all'; kind = 'sets'; focus = null;
   document.querySelector('.pagehead .pg-h1').textContent = 'Timeline';
 }
@@ -1928,12 +1928,14 @@ const fromSet = x => x.k === 'm' && !owned(x) && x.so.some(owned);
 const has = x => owned(x) || fromSet(x);
 // Minifigures have two tabs: the ones added on their own, and the ones that came in your sets (inSets).
 let inSets = false;
-const inOwnSets = x => x.k === 'm' && x.so.some(owned);
-const showIn = () => inSets && kind === 'figs' && !focus && !WANT_PAGE;
+// On /wanted, "in sets" means the sets on your Wanted list.
+const setHeld = WANT_PAGE ? s => wanted(s) && !owned(s) : owned;
+const inOwnSets = x => x.k === 'm' && x.so.some(setHeld);
+const showIn = () => inSets && kind === 'figs' && !focus;
 // Copies of a minifigure that came in your sets, in each set's condition.
 function setCopiesOf(x) { const q = { new: 0, used: 0, 'used-inc': 0 }; for (const st of x.so) if (owned(st)) { const c = copiesOf(st), k = x.qIn.get(st.n) || 1; for (const v of CONDS) q[v] += c[v] * k; } return q; }
 const figsAlone = () => CAT.figs.reduce((t, f) => t + copyCount(f), 0);
-const figsInSets = () => CAT.sets.reduce((t, s) => t + (owned(s) ? copyCount(s) * (s.figN || 0) : 0), 0);
+const figsInSets = () => CAT.sets.reduce((t, s) => t + (setHeld(s) ? (WANT_PAGE ? 1 : copyCount(s)) * (s.figN || 0) : 0), 0);
 const COND = { new: 'New', used: 'Used (complete)', 'used-inc': 'Used (incomplete)' };
 const COND_SHORT = { new: 'New', used: 'Used', 'used-inc': 'Incomplete' };
 function condLabel(x) {
@@ -2187,6 +2189,7 @@ const TIMELINES = [
     { t: 'The Clone Wars', k: 'Series', y: '2008–2020', era: '22–19 BBY', match: ['The Clone Wars', 'Clone Wars'], d: 'Anakin, Obi-Wan, Ahsoka and the clone troopers fight across the galaxy.' },
     { t: 'Revenge of the Sith', k: 'Film', y: '2005', era: '19 BBY', match: ['Episode III', 'Revenge of the Sith'], d: 'Episode III. Order 66, the fall of the Jedi and the birth of Darth Vader.' },
     { t: 'The Bad Batch', k: 'Series', y: '2021–2024', era: '19–18 BBY', match: ['The Bad Batch', 'Bad Batch'], d: 'Clone Force 99 goes on the run as the Republic becomes the Empire.' },
+    { t: 'Maul: Shadow Lord', k: 'Series', y: '2026–', era: 'About 18 BBY', match: ['Maul: Shadow Lord', 'Maul - Shadow Lord', 'Maul – Shadow Lord'], kw: /shadow lord/i, d: 'Maul rebuilds his criminal empire on a world the Empire hasn’t reached yet.' },
     { t: 'Jedi: Fallen Order', k: 'Game', y: '2019', era: '14 BBY', match: ['Jedi Fallen Order', 'Jedi: Fallen Order', 'Jedi Survivor'], d: 'A surviving Jedi, Cal Kestis, hides from the Empire’s Inquisitors.' },
     { t: 'Solo', k: 'Film', y: '2018', era: '13–10 BBY', match: ['Solo', 'Solo: A Star Wars Story'], d: 'Young Han meets Chewbacca and Lando and makes the Kessel Run.' },
     { t: 'Obi-Wan Kenobi', k: 'Series', y: '2022', era: '9 BBY', match: ['Obi-Wan Kenobi'], d: 'Obi-Wan leaves Tatooine to rescue a young Leia, and faces Vader again.' },
@@ -2339,7 +2342,9 @@ const TIMELINES = [
     { t: 'Dune: Part Three', k: 'Film', y: '2026', match: ['Dune: Part Three', 'Dune Messiah'], kw: /part three|messiah/i, d: 'Seventeen years on, Paul rules as Emperor and faces what was done in his name.' },
   ] },
 ];
-let tlOpen = TIMELINE_PAGE, tlId = 'star-wars', tlPick = null, tlFilter = null; // tlFilter: { fr, i } when showing one entry's sets
+const tlSlug = f => f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const tlHash = (() => { const h = TIMELINE_PAGE && location.hash.slice(1); if (!h) return null; const f = TIMELINES.find(x => h === tlSlug(x) || (h.startsWith(tlSlug(x) + '-') && /^\d+$/.test(h.slice(tlSlug(x).length + 1)))); if (!f) return null; const n = Number(h.slice(tlSlug(f).length + 1)); return { id: f.id, i: n >= 1 && n <= f.entries.length ? n - 1 : null }; })();
+let tlOpen = TIMELINE_PAGE, tlId = tlHash ? tlHash.id : 'star-wars', tlPick = tlHash ? tlHash.i : null, tlFilter = null; // tlFilter: { fr, i } when showing one entry's sets
 // When a theme is picked, the Timeline follows it (Star Wars theme → Star Wars timeline), if there is one.
 function tlFollowTheme() { const fr = fi.theme.value && TIMELINES.find(f => f.themes.includes(fi.theme.value)); if (fr && fr.id !== tlId) { tlId = fr.id; tlPick = null; } }
 const tlLow = a => (a || []).map(s => String(s).toLowerCase());
@@ -2377,7 +2382,8 @@ function renderTimeline() {
       <div class="tl-dtext"><span class="tl-kind">${esc(e.k)} · ${e.soon ? `coming ${esc(e.soon)}` : `released ${esc(e.y)}`}${e.era ? ` · set in ${esc(e.era.replace(/^(About|After)/, m => m.toLowerCase()))}` : ''}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></div>
       <div class="tl-dstats"><b>${st.sets.length ? `${st.own} of ${st.sets.length}` : '0'}</b><span>${st.sets.length ? `sets owned${brands ? ` · ${esc(brands)}` : ''}` : 'No sets matched yet. Give sets this subtheme or tag to add them.'}</span>
         ${st.sets.length ? `<button class="btn primary" data-tlshow="${tlPick}">Show ${st.sets.length === 1 ? 'this set' : `these ${st.sets.length} sets`}</button>` : ''}</div>
-    </div>`;
+    </div>
+    <nav class="tl-guides" aria-label="Watch in order"><b>Watch in order</b>${TIMELINES.map(f => `<a href="/timeline/${tlSlug(f)}">${esc(f.name)}</a>`).join('')}</nav>`;
   const on = el.querySelector('.tl-frs [aria-pressed="true"]'), fs = on && on.parentElement;
   if (fs && fs.scrollWidth > fs.clientWidth) fs.scrollLeft = on.offsetLeft - fs.offsetLeft - 40;
 }
@@ -2459,11 +2465,11 @@ function paintSoldSum() {
 }
 // /wanted: the four cards count only what's on your Wanted list (and not owned), in view.
 function paintWantStats(pool, isScoped, noun, sum, nm, all) {
-  const wl = pool.filter(x => wanted(x) && !has(x)), n = v => v.toLocaleString();
+  const inTab = showIn(), wl = pool.filter(inTab ? inOwnSets : x => wanted(x) && !has(x)), n = v => v.toLocaleString();
   const lab = (id, t, tip) => { const k = $(id); k.textContent = t; const b = k.closest('.k')?.querySelector('.tip'); if (b) b.dataset.tip = tip; };
   const where = isScoped ? 'in view' : 'on your Wanted list';
   lab('kOwned', wl.length === 1 ? noun.slice(0, -1) : noun, `How many ${noun} you've starred and don't own yet${isScoped ? ', in view' : ''}.`);
-  $('sOwned').textContent = n(wl.length); $('sBar').style.width = '0%';
+  $('sOwned').textContent = n(inTab && !isScoped ? figsInSets() : wl.length); $('sBar').style.width = '0%';
   $('sPct').textContent = wl.length ? `${noun[0].toUpperCase() + noun.slice(1)} ${where}` : `Star ${noun} to add them here`;
   // Counted across the whole Wanted list (not the Retired filter), so both links stay clickable: they switch the Retired filter.
   const aw = all.filter(x => wanted(x) && !has(x)), soon = aw.filter(x => retState(x) === 'S').length, gone = aw.filter(x => retState(x) === 'R').length, rv = fi.ret.value;
@@ -2490,7 +2496,7 @@ function render() {
   paintSortSel();
   if (!CAT) return;
   $('tabSets').setAttribute('aria-selected', !tlOpen && kind === 'sets');
-  $('tabFigs').setAttribute('aria-selected', !tlOpen && kind === 'figs' && !showIn()); $('tabIn').setAttribute('aria-selected', !tlOpen && showIn()); $('tabIn').hidden = WANT_PAGE || !CAT.sets.some(owned); document.body.classList.toggle('insets', showIn());
+  $('tabFigs').setAttribute('aria-selected', !tlOpen && kind === 'figs' && !showIn()); $('tabIn').setAttribute('aria-selected', !tlOpen && showIn()); $('tabIn').hidden = !CAT.sets.some(setHeld); $('tabIn').title = WANT_PAGE ? 'Minifigures that come with the sets on your Wanted list' : 'Minifigures that came in the sets you own. They’re already counted in your sets’ value.'; document.body.classList.toggle('insets', showIn());
   $('tabTl').setAttribute('aria-selected', tlOpen);
   document.querySelector('.pills').hidden = tlOpen; document.querySelector('.pills + .tip')?.toggleAttribute('hidden', tlOpen);
   $('regionLabel').textContent = LOCS[priceRegion()].replace(' (EU)', '').replace('United States', 'US').replace('United Kingdom', 'UK');
@@ -2581,7 +2587,7 @@ function render() {
   const base = isScoped ? list.filter(inScope) : list;
   // Minifigures of a selected set: show all of them, owned or not (Owned / Wanted / Sale don't apply here).
   const figFocus = kind === 'figs' && !!focus;
-  let rows = figFocus ? (fi.set.value === 'owned' ? ownedIn : fi.set.value === 'missing' ? needed : scope)
+  let rows = inTab ? scope : figFocus ? (fi.set.value === 'owned' ? ownedIn : fi.set.value === 'missing' ? needed : scope)
     : listView === 'owned' ? base.filter(has) : listView === 'wanted' ? base.filter(wanted) : listView === 'sale' ? (isScoped ? base : list).filter(x => saleCount(x) > 0)
     : listView === 'sold' ? (isScoped ? base : list).filter(x => soldCount(x) > 0)
     : !isScoped || inTab ? scope

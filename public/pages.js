@@ -26,7 +26,7 @@
   const curTheme = () => { const d = document.documentElement, a = d.getAttribute('data-theme'); return a === 'light' && d.dataset.shade === 'mid' ? 'midlight' : a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); };
   const paintTheme = () => { const t = curTheme(), nx = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length], b = $('themeBtn'); if (!b) return; $('themeIcon').innerHTML = ICON[t]; b.title = `${NAME[t]} mode · click for ${NAME[nx]}`; b.setAttribute('aria-label', `Theme: ${NAME[t]}. Switch to ${NAME[nx]}`); };
   if ($('themeBtn')) $('themeBtn').onclick = () => { const t = THEMES[(THEMES.indexOf(curTheme()) + 1) % THEMES.length]; setTheme(t); setPref('theme', t); paintTheme(); track('theme_mode', { mode: t }); };
-  document.querySelectorAll('.topnav a').forEach(a => { const h = a.getAttribute('href'), p = location.pathname.replace(/\.html$/, ''); if (p === h || (h === '/sets' && /^\/(set|theme|brand)\//.test(p)) || (h === '/blog' && p.startsWith('/blog/'))) a.setAttribute('aria-current', 'page'); });
+  document.querySelectorAll('.topnav a').forEach(a => { const h = a.getAttribute('href'), p = location.pathname.replace(/\.html$/, ''); if (p === h || (h === '/sets' && /^\/(set|theme|brand)\//.test(p)) || (h === '/timeline' && /^\/timeline\//.test(p)) || (h === '/blog' && p.startsWith('/blog/'))) a.setAttribute('aria-current', 'page'); });
   if ($('collBtn')) $('collBtn').onclick = () => track('header_collection');
   if ($('wantBtn')) $('wantBtn').onclick = () => track('header_wanted');
   paintTheme();
@@ -661,6 +661,12 @@
     const start = () => load().catch(e => { console.warn('minifigures', e); say('Couldn’t load your collection. Reload the page to try again.'); });
     start(); addEventListener('pageshow', e => { if (e.persisted) start(); });
   }
+
+  /* /timeline/<name>: story order or release order */
+  { const ol = $('wo'), bs = document.querySelectorAll('[data-wo]');
+    if (ol) { const lis = [...ol.children]; bs.forEach(b => b.addEventListener('click', () => { const rel = b.dataset.wo === 'release'; bs.forEach(x => x.setAttribute('aria-selected', String(x === b)));
+      [...lis].sort((a, c) => rel ? a.dataset.y - c.dataset.y || a.dataset.i - c.dataset.i : a.dataset.i - c.dataset.i).forEach((li, i) => { li.querySelector('.wo-n').textContent = i + 1; ol.append(li); }); track('watch_order', { order: b.dataset.wo, page: location.pathname }); })); }
+    const cur = document.querySelector('.wo-tabs [aria-current]'); if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.offsetLeft - 40; }
 
   /* home page: tick sets here */
   const boxes = [...document.querySelectorAll('input[data-own]')];

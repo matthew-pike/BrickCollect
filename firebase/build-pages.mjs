@@ -96,6 +96,7 @@ const shared = new Map();   // n -> { ret, exit, bl, used, new, loc, pricedAt, p
 const extras = [];
 const movedPages = []; // [brand doc id, old number, new number]: sets whose number was corrected on the site
 const subOv = new Map();   // n -> subtheme
+const tagOv = new Map();   // n -> tags (collection tags and the older Film / Series value)
 let mostOwned = {};       // n -> how many collectors own it (Admin page numbers)
 if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   try {
@@ -106,7 +107,8 @@ if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     const [info, cat, subs, usage] = await Promise.all([db.collection('iteminfo').get(), db.collection('catalog').get(), db.collection('subthemes').get(), db.doc('admin/usage').get()]);
     mostOwned = (usage.exists && usage.data().owned) || {};
     // Subthemes as the app shows them: the automatic layer, then the owner's hand edits.
-    for (const d of subs.docs) { const v = d.data() || {}; for (const [k, sub] of Object.entries(v.brickset || {})) subOv.set(k, sub); for (const [k, sub] of Object.entries(v.manual || {})) subOv.set(k, sub); }
+    for (const d of subs.docs) { const v = d.data() || {}; for (const [k, sub] of Object.entries(v.brickset || {})) subOv.set(k, sub); for (const [k, sub] of Object.entries(v.manual || {})) subOv.set(k, sub);
+      const tag = (k, t) => { if (t) tagOv.set(k, [...(tagOv.get(k) || []), t]); }; for (const [k, t] of Object.entries(v.films || {})) tag(k, t); for (const [k, l] of Object.entries(v.tags || {})) if (Array.isArray(l)) l.forEach(t => tag(k, t)); }
     for (const d of info.docs) for (const [n, v] of Object.entries((d.data() || {}).items || {})) shared.set(n, { ret: v.ret, exit: v.exit, bl: v.bl, used: v.used, new: v.new, loc: v.loc, pricedAt: v.pricedAt, priceSource: v.priceSource, manualPrice: v.manualPrice, rrp: v.rrp, rrpSource: v.rrpSource, rrpAt: v.rrpAt, manualRrp: v.manualRrp });
     for (const d of cat.docs) {
       const v = d.data() || {};
@@ -429,6 +431,55 @@ for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO
     g: [...[...legoThemes].map(([t, l]) => [t, themePath(t), l.length]), ...[...brands].map(([b, c]) => [b, brandPath(b), c])] })); }
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
+/* ---------- /timeline/<name>: movies and shows in order, one page per franchise ----------
+   Written for people searching "Star Wars in chronological order". The lists are the app's own TIMELINES (public/index.html). */
+const TL = (() => {
+  const src = readFileSync(new URL('index.html', PUB), 'utf8'), cut = (a, z) => { const i = src.indexOf(a), j = src.indexOf(z, i); if (i < 0 || j < 0) throw new Error(`Timeline code not found in index.html: ${a}`); return src.slice(i, j + z.length); };
+  return new Function(`${cut('const TIMELINES = [', '\n];')}\n${cut('const tlLow =', '\n')}\n${cut('function inFranchise(', '\n}')}\n${cut('function tlMatches(', '\n}')}\nreturn { TIMELINES, tlMatches };`)();
+})();
+const tlPath = f => `/timeline/${slug(f.name)}`;
+// h: page heading; lead: the line under it.
+const TL_TEXT = {
+  'star-wars': ['Star Wars movies and shows in chronological order', 'From the High Republic to the days after the First Order. BBY and ABY count the years before and after the Battle of Yavin, the end of A New Hope.'],
+  'harry-potter': ['Harry Potter and Fantastic Beasts movies in order', 'The three Fantastic Beasts films come first, set in the 1920s and 30s, followed by Harry’s seven years at Hogwarts and the new HBO series.'],
+  'lord-of-the-rings': ['The Lord of the Rings and The Hobbit in chronological order', 'Start in the Second Age with The Rings of Power, then follow Bilbo and Frodo through the end of the Third Age.'],
+  marvel: ['Marvel movies in chronological order', 'Every released Marvel Cinematic Universe film in story order, from the Second World War to Avengers: Doomsday. Guides differ by a place or two where films overlap.'],
+  dc: ['DC movies and shows in release order', 'DC’s films don’t share one story, so this list follows release dates. It covers the ones with LEGO sets.'],
+  jurassic: ['Jurassic Park and Jurassic World movies in order', 'All the films, plus the animated series that fit between them.'],
+  'indiana-jones': ['Indiana Jones movies in chronological order', 'Temple of Doom was the second film made, but its story comes first.'],
+  ninjago: ['Ninjago seasons in order', 'Every season from the pilot episodes to Dragons Rising.'],
+  bionicle: ['The Bionicle story in order', 'The 2004 and 2005 waves are flashbacks, so they come first.'],
+  'blade-runner': ['Blade Runner movies in order', 'Two films, set thirty years apart.'],
+  terminator: ['Terminator movies in order', 'The first two films, then the later sequels, which each tell their own version of what comes next.'],
+  tron: ['Tron movies and shows in chronological order', 'Tron: Uprising came out after Tron: Legacy, but its story happens before it.'],
+  dune: ['Dune movies and shows in chronological order', 'Dune: Prophecy is set about 10,000 years before Paul Atreides arrives on Arrakis.'],
+};
+// Marvel: the app groups films by hero, so the page also lists every film. [title, released, set in]
+const MCU = [['Captain America: The First Avenger', 2011, '1943–45'], ['Captain Marvel', 2019, '1995'], ['Iron Man', 2008, '2010'], ['Iron Man 2', 2010, '2011'], ['The Incredible Hulk', 2008, '2011'], ['Thor', 2011, '2011'], ['The Avengers', 2012, '2012'], ['Iron Man 3', 2013, 'Late 2012'], ['Thor: The Dark World', 2013, '2013'], ['Captain America: The Winter Soldier', 2014, '2014'], ['Guardians of the Galaxy', 2014, '2014'], ['Guardians of the Galaxy Vol. 2', 2017, '2014'], ['Avengers: Age of Ultron', 2015, '2015'], ['Ant-Man', 2015, '2015'], ['Captain America: Civil War', 2016, '2016'], ['Black Widow', 2021, '2016'], ['Black Panther', 2018, '2016'], ['Spider-Man: Homecoming', 2017, '2016'], ['Doctor Strange', 2016, '2016–17'], ['Thor: Ragnarok', 2017, '2017'], ['Ant-Man and the Wasp', 2018, '2018'], ['Avengers: Infinity War', 2018, '2018'], ['Avengers: Endgame', 2019, '2018 and 2023'], ['Shang-Chi and the Legend of the Ten Rings', 2021, '2024'], ['Spider-Man: Far From Home', 2019, '2024'], ['Eternals', 2021, '2024'], ['Spider-Man: No Way Home', 2021, '2024'], ['Doctor Strange in the Multiverse of Madness', 2022, '2024'], ['Black Panther: Wakanda Forever', 2022, '2025'], ['Thor: Love and Thunder', 2022, '2025'], ['Ant-Man and the Wasp: Quantumania', 2023, 'About 2025'], ['Guardians of the Galaxy Vol. 3', 2023, '2026'], ['The Marvels', 2023, '2026'], ['Deadpool & Wolverine', 2024, 'Another universe, 2024'], ['Captain America: Brave New World', 2025, '2027'], ['Thunderbolts*', 2025, '2027'], ['The Fantastic Four: First Steps', 2025, 'Another universe, the 1960s'], ['Spider-Man: Brand New Day', 2026, 'About 2028'], ['Avengers: Doomsday', 2026, 'About 2028']];
+{ const y0 = y => Number(String(y).match(/\d{4}/)[0]);
+  const switcher = `<div class="tabs wo-sw" role="tablist" aria-label="Order"><button type="button" class="tab" role="tab" data-wo="story" aria-selected="true">Story order</button><button type="button" class="tab" role="tab" data-wo="release" aria-selected="false">Release order</button></div>`;
+  for (const f of TL.TIMELINES) {
+    const key = slug(f.name), [h, lead] = TL_TEXT[key] || [`${f.name} in order`, ''], app = i => `/timeline#${key}${i == null ? '' : `-${i + 1}`}`;
+    const rows = f.entries.map((e, i) => ({ e, i, sets: sets.filter(x => TL.tlMatches(f, e, { ...x, tags: tagOv.get(x.n) || [] })).sort((a, b) => (b.pieces || 0) - (a.pieces || 0)) }));
+    const all = new Set(rows.flatMap(r => r.sets.map(x => x.n))).size, mcu = key === 'marvel', byYear = f.order === 'In release order';
+    const names = mcu ? MCU.map(m => ({ t: m[0], y: m[1] })) : rows.map(r => ({ t: r.e.t, y: r.e.y }));
+    const pics = r => { const l = r.sets.filter(x => imgUrl(x)).slice(0, 5); return l.length ? `<div class="wo-sets">${l.map(x => `<a href="${esc(x.path)}" title="${esc(`${x.name} (${shownNum(x)})`)}"><img src="${esc(imgUrl(x))}" alt="${esc(`${x.brand} ${x.name}`)}" loading="lazy" width="96" height="72"></a>`).join('')}<a class="wo-all" href="${app(r.i)}">${r.sets.length === 1 ? 'See the set' : `All ${fmt(r.sets.length)} sets`}${ARR}</a></div>` : ''; };
+    const item = (r, id) => `<li data-i="${r.i}" data-y="${y0(r.e.y)}"${id ? ` id="${slug(r.e.t)}"` : ''}><span class="wo-n">${r.i + 1}</span><div><h2>${esc(r.e.t)}</h2><p class="wo-m">${esc(r.e.k)} · ${r.e.soon ? `coming ${esc(r.e.soon)}` : esc(r.e.y)}${r.e.era ? ` · <b>${byYear ? '' : 'Set: '}${esc(r.e.era)}</b>` : ''}</p><p>${esc(r.e.d)}</p>${pics(r)}</div></li>`;
+    const list = mcu
+      ? `${switcher}<ol class="wo wo-s" id="wo">${MCU.map(([t, y, era], i) => `<li data-i="${i}" data-y="${y}"><span class="wo-n">${i + 1}</span><div><h2>${esc(t)}</h2><p class="wo-m">${y} · <b>Set: ${esc(era)}</b></p></div></li>`).join('')}</ol><h2 class="wo-h">Marvel LEGO sets by film</h2><ol class="wo">${rows.map(r => item(r, true)).join('')}</ol>`
+      : `${byYear || key === 'bionicle' && false ? '' : switcher}<ol class="wo" id="wo">${rows.map(r => item(r, true)).join('')}</ol>`;
+    const rel = [...names].sort((a, b) => y0(a.y) - y0(b.y)), first = names[0], last = names[names.length - 1];
+    const faq = byYear || ['ninjago', 'bionicle'].includes(key) ? '' : `<section class="wo-faq"><h2>Which order should you watch in?</h2><p>For the story from start to finish, begin with ${esc(first.t)} and end with ${esc(last.t)}. ${rel[0].t === first.t ? `${esc(first.t)} also came out first, in ${y0(first.y)}.` : `To see them as they came out, begin with ${esc(rel[0].t)} from ${y0(rel[0].y)}: choose Release order above.`}</p></section>`;
+    const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: h, itemListOrder: 'https://schema.org/ItemListOrderAscending', numberOfItems: names.length, itemListElement: names.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.t })) };
+    write(`.${tlPath(f)}.html`, shell({ path: tlPath(f), title: `${h}${all ? ', with LEGO sets' : ''} | BrickCollect`, h1: '', crumbs: [['Timeline', '/timeline'], [f.name, tlPath(f)]],
+      desc: `${h}: ${names.slice(0, 4).map(x => x.t).join(', ')} and more. ${names.length} titles${byYear ? '' : ' in story or release order'}${all ? `, with the ${fmt(all)} brick sets that go with them` : ''}.`,
+      head: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n`,
+      body: `<div class="titlerow bricks-head"><h1>${esc(h)}</h1><a class="btn primary" href="${app()}">See which sets you own</a></div>
+<nav class="wo-tabs" aria-label="Franchises">${TL.TIMELINES.map(g => `<a href="${tlPath(g)}"${g === f ? ' aria-current="page"' : ''}>${esc(g.name)}</a>`).join('')}</nav>
+<p class="wo-lead">${esc(lead)}</p>${list}${faq}` }));
+  }
+}
+
 /* ---------- directory ---------- */
 // Each tile shows a faded picture on the right: the biggest set with a picture.
 const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
@@ -524,7 +575,7 @@ const dealsPeek = where => `<section class="hsec dealspeek" id="dealsPeek" data-
   // /wanted: the same app, which opens locked to the Wanted list (see WANT_PAGE in index.html).
   // /reports: the same app, showing the summary, insights and Sell or trade (see REPORT_PAGE in index.html).
   // /timeline: the same app, opened on the Timeline (see TIMELINE_PAGE).
-  writeFileSync(new URL('timeline.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Timeline: LEGO sets by film and show, in story order | BrickCollect</title>').replaceAll('https://brickcollect.app/collection"', 'https://brickcollect.app/timeline"'));
+  writeFileSync(new URL('timeline.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Timeline: movies and shows in story order, with their LEGO sets | BrickCollect</title>').replaceAll('https://brickcollect.app/collection"', 'https://brickcollect.app/timeline"'));
   writeFileSync(new URL('reports.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Reports · BrickCollect</title>'));
   writeFileSync(new URL('wanted.html', OUT), a.replace(/<title>[^<]*<\/title>/, '<title>Wanted · BrickCollect</title>'));
 }
@@ -904,7 +955,7 @@ write('./404.html', shell({ path: '/404', title: 'Page not found · BrickCollect
 
 /* ---------- sitemaps ---------- */
 const urlset = paths => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
-write('./sitemap-pages.xml', urlset(['/', '/collection', '/sets', '/deals', '/market', '/about', '/getting-started', '/privacy', '/whats-new', ...(UPDATES.length ? ['/blog', ...UPDATES.map(u => u.path), ...NEWS.map(a => a.path), ...[...TAGS.values()].map(t => tagPath(t.name))] : []), ...[...legoThemes.keys()].map(themePath), ...[...brands.keys()].map(brandPath)]));
+write('./sitemap-pages.xml', urlset(['/', '/collection', '/sets', '/deals', '/market', '/timeline', ...TL.TIMELINES.map(tlPath), '/about', '/getting-started', '/privacy', '/whats-new', ...(UPDATES.length ? ['/blog', ...UPDATES.map(u => u.path), ...NEWS.map(a => a.path), ...[...TAGS.values()].map(t => tagPath(t.name))] : []), ...[...legoThemes.keys()].map(themePath), ...[...brands.keys()].map(brandPath)]));
 write('./sitemap-sets.xml', urlset(sets.filter(x => !thinSet(x)).map(x => x.path)));
 const day = now.toISOString().slice(0, 10);
 write('./sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE}/sitemap-pages.xml</loc><lastmod>${day}</lastmod></sitemap>\n  <sitemap><loc>${SITE}/sitemap-sets.xml</loc><lastmod>${day}</lastmod></sitemap>\n</sitemapindex>\n`);
