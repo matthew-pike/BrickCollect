@@ -106,3 +106,21 @@ main.wrap>h1:first-child{margin-top:26px}
 .home-head+.hsec{margin-top:18px}
 /* No breadcrumbs anywhere: the top bar shows where you are (search engines still get the path as data) */
 .crumbs{display:none!important}
+/* Buttons. Cyan = stays on BrickCollect, black = leaves the site (light grey on dark themes). Solid = the main thing to do, outline = the rest. */
+.btn:not(.primary):not(.ghost):not(.danger):not(.warn):not(.acct):not(.buy):not(.bl):not(.tbtn){background:var(--panel);border-color:color-mix(in srgb,var(--accent) 42%,var(--panel));color:var(--accent)}
+.btn:not(.primary):not(.ghost):not(.danger):not(.warn):not(.acct):not(.buy):not(.bl):hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel));color:var(--accent)}
+.btn:disabled{opacity:.45}
+a.btn[target="_blank"]:not([href^="/"]),.btn.mini.bl[class]{border:1px solid var(--fg)!important;background:var(--panel)!important;color:var(--fg)!important;box-shadow:none!important;font-weight:500!important}
+a.btn.primary[target="_blank"]:not([href^="/"]),a.btn.buy.buy-wide[target="_blank"]:not([href^="/"]){border:1px solid var(--fg)!important;background:var(--fg)!important;color:var(--panel)!important;box-shadow:none!important;font-weight:500!important}
+a.btn[target="_blank"]:not([href^="/"]):hover,.btn.mini.bl[class]:hover{background:color-mix(in srgb,var(--fg) 8%,var(--panel))!important}
+a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target="_blank"]:not([href^="/"]):hover{background:color-mix(in srgb,var(--fg) 82%,var(--panel))!important}
+.chk{accent-color:var(--accent)!important}
+/* Brand and theme tiles: name and number on one line */
+.ttile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 6px}.ttile img,.ttile .noimg{grid-column:1/-1}.ttile .cn{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttile .cm,.tile .cm{font-family:inherit;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.brandrow .ttile{padding:8px 10px 9px}.brandrow .ttile img{height:46px}
+.tile{flex-direction:row;align-items:baseline;gap:8px;padding:13px 14px}.tile .cn{max-width:72%!important}
+@media (min-width:1180px){.brandrow .ttile .cn{font-size:13px}}
+.hhead a{border-color:color-mix(in srgb,var(--accent) 42%,var(--panel))!important;color:var(--accent)!important}.hhead a:hover{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+@media (min-width:1180px){.brandrow{gap:6px!important}.brandrow .ttile{padding:8px 7px 9px;gap:0 4px}.brandrow .ttile .cn{font-size:12.5px;letter-spacing:-.01em}.brandrow .ttile .cm{font-size:11px}}
+@media (max-width:640px){.brandrow{grid-auto-columns:158px!important}.brandrow .ttile .cn{font-size:13.5px}}

@@ -353,7 +353,7 @@ for (const x of sets) {
   const i = Math.max(0, related.findIndex(y => (y.year || 0) <= (x.year || 0)));
   const near = related.slice(Math.max(0, i - 4), Math.max(0, i - 4) + 8);
   const links = [
-    buy && !(ret && ret.s === 'R' && x.brand === 'LEGO') ? `<a class="btn" href="${esc(buy)}" target="_blank" rel="sponsored noopener" data-cta="buy">${esc((BUY[x.brand] || {}).title || 'Buy')} ↗</a>` : '',
+    buy && !(ret && ret.s === 'R' && x.brand === 'LEGO') ? `<a class="btn primary" href="${esc(buy)}" target="_blank" rel="sponsored noopener" data-cta="buy">${esc((BUY[x.brand] || {}).title || 'Buy')} ↗</a>` : '',
     blNum ? `<a class="btn" href="https://www.bricklink.com/v2/catalog/catalogitem.page?S=${encodeURIComponent(blNum)}" target="_blank" rel="noopener" data-cta="bricklink">BrickLink ↗</a>` : '',
     x.brand === 'LEGO' ? `<a class="btn" href="https://rebrickable.com/sets/${encodeURIComponent(x.n)}/" target="_blank" rel="noopener" data-cta="rebrickable">Parts on Rebrickable ↗</a>` : '',
   ].filter(Boolean).join('');
