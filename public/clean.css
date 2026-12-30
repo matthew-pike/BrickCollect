@@ -83,8 +83,6 @@ button.filtlink{width:100%;border-width:0 0 1px;background:none;font:inherit;fon
 @media (max-width:640px){.bricks-head .totals{order:3;flex-basis:100%}}
 /* Wanted list: just how many you want and how many are retiring soon */
 .wantpage .pagehead .stat:nth-child(n+3){display:none}
-/* Footer: light grey */
-.foot-site{--ft:color-mix(in srgb,var(--fg) 4%,var(--panel));background:var(--ft)!important;box-shadow:0 0 0 100vmax var(--ft)!important}
 #filtMore:empty{display:none}
 /* Totals sit on the same line as the title's text */
 .pagehead:has(.filtrow),.pagehead .filtrow,.pagehead .sumline,.wantpage .pagehead .stats,.wantpage .pagehead .stat,.bricks-head{align-items:baseline}
@@ -100,7 +98,7 @@ main.wrap h1:not(.home-hero h1),.pagehead .pg-h1{font-size:24px!important;font-w
 .bricks-head{margin-top:25px}.crumbs+.bricks-head{margin-top:0}
 .slim-hero:not(:has(.titlerow)) h1,.about .ab-hero h1{margin-top:6px}.slim-hero .titlerow{margin-top:1.7px}
 main.wrap>h1:first-child{margin-top:26px}
-/* Check-up: readable small print on the grey footer, and small tidy-ups */
+/* Check-up: readable small print in the footer, and small tidy-ups */
 .foot-site .fine,.foot-site .fine b{color:var(--muted)!important}.savemode.local{color:var(--muted)!important;border-color:var(--line-2)!important}
 .deals+.fine{margin-top:14px}#filtMore{margin-left:-4px}.top .btn.acct:not(.in){color:var(--fg)}
 .welcome{background:var(--panel)!important;border-color:var(--line-2)!important}.welcome h2{color:var(--fg)!important}
