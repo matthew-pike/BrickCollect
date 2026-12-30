@@ -296,3 +296,11 @@ main[data-bv=list] .tiles{grid-template-columns:repeat(auto-fill,minmax(300px,1f
 @media (max-width:640px){main[data-bv=pic] .tiles{grid-template-columns:1fr 1fr}main[data-bv=pic] .tile .tp.tp.tp.tp{height:96px}main[data-bv=list] .tiles{grid-template-columns:1fr}}
 /* Timeline labels always stay on one line */
 .tl-card .tl-era{max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Title row with totals and Filters stays under the header while you scroll; a line appears once it is stuck */
+:root{--stick:calc(env(safe-area-inset-top,0px) + var(--toph,65px))}
+.titlerow.bricks-head:has(.filtbtn),.pagehead:has(.filtrow .btn:not([hidden])),.slim-hero.slim-hero:has(.filtbtn){position:sticky;top:var(--stick);z-index:4;background:var(--bg);padding-top:10px!important;padding-bottom:10px!important;border-bottom:1px solid transparent!important}
+.titlerow.bricks-head:has(.filtbtn){margin-top:7px;margin-bottom:-10px}.pagehead:has(.filtrow .btn:not([hidden])){margin-top:-4px;margin-bottom:-10px}.slim-hero.slim-hero:has(.filtbtn){overflow:visible;margin-top:4px!important}
+@supports (animation-timeline:scroll()){.titlerow.bricks-head:has(.filtbtn),.pagehead:has(.filtrow .btn:not([hidden])),.slim-hero.slim-hero:has(.filtbtn){animation:row-line linear both;animation-timeline:scroll();animation-range:0 40px}}@keyframes row-line{0%,50%{border-bottom-color:transparent}to{border-bottom-color:var(--line)}}
+.board-head{top:calc(var(--stick) + var(--rowh,58px))}main h2[id],main h3[id]{scroll-margin-top:calc(var(--stick) + 72px)}
+.tools.tools{top:var(--stick)}@media (max-width:640px){.tools.tools,.titlerow.bricks-head.home-head{position:static}}
+@media (max-width:640px){.board-head{position:static}.collpage .sumline a{display:none}}

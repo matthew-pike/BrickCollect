@@ -3312,6 +3312,8 @@ toTop.onclick = () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-
 /* ---------- sticky totals bar ---------- */
 const topBar = document.querySelector('.top');
 const setTopH = () => document.documentElement.style.setProperty('--toph', topBar.offsetHeight + 'px');
+// The title row stays under the header (clean.css); table headings stop below it.
+try { const ph = document.querySelector('.pagehead'); if (ph) new ResizeObserver(() => document.documentElement.style.setProperty('--rowh', ph.offsetHeight + 'px')).observe(ph); } catch {}
 setTopH();
 try { new ResizeObserver(setTopH).observe(topBar); } catch { addEventListener('resize', setTopH); }
 try {
@@ -4877,11 +4879,12 @@ const RELEASES = [
   { v: '1.0', date: '30 December 2026', title: 'BrickCollect 1.0: out of beta, with a new look', items: [
     ['Out of beta', 'BrickCollect is now version 1.0. Thank you to everyone who tried it early.'],
     ['Set pages', 'every minifigure now has New and Used tick boxes and a star for your Wanted list, plus buttons to add them all. It saves right there, without leaving the page.'],
-    ['Reports', 'a new page in the ☰ menu with your collection’s value, what’s left to collect, Collection insights and Sell or trade.'],
+    ['Reports', 'a dashboard of widgets you can choose, Insights by brand and theme, and Sell or trade, each on its own tab.'],
+    ['Connectors', 'one page for moving your sets in and out: BrickLink, Rebrickable, Brickset, Excel, or a link or picture to share.'],
     ['My collection', 'tidied up: it’s now just your list, with Filters in a side panel beside the title. Browse by theme on Bricks.'],
     ['Wanted list', 'how many you want, and how many are retiring soon, now sit beside the title, so your list starts higher.'],
-    ['Bricks, Blog and Deals', 'pick a theme, a topic or a country from the new Filters panel.'],
-    ['Timeline', 'sets from your favourite films and shows in story order now have their own page, linked in the top bar.'],
+    ['Bricks, Blog and Deals', 'pick a theme, a topic or a country from the new Filters panel, which stays in reach as you scroll. Bricks can show Cards, Tiles or a List.'],
+    ['Timeline', 'sets from your favourite films and shows in story order now have their own page, with Tron, Dune and more, and a guide to watching each one in order.'],
     ['A cleaner look', 'white background, thin lines and a simple top bar with links to every main page. Light or dark is now in the ☰ menu.'],
   ] },
   { v: '0.65', date: '29 December 2026', title: 'Deals in more countries', items: [
