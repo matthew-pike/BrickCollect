@@ -426,19 +426,21 @@ for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
 /* ---------- directory ---------- */
+// The Filters button and its side panel (opened by pages.js), shared by Bricks, the blog and Deals.
+const filtBtn = (more = '') => `<button type="button" class="btn filtbtn" id="filtToggle" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span id="filtMore">${more}</span></button>`;
+const filtPanel = (label, items) => `<div class="filtback" id="filtBack"></div><nav class="filters" id="filters" aria-label="${label}" tabindex="-1"><div class="filthead"><h2>Filters</h2><button type="button" class="icon-btn" id="filtX" aria-label="Close filters" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="filtlist">${items}</div></nav>`;
+const tagLink = (href, name, n, on) => `<a class="filtlink" href="${esc(href)}"${on ? ' aria-current="page"' : ''}><span>${esc(name)}</span><b>${n}</b></a>`;
 // Each tile shows a faded picture on the right: the biggest set with a picture.
 const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
 const tile = (path, name, n, pic = '') => `<a class="tile" href="${esc(path)}">${pic ? `<img class="tp" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="cn">${esc(name)}</span><span class="cm">${fmt(n)} set${n === 1 ? '' : 's'}</span></a>`;
-// LEGO themes A–Z: a letter bar (letters with no themes greyed) and one group per letter.
+// LEGO themes A–Z, one group per letter. The Filters panel jumps to a theme or brand.
 function azThemes() {
   const groups = new Map();
   for (const [t, l] of [...legoThemes].sort((a, b) => a[0].localeCompare(b[0]))) {
     const c = t.normalize('NFKD')[0].toUpperCase(), k = /[A-Z]/.test(c) ? c : '#';
     if (!groups.has(k)) groups.set(k, []); groups.get(k).push([t, l]);
   }
-  const letters = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(k => k !== '#' || groups.has('#'));
-  const bar = `<nav class="az" aria-label="Themes by letter">${letters.map(k => groups.has(k) ? `<a href="#${k === '#' ? 'num' : k}">${k}</a>` : `<span aria-hidden="true">${k}</span>`).join('')}</nav>`;
-  return bar + [...groups].map(([k, list]) => `<h3 class="azh" id="${k === '#' ? 'num' : k}">${k}</h3><div class="tiles">${list.map(([t, l]) => tile(themePath(t), t, l.length, tilePic(l))).join('')}</div>`).join('\n');
+  return [...groups].map(([k, list]) => `<h3 class="azh" id="${k === '#' ? 'num' : k}">${k}</h3><div class="tiles">${list.map(([t, l]) => tile(themePath(t), t, l.length, tilePic(l))).join('')}</div>`).join('\n');
 }
 // Slim banner for the core pages (All sets, Blog, Deals, What's new): title, one line and tags, with the studs.
 const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h1>${h1}</h1><p class="lead">${lead}</p><ul class="hl">${tags.map(t => `<li>${t}</li>`).join('')}</ul></section>\n`;
@@ -446,7 +448,7 @@ write('./sets.html', shell({
   path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
   h1: '', crumbs: [['Bricks', '/sets']],
-  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg>${slimHero('Bricks', 'Every set by brand and theme, with pieces, minifigures and retired status. Tick the ones you own.', [`${fmt(sets.length)} sets`, `${brands.size + 1} brand${brands.size ? 's' : ''}`, `${legoThemes.size} LEGO themes`])}
+  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg><div class="titlerow bricks-head"><h1>Bricks</h1><p class="totals"><b>${fmt(sets.length)}</b> sets · <b>${brands.size + 1}</b> brand${brands.size ? 's' : ''} · <b>${legoThemes.size}</b> LEGO themes</p>${filtBtn()}</div>${filtPanel('Find a brand or theme', `<input class="filtfind" id="filtFind" type="search" placeholder="Find a brand or theme" aria-label="Find a brand or theme" autocomplete="off">${brands.size ? `<h3>Brands</h3>${[...brands].sort((a, b) => a[0].localeCompare(b[0])).map(([b, l]) => tagLink(brandPath(b), b, fmt(l.length))).join('')}` : ''}<h3>LEGO themes</h3>${[...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => tagLink(themePath(t), t, fmt(l.length))).join('')}`)}
 ${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length, tilePic(l))).join('')}</div>` : ''}
 <h2>LEGO themes</h2>${azThemes()}`,
 }));
@@ -573,13 +575,9 @@ const ALL_POSTS = [...UPDATES.map(u => ({ date: u.date, title: updHead(u), tags:
   .map(p => ({ ...p, html: p.html.replace('<article ', `<article data-date="${esc(p.date)}" `) })).sort((a, b) => b.date.localeCompare(a.date));
 const TAGS = new Map();
 for (const p of ALL_POSTS) for (const t of p.tags || []) { const k = slug(t); if (!TAGS.has(k)) TAGS.set(k, { name: t, posts: [] }); TAGS.get(k).posts.push(p); }
-// The Filters button and its side panel (opened by pages.js), shared by the blog and Deals.
-const filtBtn = (more = '') => `<button type="button" class="btn filtbtn" id="filtToggle" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span id="filtMore">${more}</span></button>`;
-const filtPanel = (label, items) => `<div class="filtback" id="filtBack"></div><nav class="filters" id="filters" aria-label="${label}" tabindex="-1"><div class="filthead"><h2>Filters</h2><button type="button" class="icon-btn" id="filtX" aria-label="Close filters" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="filtlist">${items}</div></nav>`;
 // Filters on /blog and the tag pages: a button that opens a panel on the right (pages.js), like the lists in the app.
 // All posts, Deals and New sets first, then every other tag A to Z.
 const FIRST = ['deals', 'new-sets'], tagRank = k => { const i = FIRST.indexOf(k); return i < 0 ? 9 : i; };
-const tagLink = (href, name, n, on) => `<a class="filtlink" href="${esc(href)}"${on ? ' aria-current="page"' : ''}><span>${esc(name)}</span><b>${n}</b></a>`;
 const tagFilterBtn = cur => TAGS.size ? filtBtn(cur ? ' · 1' : '') : '';
 const tagPanel = cur => TAGS.size ? filtPanel('Filter posts', tagLink('/blog', 'All posts', ALL_POSTS.length, !cur) + [...TAGS].sort((a, b) => tagRank(a[0]) - tagRank(b[0]) || a[1].name.localeCompare(b[1].name)).map(([k, { name, posts }]) => tagLink(tagPath(name), name, posts.length, k === cur)).join('')) : '';
 if (UPDATES.length) {

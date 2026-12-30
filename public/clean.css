@@ -76,3 +76,13 @@
 .titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px}.titlerow h1,.titlerow .sub{margin:0}.titlerow .filtbtn{padding:8px 13px;border-radius:7px;font-size:13px;gap:8px;cursor:pointer}
 .filtlist{display:flex;flex-direction:column}.filtlink{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);color:var(--fg);font-size:15px;text-decoration:none}.filtlink b{font-weight:400;color:var(--muted)}.filtlink:hover{color:var(--accent)}.filtlink[aria-current]{color:var(--accent);font-weight:600}
 button.filtlink{width:100%;border-width:0 0 1px;background:none;font:inherit;font-size:15px;text-align:left;cursor:pointer}.filtlink[aria-pressed=true]{color:var(--accent);font-weight:600}
+/* Bricks: totals beside the title; the panel has a find box and headings */
+.bricks-head{margin:22px 0 10px;flex-wrap:wrap;gap:6px 18px}.bricks-head h1{font-size:24px;font-weight:500}.bricks-head .totals{flex:1;margin:0;color:var(--muted);font-size:14px}.bricks-head .totals b{color:var(--fg);font-weight:600}
+.filtfind{width:100%;min-height:42px;padding:9px 16px;border:1px solid var(--line-2);border-radius:21px;background:var(--panel);color:var(--fg);font:inherit;font-size:15px}.filtfind:focus{outline:0;border-color:var(--accent)}
+.filtlist h3{margin:18px 2px 2px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.filtlink[hidden],.filtlist h3[hidden]{display:none}
+@media (max-width:640px){.bricks-head .totals{order:3;flex-basis:100%}}
+/* Wanted list: just how many you want and how many are retiring soon */
+.wantpage .pagehead .stat:nth-child(n+3){display:none}
+/* Footer: light grey */
+.foot-site{--ft:color-mix(in srgb,var(--fg) 4%,var(--panel));background:var(--ft)!important;box-shadow:0 0 0 100vmax var(--ft)!important}
+#filtMore:empty{display:none}

@@ -225,6 +225,17 @@
       t.onclick = () => open(true); b.onclick = $('filtX').onclick = () => open(false);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
       addEventListener('pageshow', () => open(false));
+      // Bricks: type to narrow the panel's list; a heading hides when nothing under it matches.
+      const find = $('filtFind');
+      if (find) find.oninput = () => {
+        const q = find.value.trim().toLowerCase(); let head = null, any = false;
+        const done = () => { if (head) head.hidden = !any; };
+        for (const x of find.parentElement.children) {
+          if (x.tagName === 'H3') { done(); head = x; any = false; }
+          else if (x.classList.contains('filtlink')) { x.hidden = !!q && !x.firstChild.textContent.toLowerCase().includes(q); if (!x.hidden) any = true; }
+        }
+        done();
+      };
     } }
 
   /* larger picture (set picture, minifigures): click to open, close with ×, Esc or a click outside */

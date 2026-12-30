@@ -2040,7 +2040,7 @@ function tickTip() {
   document.getElementById('tickTip')?.remove();
   if (lsGet('bc-tick-tip') || [...mine.values()].some(v => v && v.owned)) return;
   const box = document.querySelector('#rows .chk:not([disabled])'); if (!box) return;
-  const cell = box.closest('td'); cell.style.position = 'relative';
+  const cell = box.closest('td'); if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative'; // phones already place this cell
   const tip = document.createElement('div'); tip.id = 'tickTip'; tip.className = 'ticktip'; tip.setAttribute('role', 'note');
   tip.innerHTML = '<b>Select “I own it” to add to your collection</b><span>· star the ones you want</span><button type="button" aria-label="Hide tip">×</button>';
   tip.querySelector('button').onclick = () => { lsSet('bc-tick-tip', 1); tip.remove(); };
@@ -4771,8 +4771,8 @@ const RELEASES = [
     ['Set pages', 'every minifigure now has New and Used tick boxes and a star for your Wanted list, plus buttons to add them all. It saves right there, without leaving the page.'],
     ['Reports', 'a new page in the ☰ menu with your collection’s value, what’s left to collect, Collection insights and Sell or trade.'],
     ['My collection', 'tidied up: it’s now just your list, with Filters in a side panel beside the title. Browse by theme on Bricks.'],
-    ['Wanted list', 'the totals now sit in one line beside the title, so your list starts higher.'],
-    ['Blog and Deals', 'pick a topic or a country from the new Filters panel.'],
+    ['Wanted list', 'how many you want, and how many are retiring soon, now sit beside the title, so your list starts higher.'],
+    ['Bricks, Blog and Deals', 'pick a theme, a topic or a country from the new Filters panel.'],
     ['Timeline', 'sets from your favourite films and shows in story order now have their own page, linked in the top bar.'],
     ['A cleaner look', 'white background, thin lines and a simple top bar with links to every main page. Light or dark is now in the ☰ menu.'],
   ] },
