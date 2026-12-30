@@ -56,7 +56,7 @@
 .filters .field,.filters .field select{width:100%}.filters .field select{min-height:44px}.filters>.btn{width:100%;min-height:42px}.filters #filtDone{margin-top:auto;flex:none}
 .filtback{position:fixed;inset:0;z-index:40;background:rgb(10 20 35/.28);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}.filtback.open{opacity:1;visibility:visible}
 /* /timeline: just the timeline; the toolbar comes back when you open one entry's sets */
-#tabTl,.timelinepage #themeWrap,.timelinepage #welcome,.timelinepage .pagehead .crumbs,.timelinepage .filtrow,.timelinepage .toolbar .pills,.timelinepage .toolbar .pills+.tip,.timelinepage:not(.tlist) .toolbar{display:none!important}
+#tabTl,.timelinepage #themeWrap,.timelinepage #welcome,.timelinepage .pagehead .crumbs,.timelinepage .toolbar .pills,.timelinepage .toolbar .pills+.tip,.timelinepage:not(.tlist) .toolbar{display:none!important}
 .timelinepage .pagehead .pg-h1{padding:0!important;font-size:24px}.timelinepage .timeline{padding-left:0;padding-right:0}.timelinepage:not(.tlist) .board{border-top:0}
 /* Page intros: bigger heading, one short line, and the facts as plain text instead of chips */
 .home-hero{padding:28px 0 8px!important;margin-top:0!important}.home-hero h1{font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px}.home-hero .lead{max-width:38em;margin:0;font-size:18px;line-height:1.5;color:var(--muted)}
@@ -140,9 +140,26 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 /* Reports: one tab at a time */
 .rtabs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;margin:2px 0 14px;border-bottom:1px solid var(--line)}.rtabs .tabs{margin:0!important}
 .rtabs .rkind .tab{font-size:13px}.reportpage .sellopen{display:none}.reportpage :is(#insbox,#sellbox){border-top:0;margin-top:0;padding-top:0}
-.reportpage:not([data-rt="dashboard"]) :is(.stats,.inshi),.reportpage:not([data-rt="insights"]) #insbox,.reportpage:not([data-rt="sell"]) #sellbox,.reportpage:not([data-rt="sell"]):not(.fresh) .board{display:none!important}
-.reportpage .inshi{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;order:0}.reportpage .insgrid{grid-template-columns:minmax(220px,1fr) minmax(280px,1fr)}
+.reportpage:not([data-rt="dashboard"]) :is(.stats,#dash),.reportpage:not([data-rt="insights"]) #insbox,.reportpage:not([data-rt="sell"]) #sellbox,.reportpage:not([data-rt="sell"]):not(.fresh) .board{display:none!important}
+.reportpage .insgrid{grid-template-columns:minmax(220px,1fr) minmax(280px,1fr)}
 .reportpage .insgrid>.insleg{justify-self:start}.fresh .rtabs{display:none}
-@media (max-width:900px){.reportpage .inshi{grid-template-columns:1fr;gap:8px}}@media (max-width:640px){.reportpage .insgrid{grid-template-columns:1fr}}
-.reportpage .inshi{align-self:stretch;width:100%;max-width:none}.reportpage .inshi .hitile{width:100%}.reportpage .rtabs+.stats{margin-top:0}
+@media (max-width:640px){.reportpage .insgrid{grid-template-columns:1fr}}
+.reportpage .rtabs+.stats{margin-top:0}
 @media (max-width:640px){.rtabs{margin-bottom:4px}.reportpage :is(.stats,.insbody,.sellbody){margin-top:0;padding-top:6px}}
+/* Dashboard widgets. They replace the four figures; the Sets / Minifigures switch is for the other two tabs. */
+.reportpage .stats,.reportpage[data-rt="dashboard"] .rkind,.fresh #dash{display:none!important}
+.wgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:4px}
+.wg{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:148px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);text-decoration:none;position:relative;overflow:hidden}a.wg:hover{border-color:var(--accent)}
+.wg-k{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}.wg-v{font-size:26px;font-weight:500;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.wg-s{font-size:13px;color:var(--muted);line-height:1.35}.wg .soon,.wg .soon b{color:var(--coral)}
+.wg-leg{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto}.wg-leg b{color:var(--fg);font-weight:500}
+.wg-split{display:block;height:6px;border-radius:3px;margin:auto 0 5px;background:var(--fg);overflow:hidden}.wg-split i{display:block;height:100%;background:var(--accent)}.wg-split.one{background:var(--line)}.wg-split+.wg-leg{margin-top:0}
+.wg-bars{display:grid;gap:7px}.wg-bars>span{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13px;line-height:1.2;gap:3px 8px}.wg-bars em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wg-bars b{font-weight:500;color:var(--muted)}.wg-bars i{grid-column:1/-1;height:3px;border-radius:2px;background:var(--accent)}
+.wg-set{padding-right:45%}.wg-pic{position:absolute;right:10px;top:12px;bottom:12px;width:40%;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff}.wg-pic img{max-width:100%;max-height:100%;object-fit:contain}.wg-set .wg-v{font-size:20px}.wg-set .wg-s{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wg[data-wg=day] .wg-v{font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wg-foot{margin-top:14px;font-size:13.5px}.wg-opts{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:10px}.wg-opts label{display:flex;gap:7px;align-items:center;cursor:pointer}
+@media (max-width:1000px){.wgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.wgs{gap:8px}.wg{min-height:132px;padding:11px 12px}.wg-v{font-size:21px}.wg-k,.wg-s,.wg-bars>span{font-size:12.5px}.wg-leg{flex-direction:column;gap:1px}.wg-set{padding-right:12px;min-height:176px}.wg-pic{position:static;order:-1;width:100%;height:66px;margin-bottom:4px}.wg-set .wg-v{font-size:16px}.wg-set .wg-s,.wg[data-wg=day] .wg-v{-webkit-line-clamp:1}.wg[data-wg=day] .wg-v{font-size:14px}}
+/* Timeline: films and shows as tabs, the same as Reports */
+.tl-head{border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:nowrap}.tl-frs{flex-wrap:nowrap;gap:18px;overflow-x:auto;scrollbar-width:none;min-width:0}.tl-frs::-webkit-scrollbar{display:none}.tl-frs .tab{flex:none;white-space:nowrap}.tl-frs .tab[aria-pressed=true]{color:var(--fg);border-bottom-color:var(--accent)!important}.tl-note{flex:none}
+@media (max-width:640px){.tl-note{display:none}}
+.timelinepage .filters .field:has(#fiTheme,#fiSub),.timelinepage .filters :is(#addBtn,#mytagBtn,#bulkBtn),.timelinepage .sumline,.tl-detail[hidden]{display:none!important}.tl-none{color:var(--muted);padding:8px 0}

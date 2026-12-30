@@ -1098,7 +1098,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
     <button class="sellopen" id="insToggle" aria-expanded="false" aria-controls="insBody"><span class="sellq"><span class="selltl"><b id="insTitle">Collection insights</b><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span> <span class="muted">Your sets by theme and brand</span></span><span class="sellpeek" id="insPeek"></span></button>
     <div class="insbody" id="insBody" hidden>
       <div class="inshead"><div class="insnav"><button type="button" class="btn mini insback" id="insBack" hidden></button><p id="insIntro">Inner ring: brands. Outer ring: themes. Tap a theme to show its sets.</p></div><div class="sellmode insc" role="group" aria-label="Condition"><button type="button" data-insc="all" aria-pressed="true">All</button><button type="button" data-insc="new" aria-pressed="false">New</button><button type="button" data-insc="used" aria-pressed="false">Used</button></div><div class="sellmode insm" role="group" aria-label="Measure by"><button type="button" data-insm="sets" aria-pressed="true">Sets</button><button type="button" data-insm="value" aria-pressed="false">Value</button><button type="button" data-insm="pieces" aria-pressed="false">Pieces</button></div><button type="button" class="btn mini insshare" id="insShare" title="Make a picture of your collection to share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button></div>
-      <div class="insgrid" id="insGrid"><div class="insdonut" id="insDonut"></div><ul class="insleg" id="insLeg"></ul><div class="inshi" id="insHi"></div></div>
+      <div class="insgrid" id="insGrid"><div class="insdonut" id="insDonut"></div><ul class="insleg" id="insLeg"></ul></div>
       <p class="insempty" id="insEmpty" hidden></p>
     </div>
   </section>
@@ -1209,7 +1209,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
         <tfoot id="tfoot"></tfoot>
       </table>
     </div>
-    <div class="empty" id="empty"><img src="/loader.svg" width="56" height="56" alt="Loading"></div>
+    <div class="empty" id="empty"><img src="/loader.svg?2" width="56" height="56" alt="Loading"></div>
     <div class="foot" id="foot" hidden><span class="footleft"><span id="footCount"></span><span class="savemode" id="saveMode" hidden></span><button class="linkbtn" id="unselAll" hidden>Unmark all</button></span><span class="morebtns"><button class="btn" id="more">Show 50 more</button><button class="btn" id="moreAll" hidden>Show all</button></span><span id="footHint"><span class="pk-d">Click a set to open its page</span><span class="pk-m">Tap a set to open its page</span></span></div>
   </section>
 </main>
@@ -1468,7 +1468,7 @@ if (REPORT_PAGE) {
   // One report at a time: Dashboard (totals and highlights), Insights (the ring) and Sell or trade.
   const row = document.createElement('div'); row.className = 'rtabs';
   row.innerHTML = '<div class="tabs" role="tablist" aria-label="Reports">' + [['dashboard', 'Dashboard'], ['insights', 'Insights'], ['sell', 'Sell or trade']].map(([k, l]) => `<button class="tab" role="tab" data-rt="${k}">${l}</button>`).join('') + '</div>';
-  tabs.classList.add('rkind'); row.append(tabs); st.before(row); st.after($('insHi'));
+  tabs.classList.add('rkind'); row.append(tabs); st.before(row); { const d = document.createElement('div'); d.id = 'dash'; st.after(d); }
   row.addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { reportTab(b.dataset.rt); history.replaceState(null, '', location.pathname + location.search + (b.dataset.rt === 'dashboard' ? '' : '#' + b.dataset.rt)); track('report_tab', { tab: b.dataset.rt }); } });
   reportTab({ '#insights': 'insights', '#sell': 'sell' }[location.hash] || 'dashboard');
 }
@@ -2337,23 +2337,26 @@ function tlMatches(fr, e, s) {
 function tlSetsFor(fr, e) { return CAT.sets.filter(s => tlMatches(fr, e, s)); }
 function renderTimeline() {
   const el = $('timeline'), fr = TIMELINES.find(f => f.id === tlId) || TIMELINES[0];
-  const stats = fr.entries.map(e => { const sets = tlSetsFor(fr, e); return { sets, own: sets.filter(owned).length }; });
-  if (tlPick == null || tlPick >= fr.entries.length) tlPick = Math.max(0, stats.findIndex(s => s.sets.length));
+  const f0 = scopedFor('sets') && !tlFilter; // Filters on: only the films and shows with matching sets
+  const stats = fr.entries.map(e => { const sets = f0 ? tlSetsFor(fr, e).filter(x => inScope(x) && (fi.set.value === 'all' || owned(x) === (fi.set.value === 'owned'))) : tlSetsFor(fr, e); return { sets, own: sets.filter(owned).length }; });
+  if (tlPick == null || tlPick >= fr.entries.length || (f0 && !stats[tlPick].sets.length)) tlPick = Math.max(0, stats.findIndex(s => s.sets.length));
   const e = fr.entries[tlPick], st = stats[tlPick];
   const brands = [...new Set(st.sets.map(s => s.brand))].map(b => `${b} ${st.sets.filter(s => s.brand === b).length}`).join(' · ');
   el.innerHTML = `
-    <div class="tl-head"><div class="tl-frs" role="group" aria-label="Franchise">${TIMELINES.map(f => `<button class="pill" data-tlfr="${f.id}" aria-pressed="${f.id === fr.id}">${esc(f.name)}</button>`).join('')}</div>
+    <div class="tl-head"><div class="tl-frs" role="group" aria-label="Franchise">${TIMELINES.map(f => `<button class="tab" data-tlfr="${f.id}" aria-pressed="${f.id === fr.id}">${esc(f.name)}</button>`).join('')}</div>
       <span class="tl-note">${fr.order || 'In story order'}${fr.unit ? ` · ${fr.unit}` : ''} <button type="button" class="tip" data-tip="Each film or show lists the sets from it across every brand, using subthemes and tags. Sets without a subtheme or tag yet won't appear here." aria-label="What is this?">i</button></span></div>
-    <div class="arrowwrap tlwrap"><button type="button" class="tarrow prev" data-dir="-1" aria-label="Scroll left" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><ol class="tl-strip hstrip">${fr.entries.map((x, i) => { const s = stats[i], pct = s.sets.length ? Math.round(s.own / s.sets.length * 100) : 0; return `
+    <div class="arrowwrap tlwrap"><button type="button" class="tarrow prev" data-dir="-1" aria-label="Scroll left" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><ol class="tl-strip hstrip">${fr.entries.map((x, i) => { const s = stats[i]; if (f0 && !s.sets.length) return ''; const pct = s.sets.length ? Math.round(s.own / s.sets.length * 100) : 0; return `
       <li><button class="tl-card ${i === tlPick ? 'on' : ''} ${s.sets.length ? '' : 'none'} ${x.soon ? 'soon' : ''}" data-tlpick="${i}" aria-pressed="${i === tlPick}">
         <span class="tl-era">${esc(x.era || x.y)}</span><b>${esc(x.t)}</b><span class="tl-kind">${esc(x.k)} · ${esc(x.y)}</span>
         <span class="tl-count">${s.sets.length ? `${s.own}/${s.sets.length} set${s.sets.length === 1 ? '' : 's'}` : x.soon ? `Coming ${esc(x.soon)}` : 'No sets yet'}</span><span class="tl-bar"><i style="width:${pct}%"></i></span>
       </button></li>`; }).join('')}</ol><button type="button" class="tarrow next" data-dir="1" aria-label="Scroll right" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-    <div class="tl-detail">
+    ${f0 && !st.sets.length ? `<p class="tl-none">No ${esc(fr.name)} sets match these filters. Try another tab or clear the filters.</p>` : ''}<div class="tl-detail"${f0 && !st.sets.length ? ' hidden' : ''}>
       <div class="tl-dtext"><span class="tl-kind">${esc(e.k)} · ${e.soon ? `coming ${esc(e.soon)}` : `released ${esc(e.y)}`}${e.era ? ` · set in ${esc(e.era.replace(/^(About|After)/, m => m.toLowerCase()))}` : ''}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></div>
       <div class="tl-dstats"><b>${st.sets.length ? `${st.own} of ${st.sets.length}` : '0'}</b><span>${st.sets.length ? `sets owned${brands ? ` · ${esc(brands)}` : ''}` : 'No sets matched yet. Give sets this subtheme or tag to add them.'}</span>
         ${st.sets.length ? `<button class="btn primary" data-tlshow="${tlPick}">Show ${st.sets.length === 1 ? 'this set' : `these ${st.sets.length} sets`}</button>` : ''}</div>
     </div>`;
+  const on = el.querySelector('.tl-frs [aria-pressed="true"]'), fs = on && on.parentElement;
+  if (fs && fs.scrollWidth > fs.clientWidth) fs.scrollLeft = on.offsetLeft - fs.offsetLeft - 40;
 }
 
 /* ---------- /wanted: best price, deals and buying sorts ----------
@@ -2548,7 +2551,7 @@ function render() {
     if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : (() => { const one = (v, w) => `<b>${n(v)}</b> ${w}${v === 1 ? '' : 's'}`; return `${one(ownSets, 'set')} · <span title="Every minifigure you own: the ones in your sets, plus any you added on their own, counting each copy">${one(figsOwned(), 'minifigure')}</span>`; })();
   }
 
-  if (REPORT_PAGE) renderInsights();
+  if (REPORT_PAGE) { renderInsights(); renderDash(); }
 
   // rows
   const base = isScoped ? list.filter(inScope) : list;
@@ -2835,7 +2838,7 @@ document.addEventListener('click', e => {
   if (t.dataset.tl) { tlOpen = true; tlFollowTheme(); savePrefs(); render(); track('open_timeline'); return; }
   if (t.dataset.tlfr) { tlId = t.dataset.tlfr; tlPick = null; render(); return; }
   if (t.dataset.tlpick) { tlPick = Number(t.dataset.tlpick); render(); document.querySelector('.tl-card.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); return; }
-  if (t.dataset.tlshow) { tlFilter = { fr: tlId, i: Number(t.dataset.tlshow) }; tlOpen = false; kind = 'sets'; focus = null; listView = 'all'; Object.values(fi).forEach(f => { f.value = f === fi.set ? 'all' : ''; }); $('q').value = ''; themeOptions(); subOptions(''); filmOptions(''); limit = PAGE; savePrefs(); render(); $('boardHead').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (t.dataset.tlshow) { tlFilter = { fr: tlId, i: Number(t.dataset.tlshow) }; tlOpen = false; kind = 'sets'; focus = null; listView = 'all'; limit = PAGE; savePrefs(); render(); $('boardHead').scrollIntoView({ behavior: 'smooth' }); return; }
   if (t.dataset.tlback) { tlOpen = true; if (tlFilter) { tlId = tlFilter.fr; tlPick = tlFilter.i; } render(); document.querySelector('.tl-card.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); return; }
   if (t.dataset.tlclear) { tlFilter = null; limit = PAGE; render(); return; }
   if (t.dataset.retclear) { fi.ret.value = ''; fi.ret.classList.remove('set-on'); limit = PAGE; savePrefs(); render(); return; }
@@ -3424,7 +3427,7 @@ function insArc(cx, cy, r0, r1, a0, a1) {
 function insMid(sl) {
   const m = $('insDonut').querySelector('.insmid'); if (!m) return;
   const cq = prefs.insCond === 'new' ? 'new ' : prefs.insCond === 'used' ? 'used ' : '';
-  const unit = prefs.insMetric === 'value' ? (cq ? `Value of ${cq}copies` : 'Collection value') : prefs.insMetric === 'pieces' ? `${cq}pieces` : `${cq}sets`;
+  const unit = prefs.insMetric === 'value' ? (cq ? `Value of ${cq}copies` : kind === 'figs' ? 'Minifigure value' : 'Collection value') : prefs.insMetric === 'pieces' ? `${cq}pieces` : `${cq}${kind === 'figs' ? 'minifigures' : 'sets'}`;
   if (!sl) { m.innerHTML = `<b>${esc(insFmt(insTotal, true))}</b><span>${esc(unit)}</span>`; return; }
   const pc = insTotal ? Math.round(sl.v / insTotal * 1000) / 10 : 0;
   m.innerHTML = `<b>${pc}%</b><span>${esc(sl.label)}</span><span>${esc(insFmt(sl.v))}</span>`;
@@ -3437,7 +3440,10 @@ function insHover(i) {
 }
 function renderInsights() {
   const box = $('insbox');
-  const allOwned = CAT.sets.filter(owned);
+  // Follows the Minifigures / Sets switch. Minifigures count the ones that come in your sets too, in the set's condition.
+  const figs = kind === 'figs', word = figs ? 'minifigure' : 'set', allOwned = figs ? CAT.figs.filter(has) : CAT.sets.filter(owned);
+  const held = x => { const q = copiesOf(x); if (figs) for (const st of x.so) if (owned(st)) { const c = copiesOf(st), k = x.qIn.get(st.n) || 1; for (const v of CONDS) q[v] += c[v] * k; } return q; };
+  document.querySelector('[data-insm="sets"]').textContent = figs ? 'Minifigures' : 'Sets';
   box.hidden = allOwned.length < INS_MIN || tlOpen;
   if (box.hidden) return;
   const metric = ['sets', 'value', 'pieces'].includes(prefs.insMetric) ? prefs.insMetric : 'sets';
@@ -3446,16 +3452,16 @@ function renderInsights() {
   const cond = ['new', 'used'].includes(prefs.insCond) ? prefs.insCond : 'all';
   document.querySelectorAll('[data-insc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.insc === cond)));
   const cs = cond === 'new' ? ['new'] : cond === 'used' ? ['used', 'used-inc'] : CONDS;
-  const qn = x => { const q = copiesOf(x); return cs.reduce((t, c) => t + q[c], 0); };
-  const vc = x => { const i = info(x.n), q = copiesOf(x); let v = 0, ok = false; for (const c of cs) if (q[c]) { const p = valueOne(i, c); if (p != null) { v += p * q[c]; ok = true; } } return ok ? v : null; };
-  const own = (scopedFor('sets') ? allOwned.filter(inScope) : allOwned).filter(x => cond === 'all' || qn(x) > 0);
+  const qn = x => { const q = held(x); return cs.reduce((t, c) => t + q[c], 0); };
+  const vc = x => { const i = info(x.n), q = held(x); let v = 0, ok = false; for (const c of cs) if (q[c]) { const p = valueOne(i, c); if (p != null) { v += p * q[c]; ok = true; } } return ok ? v : null; };
+  const own = (scopedFor(kind) ? allOwned.filter(inScope) : allOwned).filter(x => cond === 'all' || qn(x) > 0);
   const bySub = !!fi.theme.value;
   const mv = x => metric === 'value' ? (vc(x) || 0) : metric === 'pieces' ? (Number(x.pieces) || 0) * Math.max(1, qn(x)) : 1;
-  insFmt = (v, big) => metric === 'value' ? money(v) : metric === 'pieces' ? `${Math.round(v).toLocaleString()}${big ? '' : ' pcs'}` : `${v.toLocaleString()}${big ? '' : ` set${v === 1 ? '' : 's'}`}`;
+  insFmt = (v, big) => metric === 'value' ? money(v) : metric === 'pieces' ? `${Math.round(v).toLocaleString()}${big ? '' : ' pcs'}` : `${v.toLocaleString()}${big ? '' : ` ${word}${v === 1 ? '' : 's'}`}`;
   // Group: brand -> theme (or subtheme). Count is kept beside the measure so colours follow set count.
   const groups = new Map();
   for (const x of own) {
-    const b = x.brand || 'Other', k = bySub ? (x.sub || 'No subtheme') : (x.theme || 'Unsorted');
+    const b = x.brand || 'Other', at = figs ? x.so.find(st => owned(st) && (!bySub || st.theme === fi.theme.value)) || x.so.find(st => !bySub || st.theme === fi.theme.value) || x : x, k = bySub ? (at.sub || 'No subtheme') : (at.theme || 'Unsorted');
     if (!groups.has(b)) groups.set(b, new Map());
     const g = groups.get(b), e = g.get(k) || { n: 0, v: 0, sample: x }; e.n++; e.v += mv(x); g.set(k, e);
   }
@@ -3477,7 +3483,6 @@ function renderInsights() {
     if (rest.length) rows.push(insSlices.push({ kind: 't', label: rest.length === 1 ? rest[0].k : `Other ${bySub ? 'subthemes' : (brands.length > 1 ? `${br.b} themes` : 'themes')}`, v: rest.reduce((t, p) => t + p.v, 0), n: rest.reduce((t, p) => t + p.n, 0), brand: br.b, brandOf: bIdx, col: 'var(--faint)', go: rest.length === 1 && rest[0].k !== 'No subtheme', key: rest.length === 1 ? rest[0].k : null }) - 1);
     legend.push({ bIdx, rows });
   });
-  insHighlights(scopedFor('sets') ? allOwned.filter(inScope) : allOwned);
   // Peek: the biggest theme by sets.
   const t0 = pairs[0];
   $('insPeek').textContent = t0 && own.length ? `${t0.k} ${Math.round(t0.n / own.length * 100)}%` : '';
@@ -3486,7 +3491,7 @@ function renderInsights() {
     bk.hidden = !lab; bk.textContent = lab; }
   $('insIntro').textContent = fi.sub.value ? `${fi.sub.value}, in ${fi.theme.value}.` : bySub ? `${fi.theme.value} by subtheme. Tap one to look closer.` : `Inner ring: brands. Outer ring: themes. Tap a theme to look closer.`;
   if (!own.length || !insTotal) {
-    $('insGrid').hidden = true; $('insEmpty').hidden = false; $('insEmpty').textContent = !own.length ? (cond === 'all' ? 'You don’t own any of the sets in view yet.' : `You don’t own any ${cond} copies of the sets in view.`) : 'None of these sets have a price yet.';
+    $('insGrid').hidden = true; $('insEmpty').hidden = false; $('insEmpty').textContent = !own.length ? (cond === 'all' ? `You don’t own any of the ${word}s in view yet.` : `You don’t own any ${cond} copies of the ${word}s in view.`) : `None of these ${word}s have a price yet.`;
     return;
   }
   $('insGrid').hidden = false; $('insEmpty').hidden = true;
@@ -3507,7 +3512,7 @@ function renderInsights() {
     svg += `<path data-sl="${i}"${sl.go ? ' data-insgo="1"' : ' class="ib"'} d="${insArc(C, C, 75, 108, a, a + span)}" fill="${sl.col}"><title>${esc(sl.label)}: ${esc(insFmt(sl.v))} (${Math.round(sl.v / insTotal * 1000) / 10}%)</title></path>`;
     a += span;
   });
-  $('insDonut').innerHTML = `<svg viewBox="0 0 220 220" role="img" aria-label="Your sets by ${multiBrand ? 'brand and ' : ''}${bySub ? 'subtheme' : 'theme'}">${svg}</svg><div class="insmid" aria-hidden="true"></div>`;
+  $('insDonut').innerHTML = `<svg viewBox="0 0 220 220" role="img" aria-label="Your ${word}s by ${multiBrand ? 'brand and ' : ''}${bySub ? 'subtheme' : 'theme'}">${svg}</svg><div class="insmid" aria-hidden="true"></div>`;
   insMid(null);
   // Legend (doubles as the table view)
   const pct = v => `${Math.round(v / insTotal * 1000) / 10}%`;
@@ -3518,31 +3523,62 @@ function renderInsights() {
     for (const i of g.rows) {
       const sl = insSlices[i];
       const ct = metric === 'sets' ? '' : insFmt(sl.v);
-      lh += `<li><button type="button" class="insrow" data-sl="${i}"${sl.go ? ' data-insgo="1"' : ' disabled'} title="${sl.go ? `Show ${esc(sl.label)}` : esc(sl.label)}"><i class="sw" style="--c:${sl.col}"></i><span class="nm">${esc(sl.label)}</span><span class="ct">${metric === 'sets' ? `${sl.n} set${sl.n === 1 ? '' : 's'}` : esc(ct)}</span><span class="pc">${pct(sl.v)}</span></button></li>`;
+      lh += `<li><button type="button" class="insrow" data-sl="${i}"${sl.go ? ' data-insgo="1"' : ' disabled'} title="${sl.go ? `Show ${esc(sl.label)}` : esc(sl.label)}"><i class="sw" style="--c:${sl.col}"></i><span class="nm">${esc(sl.label)}</span><span class="ct">${metric === 'sets' ? `${sl.n} ${figs ? 'minifig' : 'set'}${sl.n === 1 ? '' : 's'}` : esc(ct)}</span><span class="pc">${pct(sl.v)}</span></button></li>`;
     }
   }
   const unpriced = metric === 'value' ? own.filter(x => vc(x) == null).length : metric === 'pieces' ? own.filter(x => !x.pieces).length : 0;
-  if (unpriced) lh += `<li class="insnote">${unpriced.toLocaleString()} set${unpriced === 1 ? '' : 's'} without ${metric === 'value' ? 'a price yet' : 'a piece count'} not included.</li>`;
+  if (unpriced) lh += `<li class="insnote">${unpriced.toLocaleString()} ${word}${unpriced === 1 ? '' : 's'} without ${metric === 'value' ? 'a price yet' : 'a piece count'} not included.</li>`;
   $('insLeg').innerHTML = lh;
 }
-// The Dashboard tab's highlights: biggest, most valuable and retired, counting every copy you own.
-function insHighlights(own) {
-  const cs = CONDS; if (!own.length) { $('insHi').innerHTML = ''; return; }
-  const pic = x => { const u = imgs.get(x.n) || (!brokenImg.has(x.n) && imgUrl(x)); return u ? `<span class="hpic"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>` : '<span class="hpic none"></span>'; };
-  const tile = (k, x, v, sub) => x ? `<button type="button" class="hitile" data-zoom="${esc(x.n)}" title="${esc(x.name)}: view a larger picture">${pic(x)}<span class="hk">${k}</span><span class="hv">${esc(v)}</span><span class="hn">${esc(sub)}</span></button>` : '';
-  const best = (arr, f) => arr.reduce((m, x) => { const v = f(x); return v != null && (m == null || v > m.v) ? { x, v } : m; }, null);
-  const big = best(own, x => Number(x.pieces) || null);
-  const one = x => { const i = info(x.n), q = copiesOf(x); let m = null; for (const c of cs) if (q[c]) { const p = valueOne(i, c); if (p != null && (m == null || p > m)) m = p; } return m; };
-  const val = best(own, one);
-  const nm = x => `${x.name} · ${shownNum(x)}`;
-  const rR = own.filter(x => retState(x) === 'R').length, rS = own.filter(x => retState(x) === 'S').length;
-  $('insHi').innerHTML = [
-    big && tile('Biggest set', big.x, `${big.v.toLocaleString()} pcs`, nm(big.x)),
-    val && tile('Most valuable', val.x, money(val.v), nm(val.x)),
-    rR ? (() => { const used = new Set([big?.x, val?.x].filter(Boolean).map(x => x.n)), rets = own.filter(x => retState(x) === 'R'), fresh = rets.filter(x => !used.has(x.n)); const r = best(fresh.length ? fresh : rets, x => one(x) ?? (x.pieces ? x.pieces / 1e6 : 0)).x; return `<button type="button" class="hitile" data-zoom="${esc(r.n)}" title="${esc(r.name)}: view a larger picture. LEGO sets 5+ years old count as retired unless marked otherwise.">${pic(r)}<span class="hk">Retired</span><span class="hv">${rR.toLocaleString()} set${rR === 1 ? '' : 's'}${rS ? ` <small class="soon">· ${rS} retiring soon</small>` : ''}</span><span class="hn">${esc(nm(r))}</span></button>`; })()
-      : `<div class="hitile"><span class="hret">R</span><span class="hk">Retired</span><span class="hv">None yet</span><span class="hn${rS ? ' soon' : ''}">${rS ? `${rS} retiring soon` : `of ${own.length.toLocaleString()} you own`}</span></div>`,
-  ].filter(Boolean).join('');
+/* Reports → Dashboard: a grid of widgets about the sets you own (Filters narrow them). Each one can be turned off under
+   Customise; the choice is kept in this browser (bc-widgets: ids turned off). */
+const WIDGETS = [['value', 'Collection value'], ['count', 'Your collection'], ['themes', 'Top themes'], ['close', 'Closest to complete'], ['top', 'Most valuable'], ['big', 'Biggest set'], ['ret', 'Retired'], ['want', 'Wanted'], ['day', 'Set of the day']];
+let dashEdit = false;
+const dashOff = () => new Set(lsGet('bc-widgets') || ['big']); // Biggest set starts off, so the grid is even
+function renderDash() {
+  const el = $('dash'); if (!el) return;
+  const sc = scopedFor('sets'), pool = sc ? CAT.sets.filter(inScope) : CAT.sets, own = pool.filter(owned), n = v => Math.round(v).toLocaleString();
+  const off = dashOff(), pct = v => `${Math.max(0, Math.min(100, Math.round(v * 100)))}%`;
+  const pic = x => { const u = imgs.get(x.n) || (!brokenImg.has(x.n) && imgUrl(x)); return u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''; };
+  const best = f => own.reduce((m, x) => { const v = f(x); return v != null && (m == null || v > m.v) ? { x, v } : m; }, null);
+  const each = x => { const i = info(x.n), q = copiesOf(x); let m = null; for (const c of CONDS) if (q[c]) { const v = valueOne(i, c); if (v != null && (m == null || v > m)) m = v; } return m; };
+  const val = { new: 0, used: 0 }, cnt = { new: 0, used: 0 }; let pieces = 0, unpriced = 0;
+  for (const x of own) { const i = info(x.n), q = copiesOf(x); let any = false; for (const c of CONDS) if (q[c]) { const k = c === 'new' ? 'new' : 'used', v = valueOne(i, c); cnt[k] += q[c]; if (v != null) { val[k] += v * q[c]; any = true; } } if (!any) unpriced++; pieces += (Number(x.pieces) || 0) * copyCount(x); }
+  const figs = own.reduce((t, x) => t + copyCount(x) * (x.figN || 0), 0) + (sc ? 0 : CAT.figs.reduce((t, f) => t + copyCount(f), 0));
+  const total = val.new + val.used, split = total ? val.new / total : cnt.new / Math.max(1, cnt.new + cnt.used);
+  const by = new Map(); for (const x of own) { const k = fi.theme.value ? (x.sub || 'No subtheme') : x.brand === 'LEGO' ? x.theme || 'Unsorted' : x.brand; by.set(k, (by.get(k) || 0) + 1); }
+  const top = [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4);
+  // Closest to complete: the theme and subtheme pair (4 sets or more) with the biggest share owned, not finished yet.
+  const gr = new Map(); for (const x of CAT.sets) { if (!x.sub || !x.theme) continue; const k = `${x.brand}\u0000${x.theme}\u0000${x.sub}`; let g = gr.get(k); if (!g) gr.set(k, g = { x, t: 0, o: 0 }); g.t++; if (owned(x) && (!sc || inScope(x))) g.o++; }
+  const close = [...gr.values()].filter(g => g.t >= 4 && g.o && g.o < g.t).sort((a, b) => b.o / b.t - a.o / a.t || b.o - a.o)[0];
+  const rets = own.filter(x => retState(x) === 'R'), soon = own.filter(x => retState(x) === 'S').length;
+  const want = pool.filter(x => wanted(x) && !has(x)), wSoon = want.filter(x => retState(x) === 'S').length, deals = want.filter(x => dealOf(x)).length;
+  const day = [...todayIso()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7), dx = own.length ? own[day % own.length] : null;
+  const mv = best(each), bg = best(x => Number(x.pieces) || null);
+  const box = (id, body, href, cls = '', title) => { const t = title || WIDGETS.find(w => w[0] === id)[1]; return `<${href ? `a href="${esc(href)}"` : 'div'} class="wg ${cls}" data-wg="${id}"><span class="wg-k">${t}</span>${body}</${href ? 'a' : 'div'}>`; };
+  const big = (v, sub) => `<b class="wg-v">${v}</b><span class="wg-s">${sub}</span>`;
+  const setBox = (id, x, v, sub) => box(id, `<span class="wg-pic">${pic(x)}</span>${big(v, esc(sub))}`, setPage(x), 'wg-set');
+  const none = (id, t) => box(id, `<span class="wg-s">${t}</span>`);
+  const made = {
+    value: () => box('value', `${big(money(total), unpriced ? `${n(unpriced)} without a price yet` : 'At today’s prices')}<span class="wg-split"><i style="width:${pct(split)}"></i></span><span class="wg-s wg-leg"><span>New <b>${total ? money(val.new) : n(cnt.new)}</b></span><span>Used <b>${total ? money(val.used) : n(cnt.used)}</b></span></span>`),
+    count: () => box('count', `${big(n(own.length), `set${own.length === 1 ? '' : 's'}`)}<span class="wg-s wg-leg"><span><b>${n(figs)}</b> minifigures</span><span><b>${n(pieces)}</b> pieces</span></span>`, '/collection'),
+    themes: () => top.length ? box('themes', `<span class="wg-bars">${top.map(([k, v]) => `<span><em>${esc(k)}</em><b>${n(v)}</b><i style="width:${pct(v / top[0][1])}"></i></span>`).join('')}</span>`, '#insights', '', fi.theme.value ? 'Top subthemes' : '') : none('themes', 'Add some sets to see your themes.'),
+    // With a filter on, this one is about that range: how many are left and what they'd cost.
+    close: () => sc && pool.length ? (() => { const left = pool.filter(x => !owned(x)), sum = c => left.reduce((t, x) => t + (valueOne(info(x.n), c) || 0), 0), u = sum('used'), w = sum('new'); return box('close', `${big(`${n(own.length)} of ${n(pool.length)}`, left.length ? `${n(left.length)} to go` : 'Complete')}<span class="wg-split one"><i style="width:${pct(own.length / pool.length)}"></i></span><span class="wg-s wg-leg">${left.length ? (u || w ? `<span>Used <b>${money(u)}</b></span><span>New <b>${money(w)}</b></span>` : '<span>No prices for the rest yet</span>') : '<span>You own them all</span>'}</span>`, '', '', 'To complete'); })() : close ? box('close', `${big(`${close.o} of ${close.t}`, `${esc(close.x.sub)} · ${esc(close.x.theme)}`)}<span class="wg-split one"><i style="width:${pct(close.o / close.t)}"></i></span><span class="wg-s">${close.t - close.o} to go</span>`) : none('close', 'Own a few sets from one subtheme to see it here.'),
+    top: () => mv ? setBox('top', mv.x, money(mv.v), mv.x.name) : none('top', 'No prices for your sets yet.'),
+    big: () => bg ? setBox('big', bg.x, `${n(bg.v)} pcs`, bg.x.name) : none('big', 'No sets yet.'),
+    ret: () => box('ret', `${big(n(rets.length), `of ${n(own.length)} set${own.length === 1 ? '' : 's'}`)}<span class="wg-split one"><i style="width:${pct(rets.length / Math.max(1, own.length))}"></i></span><span class="wg-s${soon ? ' soon' : ''}">${soon ? `${n(soon)} retiring soon` : 'None retiring soon'}</span>`),
+    want: () => box('want', `${big(n(want.length), `set${want.length === 1 ? '' : 's'} on your list`)}<span class="wg-s wg-leg"><span class="${wSoon ? 'soon' : ''}"><b>${n(wSoon)}</b> retiring soon</span><span><b>${n(deals)}</b> on special</span></span>`, '/wanted'),
+    day: () => dx ? setBox('day', dx, esc(dx.name), `${shownNum(dx)}${dx.year ? ` · ${dx.year}` : ''}`) : none('day', 'A set from your collection, a new one each day.'),
+  };
+  el.innerHTML = `<div class="wgs">${WIDGETS.filter(([id]) => !off.has(id)).map(([id]) => made[id]()).join('') || '<p class="muted">Every widget is off. Pick some under Customise.</p>'}</div>
+    <div class="wg-foot"><button type="button" class="linkbtn" data-wgedit aria-expanded="${dashEdit}">${dashEdit ? 'Done' : 'Customise'}</button>${dashEdit ? `<div class="wg-opts">${WIDGETS.map(([id, t]) => `<label><input type="checkbox" class="chk" data-wgon="${id}" ${off.has(id) ? '' : 'checked'}> ${t}</label>`).join('')}</div>` : ''}</div>`;
 }
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-wgedit]')) { dashEdit = !dashEdit; renderDash(); return; }
+  const t = e.target.closest('a.wg[href="#insights"]'); if (t) { e.preventDefault(); document.querySelector('.rtabs [data-rt="insights"]').click(); }
+});
+document.addEventListener('change', e => { const id = e.target.dataset?.wgon; if (!id) return; const off = dashOff(); if (e.target.checked) off.delete(id); else off.add(id); lsSet('bc-widgets', [...off]); renderDash(); document.querySelector(`[data-wgon="${id}"]`)?.focus(); track('dashboard_widget', { widget: id, on: e.target.checked }); });
 function paintIns() { const open = !!prefs.insOpen; $('insBody').hidden = !open; $('insToggle').setAttribute('aria-expanded', open); }
 $('insToggle').onclick = () => { prefs.insOpen = !prefs.insOpen; savePrefs(); paintIns(); if (prefs.insOpen) track('open_insights'); };
 paintIns();
@@ -4038,7 +4074,7 @@ async function fsOpen(n) {
   const x = findItem(n); if (!x) return;
   const ids = fsShops(x);
   $('fsItem').innerHTML = `<b>${esc(x.name)}</b><span>${esc([x.brand, shownNum(x), x.year].filter(Boolean).join(' · '))}</span>`;
-  $('fsList').innerHTML = '<p class="fine" style="text-align:center"><img src="/loader.svg" width="40" height="40" alt="Loading" style="display:block;margin:0 auto 6px"></p>';
+  $('fsList').innerHTML = '<p class="fine" style="text-align:center"><img src="/loader.svg?2" width="40" height="40" alt="Loading" style="display:block;margin:0 auto 6px"></p>';
   if (!fsDlg.open) fsDlg.showModal();
   track('fs_open', { item_type: x.k === 's' ? 'set' : 'minifig', lists: ids.length });
   const COND_W = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };

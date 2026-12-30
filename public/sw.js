@@ -2,9 +2,9 @@
    - Pages, scripts and data: always fetched fresh from the network first (so new releases show straight away);
      the last good copy is kept and used only when there's no connection.
    - Sign-in, the database and Sync Prices are never cached (Firebase keeps its own offline copy of your collection). */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const PAGES = `bc-pages-${VERSION}`;
-const SHELL = ['/', '/collection', '/config.js', '/backend-firebase.js', '/analytics.js', '/ads.js', '/pwa.js', '/catalog.json', '/favicon.svg', '/loader.svg', '/icon-192.png'];
+const SHELL = ['/', '/collection', '/config.js', '/backend-firebase.js', '/analytics.js', '/ads.js', '/pwa.js', '/catalog.json', '/favicon.svg', '/loader.svg?2', '/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(PAGES).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
