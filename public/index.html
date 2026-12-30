@@ -1080,7 +1080,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
     </div>
     <ol class="steps">
       <li><b>Pick a brand or theme</b><span>Open Filters, browse Bricks, or search by name, set number, subtheme or tag.</span></li>
-      <li><b>Tick what you own</b><span>Tick New or Used on a set, or the box beside it in the list, to add it to your collection. Tap its condition to set new, used or incomplete and how many copies.</span></li>
+      <li><b>Tick what you own</b><span>Tick New or Used on a set to add it to your collection. Tap its condition to set new, used or incomplete and how many copies.</span></li>
       <li><b>Star what you want</b><span>Starred sets go on your Wanted list with prices and Buy buttons. Export any list as a spreadsheet.</span></li>
     </ol>
     <div class="welcome-foot"><span class="hint">Open Timeline to see sets from your favourite films and shows in story order. Selling? Reports shows what your collection is worth and keeps your sale or trade list. Already tracking your sets somewhere else? <button class="linkbtn" type="button" data-import>Import them</button>.</span><button class="btn primary" type="button" id="gotIt">Got it</button></div>
@@ -1098,7 +1098,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
     <button class="sellopen" id="insToggle" aria-expanded="false" aria-controls="insBody"><span class="sellq"><span class="selltl"><b id="insTitle">Collection insights</b><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span> <span class="muted">Your sets by theme and brand</span></span><span class="sellpeek" id="insPeek"></span></button>
     <div class="insbody" id="insBody" hidden>
       <div class="inshead"><div class="insnav"><button type="button" class="btn mini insback" id="insBack" hidden></button><p id="insIntro">Inner ring: brands. Outer ring: themes. Tap a theme to show its sets.</p></div><div class="sellmode insc" role="group" aria-label="Condition"><button type="button" data-insc="all" aria-pressed="true">All</button><button type="button" data-insc="new" aria-pressed="false">New</button><button type="button" data-insc="used" aria-pressed="false">Used</button></div><div class="sellmode insm" role="group" aria-label="Measure by"><button type="button" data-insm="sets" aria-pressed="true">Sets</button><button type="button" data-insm="value" aria-pressed="false">Value</button><button type="button" data-insm="pieces" aria-pressed="false">Pieces</button></div><button type="button" class="btn mini insshare" id="insShare" title="Make a picture of your collection to share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button></div>
-      <div class="insgrid" id="insGrid"><div class="insdonut" id="insDonut"></div><ul class="insleg" id="insLeg"></ul></div>
+      <div class="insgrid" id="insGrid"><div class="wg inscard"><span class="wg-k" id="insK1">By theme</span><div class="insdonut" id="insDonut"></div></div><div class="wg inscard"><span class="wg-k">Breakdown</span><ul class="insleg" id="insLeg"></ul></div></div>
       <p class="insempty" id="insEmpty" hidden></p>
     </div>
   </section>
@@ -1211,7 +1211,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
       </table>
     </div>
     <div class="empty" id="empty"><img src="/loader.svg?3" width="56" height="56" alt="Loading"></div>
-    <div class="foot" id="foot" hidden><span class="footleft"><span id="footCount"></span><span class="savemode" id="saveMode" hidden></span><button class="linkbtn" id="unselAll" hidden>Unmark all</button></span><span class="morebtns"><button class="btn" id="more">Show 50 more</button><button class="btn" id="moreAll" hidden>Show all</button></span><span id="footHint"><span class="pk-d">Click a set to open its page</span><span class="pk-m">Tap a set to open its page</span></span></div>
+    <div class="foot" id="foot" hidden><span class="footleft"><span id="footCount"></span><span class="savemode" id="saveMode" hidden></span><button class="linkbtn" id="markAll" hidden>Mark all</button><button class="linkbtn" id="unselAll" hidden>Unmark all</button></span><span class="morebtns"><button class="btn" id="more">Show 50 more</button><button class="btn" id="moreAll" hidden>Show all</button></span><span id="footHint"><span class="pk-d">Click a set to open its page</span><span class="pk-m">Tap a set to open its page</span></span></div>
   </section>
 </main>
 <aside class="bc-ad" hidden aria-label="Advertisement" style="max-width:760px;margin:32px auto 8px;padding:0 16px;text-align:center">
@@ -2163,6 +2163,9 @@ document.addEventListener('click', e => { const a = e.target.closest('.arrowwrap
 $('themeStrip').addEventListener('mousedown', e => { if (e.target.closest('.ttile')) e.preventDefault(); }); // no focus-scroll on click
 // The New and Used boxes: copies under each (Used covers incomplete copies too).
 const underBox = (x, c) => { const q = copiesOf(x); return c === 'new' ? q.new : q.used + q['used-inc']; };
+// New and Used boxes for a table row. A minifigure that came with a set shows that set's condition, greyed out.
+const ownBoxes = x => { const fs = fromSet(x), q = fs ? setCopiesOf(x) : null, on = c => fs ? (c === 'new' ? q.new : q.used + q['used-inc']) > 0 : underBox(x, c) > 0;
+  return ['new', 'used'].map(c => `<label class="ob"><input type="checkbox" class="chk" data-owncond="${esc(x.n)}" data-c="${c}" ${on(c) ? 'checked' : ''} ${fs ? 'disabled title="Comes with a set you own"' : ''} aria-label="I own ${esc(x.name)}, ${c}"><span>${c === 'new' ? 'New' : 'Used'}</span></label>`).join(''); };
 function popularHtml() {
   if (!popCache) { const want = new Set(POPULAR); popCache = CAT.sets.filter(x => want.has(x.n)).sort((a, b) => POPULAR.indexOf(a.n) - POPULAR.indexOf(b.n)); }
   if (!popCache.length) return '';
@@ -2432,7 +2435,7 @@ const dealBadge = x => { const d = dealOf(x); if (!d) return ''; const off = d.w
 const tagsOpen = new Set(); // rows where you've asked to see every tag
 /* ---------- render ---------- */
 const COLS = () => [
-  { label: '<input type="checkbox" class="chk" id="selAll" aria-label="Mark everything in view as owned">' }, { label: '<span class="sr">Image</span>' },
+  { label: '<span class="ownh"><span>New</span><span>Used</span></span>', cls: 'h-own' }, { label: '<span class="sr">Image</span>' },
   { key: 'name', label: kind === 'sets' ? 'Set name' : 'Minifigure' }, ...(WANT_PAGE ? [] : [{ key: 'cond', label: 'Condition', tip: 'N new, UC used complete, UI used incomplete, ST for sale or trade, each with how many copies. Click to change copies or mark some for sale or trade.' }]),
   { key: 'sub', label: 'Subtheme' },
   { key: 'n', label: kind === 'sets' ? 'Set #' : 'RB #', tip: kind === 'sets' ? 'Set number, with the year it came out and its piece count underneath (R retired, RS retiring soon). Sort by year or pieces with the Sort menu.' : 'Rebrickable number, with the year it first came out underneath. Sort by year with the Sort menu.' }, ...(kind === 'figs' ? [{ key: 'bl', label: 'BL #' }] : []),
@@ -2640,6 +2643,7 @@ function render() {
     sa.title = rows.length ? (sa.checked ? `Unmark all ${rows.length.toLocaleString()} in view` : `Mark all ${rows.length.toLocaleString()} in view as owned`) : '';
   }
   ownRows = rows;
+  { const m = $('markAll'), left = rows.filter(x => !has(x)).length; m.hidden = !isScoped || left < 2 || WANT_PAGE; m.textContent = `Mark all ${left.toLocaleString()} as owned`; }
   { const own = rows.filter(owned).length; const u = $('unselAll'); u.hidden = !own; u.textContent = own === 1 ? 'Unmark 1 owned' : `Unmark all ${own.toLocaleString()} owned`; u.title = own ? `Unmark the ${own.toLocaleString()} owned in view` : 'Nothing in view is marked as owned'; }
   const showRows = isScoped || hasIn.length || listView !== 'all';
   const page = showRows ? rows.slice(0, limit) : [];
@@ -2712,7 +2716,7 @@ function render() {
   $('subNames').innerHTML = [...new Set(CAT.sets.filter(s => !fi.theme.value || s.theme === fi.theme.value).map(s => s.sub).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">`).join('');
   $('rows').innerHTML = page.map(x => `
     <tr class="${owned(x) ? 'owned' : fromSet(x) ? 'fromset' : ''}${x.k === 's' && x.n === focus ? ' picked' : ''}"${x.k === 's' ? ` data-row="${esc(x.n)}"` : ''}>
-      <td class="c-own"><div class="ownc"><input type="checkbox" class="chk" data-own="${esc(x.n)}" ${has(x) ? 'checked' : ''} ${fromSet(x) ? 'disabled title="Comes with a set you own"' : ''} aria-label="I own ${esc(x.name)}">${has(x) ? '' : `<button class="star" data-want="${esc(x.n)}" aria-pressed="${wanted(x)}" title="${wanted(x) ? 'Remove from wanted' : 'Add to wanted'}" aria-label="${wanted(x) ? 'Remove' : 'Add'} ${esc(x.name)} ${wanted(x) ? 'from' : 'to'} wanted"><svg width="16" height="16" viewBox="0 0 24 24" fill="${wanted(x) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button>`}</div></td>
+      <td class="c-own"><div class="ownc">${ownBoxes(x)}${has(x) ? '' : `<button class="star" data-want="${esc(x.n)}" aria-pressed="${wanted(x)}" title="${wanted(x) ? 'Remove from wanted' : 'Add to wanted'}" aria-label="${wanted(x) ? 'Remove' : 'Add'} ${esc(x.name)} ${wanted(x) ? 'from' : 'to'} wanted"><svg width="16" height="16" viewBox="0 0 24 24" fill="${wanted(x) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button>`}</div></td>
       <td class="c-img">${thumb(x)}</td>
       <td class="nm c-nm">${x.k === 's' ? (setPage(x) ? `<a class="pick" href="${esc(setPage(x))}" title="Open the set page">${esc(x.name)}</a>` : `<button class="pick" data-focus="${esc(x.n)}" title="Select this set to see its minifigures" aria-pressed="${x.n === focus}">${esc(x.name)}</button>`) : esc(x.name)}${fsIdx ? fsBadge(x) : ''}${WANT_PAGE && x.k === 's' ? dealBadge(x) : ''}${x.k === 'm' && focus && x.qIn.get(focus) > 1 ? ` <b class="qin" title="${x.qIn.get(focus)} of this minifigure in the selected set">×${x.qIn.get(focus)}</b>` : ''}${x.k === 'm' && x.inSets ? `<small>In ${x.inSets} set${x.inSets > 1 ? 's' : ''}${x.firstSet ? ` · first ${esc(x.firstSet)}` : ''}</small>` : ''}</td>
       ${WANT_PAGE ? '' : `<td class="c-cond">${condCell(x)}</td>`}
@@ -2960,7 +2964,10 @@ document.addEventListener('change', e => {
   if (el.dataset?.soldp) { saveSoldPrice(el); return; }
   if (el.id === 'selAll') { bulkOwn(el.checked); return; }
   if (el.dataset?.cond) { setInfo(el.dataset.cond, { cond: el.value }); return; }
-  if (el.dataset?.owncond) { const n = el.dataset.owncond, c = el.dataset.c, q = copiesOf({ n }); if (!owned({ n })) change(n, { owned: true, cond: c }); else { q[c] = el.checked ? 1 : 0; if (c === 'used' && !el.checked) q['used-inc'] = 0; change(n, { qty: q }); } return; }
+  if (el.dataset?.owncond) { const n = el.dataset.owncond, c = el.dataset.c, q = copiesOf({ n });
+    if (!el.checked) { const k = c === 'new' ? q.new : q.used + q['used-inc'], sq = saleOf({ n }), onSale = c === 'new' ? sq.new : sq.used + sq['used-inc'];
+      if ((k > 1 || onSale) && !confirm(onSale ? `This is on your sale or trade list. Remove ${k > 1 ? `all ${k} ${c} copies` : 'it'} from your collection anyway?` : `Remove all ${k} ${c} copies from your collection?`)) { el.checked = true; return; } }
+    if (!owned({ n })) change(n, { owned: true, cond: c }); else { q[c] = el.checked ? 1 : 0; if (c === 'used' && !el.checked) q['used-inc'] = 0; change(n, { qty: q }); } return; }
   if (el.dataset?.own) { change(el.dataset.own, { owned: el.checked }); return; }
   if (Object.values(fi).includes(el)) { focus = null; if (el === fi.brand || el === fi.theme || el === fi.sub) leaveSale(); if (el === fi.brand) { fi.theme.value = ''; themeOptions(); subOptions(''); filmOptions(''); }
     if (el === fi.theme) { subOptions(''); filmOptions(''); tlFollowTheme(); } limit = PAGE; savePrefs(); render();
@@ -3292,6 +3299,7 @@ function bulkOwn(on) {
 }
 
 $('unselAll').onclick = () => bulkOwn(false);
+$('markAll').onclick = () => { const n = ownRows.filter(x => !has(x)).length; if (n < 20 || confirm(`Mark all ${n.toLocaleString()} in view as owned?`)) bulkOwn(true); };
 
 // The logo and BrickCollect go to Home (/), like on every other page.
 
@@ -3549,6 +3557,7 @@ function renderInsights() {
     return;
   }
   $('insGrid').hidden = false; $('insEmpty').hidden = true;
+  $('insK1').textContent = bySub ? fi.theme.value : 'By theme';
   // Donut
   const C = 110, A0 = -Math.PI / 2;
   let a = A0, svg = '';

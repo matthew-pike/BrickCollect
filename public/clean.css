@@ -197,3 +197,27 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 /* Timeline: cards and the line that joins them share one grey and one thickness */
 .tl-strip li::before{height:1px;top:20px;background:var(--line-2)}.tl-card:not(.on):not(:hover){border-color:var(--line-2)}.tl-card.none .tl-era{box-shadow:inset 0 0 0 1px var(--line-2)}
 .wo-back{display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:center;width:38px;height:38px;border:1px solid color-mix(in srgb,var(--accent) 42%,var(--panel));border-radius:7px;color:var(--accent)}.wo-back:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}.titlerow:has(.wo-back){flex-wrap:nowrap}
+/* Button sizes. Standard 38px, small 32px (table rows and .mini). One corner shape. */
+.btn:not(.acct):not(.price):not(.mini),.hhead a,.wo-back{box-sizing:border-box;min-height:38px!important;border-radius:8px!important;font-size:14px!important;font-weight:500;line-height:1.2;padding:6px 14px!important}
+.btn:not(.acct):not(.price):not(.mini):not([hidden]),.hhead a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pagehead .filtrow>.btn{height:38px;line-height:36px;padding:0 14px!important;align-items:baseline}.titlerow .filtbtn{height:38px}
+.btn.mini:not(.price){box-sizing:border-box;min-height:32px!important;border-radius:8px!important;font-size:12.5px!important;line-height:1.2;padding:4px 10px!important;display:inline-flex;align-items:center;justify-content:center}.btn.mini[hidden]{display:none!important}
+.wo-back{width:38px;height:38px;padding:0!important}.icon-btn.x{border-radius:8px}
+.btn.primary:not(.mini):not(.price){height:auto;min-width:0}
+/* Reports: Insights and Sell or trade use the Dashboard's cards */
+.reportpage .insgrid{grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:12px;align-items:stretch;margin-top:4px}.inscard .insdonut{margin:auto}.inscard .insleg{max-width:none;width:100%}
+.reportpage .sellgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:4px}
+.reportpage :is(.selltile,.selltotalbox){display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:3px;min-height:118px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:none;text-align:left}
+.reportpage :is(.selltile,.selltotalbox) dt{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-bottom:4px}.reportpage :is(.selltile,.selltotalbox) dd{margin:0;font-size:26px;font-weight:500;line-height:1.15;color:var(--fg);font-variant-numeric:tabular-nums}.reportpage .selltile small{font-size:13px;color:var(--muted)}
+.reportpage .selltotalbox{border-color:var(--accent)}.reportpage .selltotalbox :is(dt,dd){color:var(--accent)}
+.reportpage :is(.sellmode,.pctchip){border-radius:8px}
+@media (max-width:1000px){.reportpage .sellgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.reportpage .insgrid{grid-template-columns:1fr;gap:8px}.reportpage .sellgrid{gap:8px}.reportpage :is(.selltile,.selltotalbox){min-height:100px;padding:11px 12px}.reportpage :is(.selltile,.selltotalbox) dd{font-size:21px}}
+/* Filters and Clear: words centred in the button and on the same text line as the title */
+.btn.filtbtn.filtbtn.filtbtn.filtbtn,.pagehead .filtrow>.btn.btn.btn.btn{align-items:baseline!important;align-self:baseline!important;height:38px!important;line-height:36px!important;padding:0 14px!important}.btn.filtbtn>*,.pagehead .filtrow>.btn>*{line-height:inherit}.btn.filtbtn>svg,.pagehead .filtrow>.btn>svg{align-self:center}
+#cartBtn{height:38px}.tools .inp,.tools select,.tools .views,.tools .pill{height:38px;border-radius:8px}
+.reportpage .selltotalbox{grid-column:auto!important}.reportpage #insbox .btn.mini{min-height:38px!important;font-size:14px!important;padding:6px 14px!important}
+/* Tables: New and Used boxes in every row */
+.ownh{display:inline-flex}.ownh span,.ob{display:inline-flex;justify-content:center;width:38px}.ownc{gap:0}.ob{cursor:pointer;padding:6px 0}.ob span{display:none}.ownc .star{margin-left:4px}
+@media (max-width:760px){.ownc .ob{flex-direction:column;align-items:center;gap:2px;width:44px;padding:0}.ob span{display:block;font-size:11px;line-height:1.2;color:var(--muted)}.ob:has(:checked) span{color:var(--accent);font-weight:500}.ownc .star{margin:0}#rows .c-own .ownc{align-items:center;gap:8px}}
+.footleft{gap:14px}
