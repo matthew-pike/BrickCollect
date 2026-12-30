@@ -26,6 +26,7 @@
   const curTheme = () => { const d = document.documentElement, a = d.getAttribute('data-theme'); return a === 'light' && d.dataset.shade === 'mid' ? 'midlight' : a || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); };
   const paintTheme = () => { const t = curTheme(), nx = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length], b = $('themeBtn'); if (!b) return; $('themeIcon').innerHTML = ICON[t]; b.title = `${NAME[t]} mode · click for ${NAME[nx]}`; b.setAttribute('aria-label', `Theme: ${NAME[t]}. Switch to ${NAME[nx]}`); };
   if ($('themeBtn')) $('themeBtn').onclick = () => { const t = THEMES[(THEMES.indexOf(curTheme()) + 1) % THEMES.length]; setTheme(t); setPref('theme', t); paintTheme(); track('theme_mode', { mode: t }); };
+  document.querySelectorAll('.topnav a').forEach(a => { const h = a.getAttribute('href'), p = location.pathname.replace(/\.html$/, ''); if (p === h || (h === '/sets' && /^\/(set|theme|brand)\//.test(p)) || (h === '/blog' && p.startsWith('/blog/'))) a.setAttribute('aria-current', 'page'); });
   if ($('collBtn')) $('collBtn').onclick = () => track('header_collection');
   if ($('wantBtn')) $('wantBtn').onclick = () => track('header_wanted');
   paintTheme();

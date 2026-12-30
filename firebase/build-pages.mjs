@@ -41,7 +41,7 @@ const BUY = cfg.buyLinks || {};
 const FB_KEY = cfg.firebase ? `${cfg.firebase.projectId}|${cfg.firebase.apiKey}` : '';
 // The shared style and script get a version from their content, so browsers never use an old copy after a release.
 const ver = f => createHash('sha1').update(readFileSync(new URL(f, PUB))).digest('hex').slice(0, 10);
-const CSS_V = ver('pages.css'), JS_V = ver('pages.js');
+const CSS_V = ver('pages.css'), JS_V = ver('pages.js'), CLEAN = `<link rel="stylesheet" href="/clean.css?v=${ver('clean.css')}">`;
 // The app's logo, taken from index.html so the pages keep matching it.
 const MARK = (readFileSync(new URL('index.html', PUB), 'utf8').match(/class="brandmark[^>]*>(<svg[\s\S]*?<\/svg>)<\/a>/) || [])[1] || '';
 if (!MARK) throw new Error('Logo not found in index.html; update build-pages.mjs');
@@ -62,11 +62,11 @@ const FOOTER = (() => {
 const CURS = ['AUD', 'USD', 'EUR', 'GBP', 'CAD', 'NZD', 'JPY', 'CHF'];
 const HEADER = `<header class="top"><div class="wrap">
 <div class="brand"><a href="/" class="brandmark" aria-hidden="true" tabindex="-1">${MARK}</a><div><p class="bname"><a href="/">BrickCollect</a> <span class="beta">BETA</span></p><p class="tagline">Collect. Track. Value. Export. In one place.</p></div></div>
+<nav class="topnav" aria-label="Main"><a href="/collection">My collection</a><a href="/wanted">Wanted list</a><a href="/reports">Reports</a><a href="/sets">All sets</a><a href="/deals">Deals</a><a href="/market">Market</a><a href="/blog">Blog</a></nav>
 <form class="search" action="/collection" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search name, set #, subtheme or tag…" autocomplete="off" aria-label="Search by set name, number, subtheme or tag"></form>
 <div class="top-actions">
 <a class="icon-btn" id="collBtn" href="/collection" title="My collection" aria-label="My collection"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="1.5"/><rect x="6" y="5.5" width="4.5" height="3.5" rx=".8"/><rect x="13.5" y="5.5" width="4.5" height="3.5" rx=".8"/></svg></a><a class="icon-btn" id="wantBtn" href="/wanted" title="Wanted list" aria-label="Wanted list"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></a>
 <a class="icon-btn" id="mktBtn" href="/market" title="BrickCollect Market" aria-label="BrickCollect Market"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-4h4v4"/></svg></a><a class="icon-btn" id="storeBtn" href="/selling" title="My store" aria-label="My store" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></a><a class="icon-btn rq-btn" id="reqBtn" href="/orders" title="Orders" aria-label="Orders" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="rq-n" id="reqN" hidden></span></a>
-<button class="icon-btn" id="themeBtn" type="button" title="Switch between dark, mid and light" aria-label="Switch theme"><svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
 <a class="btn acct" id="acctBtn" href="#signin" title="Sign in to save your collection to a free account">Sign in</a>
 <details class="hmenu"><summary class="icon-btn" title="Menu" aria-label="Menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
 <nav aria-label="Menu">${MENU.replace('<select id="curSel" class="cur" aria-label="Currency" title="Currency"></select>', `<select id="curSel" class="cur" aria-label="Currency" title="Currency">${CURS.map(c => `<option>${c}</option>`).join('')}</select>`)}</nav></details>
@@ -183,6 +183,7 @@ ${robots ? `<meta name="robots" content="${robots}">\n` : ''}<link rel="canonica
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
 ${head}<link rel="stylesheet" href="/pages.css?v=${CSS_V}">
+${CLEAN}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
@@ -510,6 +511,8 @@ const dealsPeek = where => `<section class="hsec dealspeek" id="dealsPeek" data-
 {
   const app = new URL('index.html', OUT);
   let a = readFileSync(app, 'utf8');
+  if (!a.includes('<link rel="stylesheet" href="/clean.css">')) throw new Error('clean.css link not found in index.html; update build-pages.mjs');
+  a = a.replace('<link rel="stylesheet" href="/clean.css">', CLEAN);
   a = a.replace('<link rel="canonical" href="https://brickcollect.app/">', '<link rel="canonical" href="https://brickcollect.app/collection">')
        .replace('<meta property="og:url" content="https://brickcollect.app/">', '<meta property="og:url" content="https://brickcollect.app/collection">');
   writeFileSync(new URL('collection.html', OUT), a);
@@ -668,6 +671,7 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
        .replace('main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}', 'main{max-width:1320px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}\n.crumbs{margin:0 0 16px;font-size:13px;color:var(--muted)}.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--accent)}.crumbs .sep{margin:0 6px;color:var(--faint)}\n.adm-h1{font-size:30px;font-weight:500;margin:0 0 16px;line-height:1.2}')
        .replace('<main>', '<main>\n  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span>Admin</span></nav>\n  <h1 class="adm-h1">Admin</h1>')
        .replace('</main>', `</main>\n<div class="wrap">${FOOTER}</div>`)
+       .replace('</head>', `${CLEAN}\n</head>`)
        .replace('</body>', `<script src="/pages.js?v=${JS_V}"></script>\n</body>`);
   writeFileSync(f, a);
 }
@@ -687,6 +691,7 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
        .replace('<style>', `<link rel="stylesheet" href="/chrome.css?v=${CHROME_V}">\n<style>`)
        .replace(/^header\.top[^\n]*\n/gm, '').replace(/^\.brand[^\n]*\n/gm, '').replace(/^\.top \.cta[^\n]*\n/gm, '')
        .replace('.wrap{max-width:1180px;margin:0 auto;padding:0 20px}', '.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}\n.report{margin:24px 0 0;font-size:13px}')
+       .replace('</head>', `${CLEAN}\n</head>`)
        .replace('</body>', `<script src="/pages.js?v=${JS_V}"></script>\n</body>`);
   writeFileSync(f, a);
 }
