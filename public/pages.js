@@ -4,7 +4,6 @@
    so it's there when My collection opens; signed-in collectors (and anyone past the 10 free items) go to My collection instead. */
 (() => {
   const $ = id => document.getElementById(id);
-  (() => { const d = new Date(), m = d.getMonth(), n = d.getDate(); if ((m === 11) || (m === 0 && n <= 6)) document.documentElement.classList.add('xmas'); })();
   try { if (localStorage.getItem('bc-store') === '1') document.getElementById('storeBtn').hidden = false; } catch { /* ignore */ }
   // Orders bell: shown when signed in; the red count is the number of new requests My collection or Orders last saw.
   try {
