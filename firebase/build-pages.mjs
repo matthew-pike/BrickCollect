@@ -431,7 +431,7 @@ for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Col
 /* ---------- directory ---------- */
 // Each tile shows a faded picture on the right: the biggest set with a picture.
 const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
-const tile = (path, name, n, pic = '') => `<a class="tile" href="${esc(path)}">${pic ? `<img class="tp" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="cn">${esc(name)}</span><span class="cm">${fmt(n)} set${n === 1 ? '' : 's'}</span></a>`;
+const tile = (path, name, n, pic = '') => `<a class="tile" href="${esc(path)}">${pic ? `<img class="tp" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="cn">${esc(name)}</span><span class="cm">${fmt(n)}</span></a>`;
 // LEGO themes A–Z, one group per letter. The Filters panel jumps to a theme or brand.
 function azThemes() {
   const groups = new Map();
@@ -547,7 +547,7 @@ const thisYear = now.getFullYear();
 const retiring = sets.filter(x => (retState(x) || {}).s === 'S').sort((a, b) => (Date.parse((shared.get(a.n) || {}).exit || '9999') - Date.parse((shared.get(b.n) || {}).exit || '9999')) || (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
 const newest = sets.filter(x => x.brand === 'LEGO' && x.year >= thisYear).sort((a, b) => (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
 const themeTile = t => { const pic = byN.get(t.pic) || t.list.slice().sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return `<a class="ttile" href="${esc(themePath(t.theme))}">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">${esc(t.label)}</span><span class="cm">${fmt(t.list.length)} set${t.list.length === 1 ? '' : 's'}</span></a>`; };
-const brandTile = ([b, l]) => { const pic = l.find(x => x.img); return `<a class="ttile" href="${esc(brandPath(b))}">${pic ? `<img src="${esc(pic.img)}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">${esc(b)}</span><span class="cm">${fmt(l.length)} set${l.length === 1 ? '' : 's'}</span></a>`; };
+const brandTile = ([b, l]) => { const pic = l.find(x => x.img); return `<a class="ttile" href="${esc(brandPath(b))}">${pic ? `<img src="${esc(pic.img)}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">${esc(b)}</span><span class="cm">${fmt(l.length)}</span></a>`; };
 const section = (title, more, list) => list.length ? `<section class="hsec"><div class="hhead"><h2>${title}</h2>${more || ''}</div><div class="tcards">${list.map(tcard).join('')}</div></section>` : '';
 const REDIRECT = `<script>/* Collectors who already have sets (or are signed in) go straight to My collection, and old links like /?set=… keep working. Coming from another BrickCollect page (Home in the menu) stays here. */
 (()=>{try{const qs=new URLSearchParams(location.search),r=document.referrer,same=!!r&&new URL(r).origin===location.origin;
@@ -560,7 +560,7 @@ write('./index.html', shell({
   desc: `Track your LEGO collection free: select “I own it” to add sets to your collection, see pieces, minifigures and what it's worth, keep a Wanted list and see what's retiring soon. ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''}.`,
   h1: '', crumbs: [],
   body: `<div class="titlerow bricks-head home-head"><h1>BrickCollect</h1>${brickTotals}${filtBtn()}</div>${brickPanel}
-<section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)} sets</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
+<section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)}</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
 ${section('Popular sets', `<a href="/collection" data-cta="more_popular">Find more in My collection${ARR}</a>`, popular)}
 ${dealsPeek('home')}
 ${section('Retiring soon', `<a href="/collection?ret=S" data-cta="more_retiring">All retiring soon${ARR}</a>`, retiring)}
@@ -611,7 +611,7 @@ ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(
 write('./deals.html', shell({ path: '/deals', title: 'LEGO deals: sets on special now in Australia, US, UK, Canada and Europe | BrickCollect', h1: '', crumbs: [['Deals', '/deals']],
   desc: 'LEGO and brick sets on special right now at stores in Australia, the US, the UK, Canada and Europe: the special price, the usual price, how much you save and until when.',
   body: `<section class="hero ab-hero slim-hero"><div class="titlerow"><h1>Deals</h1>${filtBtn()}</div><p class="lead">LEGO and brick sets on special right now. Stores can change prices or sell out, so check the store’s page before you buy.</p></section>${filtPanel('Filter deals by country', '')}
-<div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait" style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px">Loading the specials…</p></div>
+<div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait" style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></p></div>
 <p class="fine">Spotted a special we missed? Tell us on <a href="https://instagram.com/brickcollect.app" target="_blank" rel="noopener">Instagram</a>.</p>` }));
 
 /* ---------- BrickCollect Market (/market): every store with items for sale, in the site's layout ----------
@@ -705,7 +705,7 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
 /* ---------- signed-in pages: /selling (your sale or trade list) and /account ---------- */
 const FB = ['app', 'auth', 'firestore'].map(m => `<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-${m}-compat.js"></script>`).join('\n') + '\n<script src="/config.js"></script>\n<script src="/backend-firebase.js"></script>\n';
 const userPage = (path, title, h1, crumb, body, script, cls = '') => write(`.${path}.html`, shell({ path, title, desc: '', h1, crumbs: Array.isArray(crumb) ? crumb : [[crumb, path]], robots: 'noindex', notice: false, head: FB,
-  body: `<div class="prose${cls ? ' ' + cls : ''}" id="pg"><section class="box" id="pgWait"><p style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px">Loading…</p></section>${body}</div>\n<script>\n(async () => {\n  const $ = id => document.getElementById(id);\n  const show = id => { document.querySelectorAll('#pg > .box').forEach(b => { b.hidden = !b.matches(id); }); };\n  const BC = window.BC || {}; const uid = BC.user ? await BC.user.id() : null;\n  if (!uid) { if (location.hash === '#delete') history.replaceState(null, '', location.pathname + location.search); show('.out'); return; }\n${script}\n})();\n</script>` }));
+  body: `<div class="prose${cls ? ' ' + cls : ''}" id="pg"><section class="box" id="pgWait"><p style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></p></section>${body}</div>\n<script>\n(async () => {\n  const $ = id => document.getElementById(id);\n  const show = id => { document.querySelectorAll('#pg > .box').forEach(b => { b.hidden = !b.matches(id); }); };\n  const BC = window.BC || {}; const uid = BC.user ? await BC.user.id() : null;\n  if (!uid) { if (location.hash === '#delete') history.replaceState(null, '', location.pathname + location.search); show('.out'); return; }\n${script}\n})();\n</script>` }));
 
 userPage('/selling', 'My store · BrickCollect', 'My store', 'My store',
   `<section class="box out" hidden><h2>Sign in to see your sale or trade list</h2><p>Your sale or trade list is the page buyers see when you share it: everything you’re letting go, with pictures, condition and prices, from any brand.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
@@ -756,7 +756,7 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', [['BrickCollect Market',
 </style>
 <section class="box out" hidden><h2>Sign in to see your orders</h2><p>Requests from buyers on your store and BrickCollect Market show up here, with a status you can update as you go.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
 <section class="box list" hidden><div class="otop"><p>Requests from buyers. Click a heading to sort, use its funnel to filter, and change the status as the order goes along. <b>Email</b> writes a message that fits each step.</p><span class="ow" id="oCount"></span></div>
-<div class="otbl-w"><table class="otbl"><thead id="oHead"></thead><tbody id="oBody"><tr><td colspan="8" class="oempty" style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="" style="display:block;margin:0 auto 10px">Loading…</td></tr></tbody></table></div></section>`,
+<div class="otbl-w"><table class="otbl"><thead id="oHead"></thead><tbody id="oBody"><tr><td colspan="8" class="oempty" style="text-align:center"><img src="/loader.svg" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></td></tr></tbody></table></div></section>`,
   `  window.BCuid = uid; show('.list');
   const sc = document.createElement('script'); sc.src = '/orders.js'; document.body.append(sc);
   // Breadcrumb: the seller's store name, linking to their store page.
