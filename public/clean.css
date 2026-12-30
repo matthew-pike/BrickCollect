@@ -104,3 +104,5 @@ main.wrap>h1:first-child{margin-top:26px}
 .foot-site .fine,.foot-site .fine b{color:var(--muted)!important}.savemode.local{color:var(--muted)!important;border-color:var(--line-2)!important}
 .deals+.fine{margin-top:14px}#filtMore{margin-left:-4px}.top .btn.acct:not(.in){color:var(--fg)}
 .welcome{background:var(--panel)!important;border-color:var(--line-2)!important}.welcome h2{color:var(--fg)!important}
+/* Home: the same title row as every other page */
+.home-head+.hsec{margin-top:18px}

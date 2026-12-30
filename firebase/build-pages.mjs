@@ -556,7 +556,7 @@ write('./index.html', shell({
   title: 'BrickCollect: the free collection tracker for LEGO and other brick brands',
   desc: `Track your LEGO collection free: select “I own it” to add sets to your collection, see pieces, minifigures and what it's worth, keep a Wanted list and see what's retiring soon. ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''}.`,
   h1: '', crumbs: [],
-  body: `<section class="hero ab-hero home-hero"><div><h1>Track all brick brands with BrickCollect</h1></div></section>
+  body: `<div class="titlerow bricks-head home-head"><h1>Track all brick brands with BrickCollect</h1><p class="totals"><b>${fmt(sets.length)}</b> sets · <b>${brands.size + 1}</b> brand${brands.size ? 's' : ''}</p></div>
 <section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)} sets</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
 ${section('Popular sets', `<a href="/collection" data-cta="more_popular">Find more in My collection${ARR}</a>`, popular)}
 ${dealsPeek('home')}
