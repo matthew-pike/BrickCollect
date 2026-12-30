@@ -571,19 +571,29 @@
   /* set page: tick or star each minifigure here, without leaving the page. Signed in, only that minifigure's entry in
      your collection is written (in a transaction, so nothing else changes); otherwise it's kept in this browser, up to
      the free items, the same as My collection. Minifigures of a set you own already count as yours. */
+  // Copies you own as { new, used, 'used-inc' }, read the same way as My collection. The Used box covers incomplete copies too.
+  const CS = ['new', 'used', 'used-inc'];
+  const copies = v => {
+    const o = { new: 0, used: 0, 'used-inc': 0 }; if (!v.owned) return o;
+    if (v.qty && typeof v.qty === 'object') { for (const c of CS) o[c] = Math.max(0, Number(v.qty[c]) || 0); if (o.new + o.used + o['used-inc']) return o; }
+    o[CS.includes(v.cond) ? v.cond : 'used'] = 1; return o;
+  };
+  const under = (o, c) => c === 'new' ? Number(o.new) || 0 : (Number(o.used) || 0) + (Number(o['used-inc']) || 0);
+  // Set how many copies you own under one box (New or Used); the other box is left alone.
+  const setCopies = (c, k) => me => {
+    const q = copies(me); q[c] = k; if (c === 'used' && !k) q['used-inc'] = 0;
+    const total = q.new + q.used + q['used-inc'];
+    if (!total) { for (const f of ['owned', 'cond', 'qty', 'sale', 'saleInfo']) delete me[f]; return me; }
+    me.owned = true; delete me.wanted; me.cond = CS.find(x => q[x]); delete me.qty;
+    if (total > 1) me.qty = Object.fromEntries(CS.filter(x => q[x]).map(x => [x, q[x]]));
+    return me;
+  };
   const figBar = $('figBar');
   if (figBar) {
     const setN = figBar.dataset.set, owns = [...document.querySelectorAll('[data-figown]')], msg = $('figMsg'), FREE_FIGS = 10;
     let items = null, ref = null, api = null, busy = false;
     const e0 = n => (items && items[n]) || {}, withSet = () => !!e0(setN).owned;
-    // Copies you own as { new, used, 'used-inc' }, read the same way as My collection. The Used box covers incomplete copies too.
-    const CS = ['new', 'used', 'used-inc'], figNs = [...new Set(owns.map(b => b.dataset.figown))];
-    const copies = v => {
-      const o = { new: 0, used: 0, 'used-inc': 0 }; if (!v.owned) return o;
-      if (v.qty && typeof v.qty === 'object') { for (const c of CS) o[c] = Math.max(0, Number(v.qty[c]) || 0); if (o.new + o.used + o['used-inc']) return o; }
-      o[CS.includes(v.cond) ? v.cond : 'used'] = 1; return o;
-    };
-    const under = (o, c) => c === 'new' ? Number(o.new) || 0 : (Number(o.used) || 0) + (Number(o['used-inc']) || 0);
+    const figNs = [...new Set(owns.map(b => b.dataset.figown))];
     const paintFigs = () => {
       const w = withSet(); let have = 0;
       owns.forEach(b => {
@@ -636,15 +646,6 @@
       busy = false; status();
       if (err) say('Couldn’t save that change. Try again.'); else if (ok) track(ev, { item_type: 'minifigure', from: 'set_page' });
     };
-    // Set how many copies you own under one box (New or Used); the other box is left alone.
-    const setCopies = (c, k) => me => {
-      const q = copies(me); q[c] = k; if (c === 'used' && !k) q['used-inc'] = 0;
-      const total = q.new + q.used + q['used-inc'];
-      if (!total) { for (const f of ['owned', 'cond', 'qty', 'sale', 'saleInfo']) delete me[f]; return me; }
-      me.owned = true; delete me.wanted; me.cond = CS.find(x => q[x]); delete me.qty;
-      if (total > 1) me.qty = Object.fromEntries(CS.filter(x => q[x]).map(x => [x, q[x]]));
-      return me;
-    };
     owns.forEach(b => b.addEventListener('change', () => {
       const n = b.dataset.figown, c = b.dataset.c, v = e0(n), k = under(copies(v), c);
       if (b.checked) { run({ [n]: setCopies(c, 1) }, 'set_ticked'); return; }
@@ -668,17 +669,18 @@
   const owned = () => Object.entries(col()).filter(([, v]) => v && v.owned);
   const bar = $('tickBar');
   const paint = () => {
-    const c = col(); boxes.forEach(b => { b.checked = !!(c[b.dataset.own] || {}).owned; b.closest('.tcard')?.classList.toggle('on', b.checked); });
+    const c = col(); boxes.forEach(b => { const me = c[b.dataset.own] || {}; b.checked = under(copies(me), b.dataset.c) > 0; b.closest('.tick').classList.toggle('on', b.checked); b.closest('.tcard')?.classList.toggle('on', !!me.owned); });
     const n = owned().length;
     if (bar) { bar.hidden = !n; $('tickN').textContent = `${n} set${n === 1 ? '' : 's'}`; }
   };
   boxes.forEach(b => b.addEventListener('change', () => {
-    const n = b.dataset.own;
-    // Signed in, or past the free items: tick it in My collection (it saves to your account / asks you to sign up).
-    if (acct || (b.checked && owned().length >= FREE)) { location.href = `/collection?set=${encodeURIComponent(n)}&add=own`; return; }
-    const c = col(), me = { ...(c[n] || {}) };
-    if (b.checked) { me.owned = true; me.wanted = false; delete me.wanted; if (!me.cond) me.cond = prefs().lastCond || 'used'; c[n] = me; track('set_ticked', { item_type: 'set', from: 'home' }); }
-    else { delete me.owned; delete me.cond; delete me.qty; if (Object.keys(me).length) c[n] = me; else delete c[n]; track('set_unticked', { item_type: 'set', from: 'home' }); }
+    const n = b.dataset.own, cond = b.dataset.c, c = col(), me = { ...(c[n] || {}) }, k = under(copies(me), cond);
+    // Signed in, or past the free items: add it in My collection (it saves to your account / asks you to sign up).
+    if (acct || (b.checked && !me.owned && owned().length >= FREE)) { location.href = `/collection?set=${encodeURIComponent(n)}&add=own&cond=${cond}`; return; }
+    if (!b.checked && k > 1 && !confirm(`Remove all ${k} ${cond} copies from your collection?`)) { paint(); return; }
+    const was = !!me.owned; setCopies(cond, b.checked ? 1 : 0)(me);
+    if (Object.keys(me).length) c[n] = me; else delete c[n];
+    if (was !== !!me.owned) track(me.owned ? 'set_ticked' : 'set_unticked', { item_type: 'set', from: 'home' });
     lsSet('bc-collection', c); paint();
   }));
   addEventListener('storage', paint);

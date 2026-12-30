@@ -516,7 +516,7 @@ body:has(#saveNudge) .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))
 .pop-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .pop-txt b{font-weight:500;font-size:13px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pop-txt small{font-size:11.5px;color:var(--faint);font-family:var(--font-mono)}
-.pop-own{grid-column:1 / -1;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-top:4px}
+.pop-owns{grid-column:1 / -1;display:flex;gap:18px}.pop-own{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-top:4px}
 @media (max-width:900px){.pop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.pop-grid{grid-template-columns:1fr}}
 /* ---------- Phones: each row becomes a compact card; slimmer sticky toolbar ---------- */
@@ -1051,7 +1051,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
     <nav class="topnav" aria-label="Main"><a href="/sets">Bricks</a><a href="/collection">My collection</a><a href="/wanted">Wanted</a><a href="/reports">Reports</a><a href="/timeline">Timeline</a><a href="/market">Market</a><a href="/blog">Blog</a></nav>
     <label class="search" for="q">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search name, set #, subtheme or tag…" autocomplete="off" aria-label="Search by set name, number, subtheme or tag" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qSugg">
+      <input id="q" type="search" title="Search" placeholder="Search name, set #, subtheme or tag…" autocomplete="off" aria-label="Search by set name, number, subtheme or tag" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qSugg">
       <ul class="sugg" id="qSugg" role="listbox" hidden></ul>
     </label>
     <div class="top-actions">
@@ -1080,7 +1080,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
     </div>
     <ol class="steps">
       <li><b>Pick a brand or theme</b><span>Open Filters, browse Bricks, or search by name, set number, subtheme or tag.</span></li>
-      <li><b>Select “I own it”</b><span>Select “I own it” (the box beside a set) to add it to your collection. Tap its condition to set new, used or incomplete and how many copies.</span></li>
+      <li><b>Tick what you own</b><span>Tick New or Used on a set, or the box beside it in the list, to add it to your collection. Tap its condition to set new, used or incomplete and how many copies.</span></li>
       <li><b>Star what you want</b><span>Starred sets go on your Wanted list with prices and Buy buttons. Export any list as a spreadsheet.</span></li>
     </ol>
     <div class="welcome-foot"><span class="hint">Open Timeline to see sets from your favourite films and shows in story order. Selling? Reports shows what your collection is worth and keeps your sale or trade list. Already tracking your sets somewhere else? <button class="linkbtn" type="button" data-import>Import them</button>.</span><button class="btn primary" type="button" id="gotIt">Got it</button></div>
@@ -1465,7 +1465,16 @@ if (REPORT_PAGE) {
   if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/collection">My collection</a><span class="sep">›</span><span>Reports</span></nav><h2 class="pg-h1">Reports</h2>';
   // The Minifigures / Sets switch comes first: with Filters, it decides what every report counts.
   const st = document.querySelector('.stats'), tabs = document.querySelector('.toolbar .tabs');
-  st.before(tabs);
+  // One report at a time: Overview (totals and highlights), Themes (the ring) and Sell or trade.
+  const row = document.createElement('div'); row.className = 'rtabs';
+  row.innerHTML = '<div class="tabs" role="tablist" aria-label="Reports">' + [['overview', 'Overview'], ['themes', 'Themes'], ['sell', 'Sell or trade']].map(([k, l]) => `<button class="tab" role="tab" data-rt="${k}">${l}</button>`).join('') + '</div>';
+  tabs.classList.add('rkind'); row.append(tabs); st.before(row); st.after($('insHi'));
+  row.addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { reportTab(b.dataset.rt); history.replaceState(null, '', location.pathname + location.search + (b.dataset.rt === 'overview' ? '' : '#' + b.dataset.rt)); track('report_tab', { tab: b.dataset.rt }); } });
+  reportTab({ '#themes': 'themes', '#sell': 'sell' }[location.hash] || 'overview');
+}
+function reportTab(k) {
+  document.body.dataset.rt = k;
+  document.querySelectorAll('[data-rt][role="tab"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rt === k)));
 }
 if (WANT_PAGE) {
   listView = 'wanted'; document.body.classList.add('wantpage'); sort = prefs.wantSort || { key: 'best', dir: 'asc' };
@@ -1941,6 +1950,8 @@ function copiesOf(x, entry) {
   if (me.qty && typeof me.qty === 'object') { for (const c of CONDS) out[c] = Math.max(0, Number(me.qty[c]) || 0); if (out.new + out.used + out['used-inc']) return out; }
   out[me.cond || 'used'] = 1; return out;
 }
+// Every single minifigure you own: the ones that come in your sets (each copy), plus the ones added on their own.
+const figsOwned = () => CAT.sets.reduce((t, s) => t + (owned(s) ? copyCount(s) * (s.figN || 0) : 0), 0) + CAT.figs.reduce((t, f) => t + copyCount(f), 0);
 const copyCount = x => { const q = copiesOf(x); return q.new + q.used + q['used-inc']; };
 // Copies you've marked for sale or trade, per condition.
 function saleOf(x) { const own = copiesOf(x), s = (mine.get(x.n) || {}).sale || {}, out = {}; for (const c of CONDS) out[c] = Math.min(own[c], Math.max(0, Number(s[c]) || 0)); return out; }
@@ -2049,11 +2060,11 @@ const NEW_TIPS = [
   { id: 'bestPrice', at: '2026-12-06T15:30:00+11:00', sel: '#rows .c-best .best', title: 'Best price', text: 'The cheapest way to get each set right now: a deal, the store price or BrickLink used or new, and how far under RRP it is. Sort by Cheapest first or Biggest saving.' },
   { id: 'gotIt', at: '2026-12-06T15:30:00+11:00', sel: '#rows .gotit', title: 'Got it?', text: 'Bought something on your list? Got it moves it to My collection in one click.' },
   { id: 'wantRet', at: '2026-12-06T15:30:00+11:00', sel: '[data-rettoggle]', title: 'Before they’re gone', text: 'Click the Retiring soon number, or Already retired, to see just those sets on your Wanted list.', phone: 'Tap the Retiring soon number, or Already retired, to see just those sets on your Wanted list.' },
-  { id: 'sold', at: '2026-11-21T09:00:00+11:00', sel: '#sellToggle', title: 'Keep what you sold', text: 'Marking copies Sold or traded now asks what you got for them. They’re kept in Reports, under Sell or trade → Sold, with a Sold price column and your total.' },
+  { id: 'sold', at: '2026-11-21T09:00:00+11:00', sel: '[data-rt="sell"]', title: 'Keep what you sold', text: 'Marking copies Sold or traded now asks what you got for them. They’re kept in Reports, under Sell or trade → Sold, with a Sold price column and your total.' },
   { id: 'myprice', at: '2026-11-13T12:00:00+11:00', sel: '#rows .c-my .myin', title: 'Your price, right in the list', text: 'Type a price in the Your price column to change it. It’s saved straight away and goes on your shared page and BrickLink upload.' },
   { id: 'menu', at: '2026-11-13T06:00:00+11:00', sel: '#hMenu summary', title: 'Everything in the menu', text: 'Your account, your sale or trade list, every set by theme, Getting started and What’s new are now in the ☰ menu, on every page.' },
   { id: 'unlisted', at: '2026-11-11T07:30:00+11:00', sel: '#shareOpen2', title: 'Listed or unlisted', text: 'Reserved something? In a copy’s Listing details, set Shared page to Unlisted: it stays on your Sale or trade list but leaves your shared page.' },
-  { id: 'shareCard', at: '2026-11-10T19:30:00+11:00', sel: '#insToggle', title: 'Share your collection', text: 'On Reports, open Collection insights and tap Share to make a picture of your collection for Instagram, Facebook or anywhere.' },
+  { id: 'shareCard', at: '2026-11-10T19:30:00+11:00', sel: '[data-rt="themes"]', title: 'Share your collection', text: 'On Reports, open Themes and tap Share to make a picture of your collection for Instagram, Facebook or anywhere.' },
   { id: 'shareSale', at: '2026-11-09T20:45:00+11:00', sel: '#exportMenuBtn', title: 'Share your sale or trade list', text: 'Export → Share your sale or trade list gives you a link to a page of everything you’re letting go, any brand, to post in Facebook groups or on Instagram.' },
   { id: 'blupload', at: '2026-11-09T10:30:00+11:00', sel: '#exportMenuBtn', title: 'Sell on BrickLink', text: 'Mark copies for sale or trade, add details and your price to each, then Export → BrickLink store upload to list them all in one go.' },
   { id: 'mytags', at: '2026-11-09T09:20:00+11:00', sel: '#rows .mytagadd', title: 'My tags', text: 'Add your own tags, like On display or In storage, to the sets you own or want. Only you see them, and the Tag filter finds them.' },
@@ -2134,12 +2145,14 @@ document.addEventListener('scroll', e => { const w = e.target.closest?.('.arroww
 addEventListener('resize', allArrows);
 document.addEventListener('click', e => { const a = e.target.closest('.arrowwrap .tarrow'); if (!a) return; const el = a.closest('.arrowwrap').querySelector('.hstrip'); el.scrollBy({ left: Number(a.dataset.dir) * el.clientWidth * 0.8, behavior: 'smooth' }); });
 $('themeStrip').addEventListener('mousedown', e => { if (e.target.closest('.ttile')) e.preventDefault(); }); // no focus-scroll on click
+// The New and Used boxes: copies under each (Used covers incomplete copies too).
+const underBox = (x, c) => { const q = copiesOf(x); return c === 'new' ? q.new : q.used + q['used-inc']; };
 function popularHtml() {
   if (!popCache) { const want = new Set(POPULAR); popCache = CAT.sets.filter(x => want.has(x.n)).sort((a, b) => POPULAR.indexOf(a.n) - POPULAR.indexOf(b.n)); }
   if (!popCache.length) return '';
   return `<div class="popular"><h4>Popular sets</h4><div class="pop-grid">${popCache.map(x => `
     <div class="pop-card${has(x) ? ' on' : ''}">${thumb(x)}<div class="pop-txt"><b title="${esc(x.name)}">${esc(x.name)}</b><small>${esc(shownNum(x))} · ${x.year ?? ''}</small></div>
-      <label class="pop-own"><input type="checkbox" class="chk" data-own="${esc(x.n)}" ${has(x) ? 'checked' : ''}> I own it</label></div>`).join('')}</div></div>`;
+      <div class="pop-owns">${['new', 'used'].map(c => `<label class="pop-own"><input type="checkbox" class="chk" data-owncond="${esc(x.n)}" data-c="${c}" aria-label="I own ${esc(x.name)}, ${c}" ${underBox(x, c) ? 'checked' : ''}> ${c === 'new' ? 'New' : 'Used'}</label>`).join('')}</div></div>`).join('')}</div></div>`;
 }
 function thumb(x) {
   const im = imgs.get(x.n);
@@ -2533,7 +2546,7 @@ function render() {
   if (!WANT_PAGE && !SUB_PAGE) {
     const n = v => v.toLocaleString(), show = !tlOpen && (hasIn.length || isScoped);
     $('sumLine').hidden = !show;
-    if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : `<b>${n(hasIn.length)}</b> ${hasIn.length === 1 ? noun.slice(0, -1) : noun}`;
+    if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : (() => { const one = (v, w) => `<b>${n(v)}</b> ${w}${v === 1 ? '' : 's'}`; return `${one(ownSets, 'set')} · <span title="Every minifigure you own: the ones in your sets, plus any you added on their own, counting each copy">${one(figsOwned(), 'minifigure')}</span>`; })();
   }
 
   if (REPORT_PAGE) renderInsights();
@@ -2671,11 +2684,11 @@ function render() {
     const pop = ['Star Wars', 'Technic', 'Harry Potter', 'Icons', 'Ideas', 'Ninjago'].filter(t => [...fi.theme.options].some(o => o.value === t));
     const otherBrands = [...new Set(CAT.sets.filter(x => x.extra).map(x => x.brand))].sort();
     // Start screen: one clear first step (tick a popular set), then themes, brands and import.
-    empty.innerHTML = `<h3 class="start-h">Select “I own it” to add to your collection</h3><p>Start with a popular set below, or pick a theme or search above. BrickCollect keeps count of your sets, pieces and minifigures across ${CAT.sets.length.toLocaleString()} sets from ${1 + otherBrands.length} brand${otherBrands.length ? 's' : ''}.</p>${popularHtml()}<h4 class="start-sub">Or jump to a theme</h4><div class="chips">${pop.map(t => `<button class="btn" data-theme="${esc(t)}">${esc(t)}</button>`).join('')}${otherBrands.map(b => `<button class="btn" data-brand="${esc(b)}">${esc(b)}</button>`).join('')}</div>${mine.size < 20 ? '<p class="imp-hint">Already tracking your sets on Rebrickable, Brickset, BrickLink or a spreadsheet? <button class="linkbtn" type="button" data-import>Import them</button></p>' : ''}`;
+    empty.innerHTML = `<h3 class="start-h">Tick New or Used to add to your collection</h3><p>Start with a popular set below, or pick a theme or search above. BrickCollect keeps count of your sets, pieces and minifigures across ${CAT.sets.length.toLocaleString()} sets from ${1 + otherBrands.length} brand${otherBrands.length ? 's' : ''}.</p>${popularHtml()}<h4 class="start-sub">Or jump to a theme</h4><div class="chips">${pop.map(t => `<button class="btn" data-theme="${esc(t)}">${esc(t)}</button>`).join('')}${otherBrands.map(b => `<button class="btn" data-brand="${esc(b)}">${esc(b)}</button>`).join('')}</div>${mine.size < 20 ? '<p class="imp-hint">Already tracking your sets on Rebrickable, Brickset, BrickLink or a spreadsheet? <button class="linkbtn" type="button" data-import>Import them</button></p>' : ''}`;
   } else if (!rows.length && listView === 'sale') { empty.hidden = false; empty.innerHTML = '<h3>Nothing marked for sale or trade</h3><p>Click a set’s condition chip and use the Sale or trade column to choose which copies you’re letting go.</p>'; }
   else if (!rows.length && listView === 'sold') { empty.hidden = false; empty.innerHTML = '<h3>Nothing sold or traded yet</h3><p>When you let something go, open its condition chip, mark the copies for sale or trade, then click Sold or traded. What you got for them is kept here, even after they leave your collection.</p>'; }
   else if (!rows.length && listView === 'wanted') { empty.hidden = false; empty.innerHTML = '<h3>Your wanted list is empty</h3><p>Tap the star next to any set or minifigure to add it here.</p>'; }
-  else if (!rows.length && listView === 'owned') { empty.hidden = false; empty.innerHTML = '<h3>Nothing owned here yet</h3><p>Select “I own it” on your sets and minifigures to add them to your collection, and they’ll show here.</p>'; }
+  else if (!rows.length && listView === 'owned') { empty.hidden = false; empty.innerHTML = '<h3>Nothing owned here yet</h3><p>Tick your sets and minifigures to add them to your collection, and they’ll show here.</p>'; }
   else if (!rows.length) { empty.hidden = false; empty.innerHTML = '<h3>Nothing matches</h3><p>Try a different search, or reset the filters.</p>'; }
   else empty.hidden = true;
   $('foot').hidden = !page.length || tlOpen;
@@ -2896,6 +2909,7 @@ document.addEventListener('change', e => {
   if (el.dataset?.soldp) { saveSoldPrice(el); return; }
   if (el.id === 'selAll') { bulkOwn(el.checked); return; }
   if (el.dataset?.cond) { setInfo(el.dataset.cond, { cond: el.value }); return; }
+  if (el.dataset?.owncond) { const n = el.dataset.owncond, c = el.dataset.c, q = copiesOf({ n }); if (!owned({ n })) change(n, { owned: true, cond: c }); else { q[c] = el.checked ? 1 : 0; if (c === 'used' && !el.checked) q['used-inc'] = 0; change(n, { qty: q }); } return; }
   if (el.dataset?.own) { change(el.dataset.own, { owned: el.checked }); return; }
   if (Object.values(fi).includes(el)) { focus = null; if (el === fi.brand || el === fi.theme || el === fi.sub) leaveSale(); if (el === fi.brand) { fi.theme.value = ''; themeOptions(); subOptions(''); filmOptions(''); }
     if (el === fi.theme) { subOptions(''); filmOptions(''); tlFollowTheme(); } limit = PAGE; savePrefs(); render();
@@ -3464,6 +3478,7 @@ function renderInsights() {
     if (rest.length) rows.push(insSlices.push({ kind: 't', label: rest.length === 1 ? rest[0].k : `Other ${bySub ? 'subthemes' : (brands.length > 1 ? `${br.b} themes` : 'themes')}`, v: rest.reduce((t, p) => t + p.v, 0), n: rest.reduce((t, p) => t + p.n, 0), brand: br.b, brandOf: bIdx, col: 'var(--faint)', go: rest.length === 1 && rest[0].k !== 'No subtheme', key: rest.length === 1 ? rest[0].k : null }) - 1);
     legend.push({ bIdx, rows });
   });
+  insHighlights(scopedFor('sets') ? allOwned.filter(inScope) : allOwned);
   // Peek: the biggest theme by sets.
   const t0 = pairs[0];
   $('insPeek').textContent = t0 && own.length ? `${t0.k} ${Math.round(t0.n / own.length * 100)}%` : '';
@@ -3510,7 +3525,10 @@ function renderInsights() {
   const unpriced = metric === 'value' ? own.filter(x => vc(x) == null).length : metric === 'pieces' ? own.filter(x => !x.pieces).length : 0;
   if (unpriced) lh += `<li class="insnote">${unpriced.toLocaleString()} set${unpriced === 1 ? '' : 's'} without ${metric === 'value' ? 'a price yet' : 'a piece count'} not included.</li>`;
   $('insLeg').innerHTML = lh;
-  // Highlights
+}
+// The Overview tab's highlights: biggest, most valuable and retired, counting every copy you own.
+function insHighlights(own) {
+  const cs = CONDS; if (!own.length) { $('insHi').innerHTML = ''; return; }
   const pic = x => { const u = imgs.get(x.n) || (!brokenImg.has(x.n) && imgUrl(x)); return u ? `<span class="hpic"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>` : '<span class="hpic none"></span>'; };
   const tile = (k, x, v, sub) => x ? `<button type="button" class="hitile" data-zoom="${esc(x.n)}" title="${esc(x.name)}: view a larger picture">${pic(x)}<span class="hk">${k}</span><span class="hv">${esc(v)}</span><span class="hn">${esc(sub)}</span></button>` : '';
   const best = (arr, f) => arr.reduce((m, x) => { const v = f(x); return v != null && (m == null || v > m.v) ? { x, v } : m; }, null);
@@ -3573,7 +3591,7 @@ $('exportBtn').onclick = async () => { track('export', { list: 'collection' });
   if (!CAT) return;
   // Everything you own, sets then minifigures, whatever the filters are.
   const rows = [...CAT.sets.filter(owned), ...CAT.figs.filter(owned)];
-  if (!rows.length) { toast('Select “I own it” on your sets and minifigures first, then export.'); return; }
+  if (!rows.length) { toast('Tick the sets and minifigures you own first, then export.'); return; }
   const pct = Number(prefs.sellPct), withPct = prefs.sellPct != null && prefs.sellPct !== '' && pct > 0;
   const head = ['Type', 'Number', 'Name', 'Brand', 'Theme', 'Subtheme', 'Tags', 'Year', 'Pieces', 'Condition', 'Copies', `RRP ${cur()}`, `Used ${cur()}`, `New ${cur()}`, `Value ${cur()}`, ...(withPct ? [`Value at ${pct}%`] : []), 'My tags'];
   const at = v => v == null ? '' : Math.round(v * pct) / 100;
@@ -4308,7 +4326,7 @@ const cardEv = action => { const o = cardOpts(); track('share_card', { action, s
 function cardOpen(from) {
   if (!CAT) return;
   setExportMenu(false);
-  if (!CAT.sets.some(owned)) { toast('Select “I own it” on your sets first, then share your collection.'); return; }
+  if (!CAT.sets.some(owned)) { toast('Tick the sets you own first, then share your collection.'); return; }
   $('cdName').value = cardOpts().name;
   let canFiles = false; try { canFiles = !!navigator.canShare?.({ files: [new File([new Blob(['x'])], 'x.png', { type: 'image/png' })] }); } catch { /* no file sharing */ }
   $('cdShare').hidden = !canFiles;
@@ -5143,7 +5161,7 @@ function linkAction() {
   if (['S', 'R'].includes(q.get('ret')) && !n) { fi.ret.value = q.get('ret'); fi.ret.classList.add('set-on'); q.delete('ret'); history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash); kind = 'sets'; tlOpen = false; limit = PAGE; render(); }
   // /collection#sell (from My sale or trade list): open Sell or trade and scroll to it.
   if (location.hash === '#sell' && !REPORT_PAGE) { location.replace('/reports#sell'); return; }
-  if (location.hash === '#sell') { history.replaceState(null, '', location.pathname + location.search); prefs.sellOpen = true; savePrefs(); paintSell(); setTimeout(() => { const b = $('sellToggle').closest('section') || $('sellToggle'), h = document.querySelector('header.top'), off = h && getComputedStyle(h).position !== 'static' ? h.offsetHeight : 0; scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + scrollY - off - 12), behavior: 'smooth' }); }, 300); }
+  if (location.hash === '#sell') reportTab('sell');
   // From /account: Export, and the account panel (sign out, delete).
   if (location.hash === '#export') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => $('exportBtn').click(), 600); }
   if (location.hash === '#account') { history.replaceState(null, '', location.pathname + location.search); setTimeout(openAuth, 1500); }
@@ -5158,18 +5176,19 @@ function linkAction() {
   if (location.hash === '#about') { history.replaceState(null, '', location.pathname + location.search); setTimeout(showGettingStarted, 50); }
   if (location.hash === '#signin') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { if (saveMode !== 'cloud') $('acctBtn').click(); }, 1500); }
   if (!n) return;
-  const add = q.get('add'); let tries = 0;
+  const add = q.get('add'), cond = q.get('cond'); let tries = 0;
   const go = () => {
     const x = CAT && CAT.sets.find(s => s.n === n);
     if ((!x || saveMode === 'loading') && ++tries < 60) { setTimeout(go, 250); return; }
-    q.delete('set'); q.delete('add');
+    q.delete('set'); q.delete('add'); q.delete('cond');
     history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
     if (!x) return;
     tlFilter = null; tlOpen = false; kind = 'sets'; focus = x.n; listView = 'all'; leaveSale();
     Object.values(fi).forEach(f => { f.value = f === fi.set ? 'all' : ''; f.classList.remove('set-on'); });
     themeOptions(); subOptions(''); filmOptions('');
     $('q').value = x.brand === 'LEGO' ? x.n : shownNum(x); limit = PAGE;
-    if (add === 'own' && !has(x)) setInfo(x.n, { owned: true });
+    if (add === 'own' && !has(x)) setInfo(x.n, { owned: true, ...(CONDS.includes(cond) ? { cond } : {}) });
+    else if (add === 'own') toast(`${x.name} is already in your collection. Tap its condition to change it or add a copy.`, 4000);
     else if (add === 'want' && !has(x) && !wanted(x)) { setInfo(x.n, { wanted: true }); toast(`Added ${x.name} to your Wanted list`); }
     track('set_link', { add: add || 'view', brand: x.brand });
     render();
