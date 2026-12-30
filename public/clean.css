@@ -194,3 +194,5 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 .wo-lead,.wo p,.wo-faq p{max-width:none}
 .searchpage :is(#welcome,#importBtn,#sumLink,#selAll,#unselAll,#saveNudge),.searchpage .menuwrap:has(#exportMenuBtn){display:none!important}
 .searchpage .sumline:not([hidden]){display:flex!important}
+/* Timeline: cards and the line that joins them share one grey and one thickness */
+.tl-strip li::before{height:1px;top:20px;background:var(--line-2)}.tl-card:not(.on):not(:hover){border-color:var(--line-2)}.tl-card.none .tl-era{box-shadow:inset 0 0 0 1px var(--line-2)}
