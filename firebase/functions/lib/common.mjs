@@ -121,6 +121,12 @@ const num = v => (v == null || v === '' ? null : Math.round(Number(v) * 100) / 1
 async function guide(type, no, cond, where) {
   const path = `/items/${type}/${encodeURIComponent(no)}/price`;
   const q = { guide_type: 'sold', new_or_used: cond, currency_code: 'AUD', vat: 'N', ...(where || {}) };
+  // New SETS: the cheapest copy listed for sale right now (what a new copy costs today), else the sales average.
+  // Used sets and all minifigures keep the 6-month sales average (cheap used listings are often incomplete).
+  if (type === 'SET' && cond === 'N') {
+    const s = await blGet(path, { ...q, guide_type: 'stock' });
+    if (Number(s.total_quantity) && num(s.min_price) != null) return num(s.min_price);
+  }
   let d = await blGet(path, q);
   if (!Number(d.total_quantity)) d = await blGet(path, { ...q, guide_type: 'stock' });
   if (!Number(d.total_quantity)) return null;

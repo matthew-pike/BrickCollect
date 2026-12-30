@@ -257,7 +257,7 @@ const WHERE = { AU: 'sellers in Australia', US: 'sellers in the United States', 
 function priceNote(p) {
   const when = dayMonth(p.at) ? ` · ${dayMonth(p.at)}` : '';
   if (p.manual) return `Value set by BrickCollect${when}`;
-  return `Average of the last 6 months’ sales by ${WHERE[p.where] || WHERE.world} on BrickLink${when}`;
+  return `New: cheapest copy listed now · Used: average of the last 6 months’ sales · by ${WHERE[p.where] || WHERE.world} on BrickLink${when}`;
 }
 function rrpNote(p) {
   const when = dayMonth(p.rrpAt) ? ` · ${dayMonth(p.rrpAt)}` : '';

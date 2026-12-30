@@ -413,7 +413,7 @@
       let any = false;
       pb.querySelectorAll('[data-f]').forEach(el => { const v = val(el.dataset.f); if (v != null && el.dataset.f !== 'rrp') any = true; el.textContent = v != null ? f.format(v * k) : '—'; });
       const at = fmtDay(local && lp.at ? lp.at : item.pricedAt), when = at ? ` · ${at}` : '';
-      if (!store) $('priceNote').textContent = !any ? 'No price yet.' : item.manualPrice ? `Value set by BrickCollect${when}` : `Average of the last 6 months’ sales by sellers ${local ? 'in ' + LOCS[rg] : 'worldwide'} on BrickLink${when}`;
+      if (!store) $('priceNote').textContent = !any ? 'No price yet.' : item.manualPrice ? `Value set by BrickCollect${when}` : `New: cheapest copy listed now · Used: average of the last 6 months’ sales · by sellers ${local ? 'in ' + LOCS[rg] : 'worldwide'} on BrickLink${when}`;
       const rn = $('rrpNote');
       if (rn) {
         const rat = rr ? fmtDay(rr.at) : '', rwhen = rat ? ` · ${rat}` : '';
