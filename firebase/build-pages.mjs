@@ -499,11 +499,12 @@ const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h
 // The Filters panel with every brand and theme, on Bricks and Home.
 const brickPanel = filtPanel('Find a brand or theme', `<input class="filtfind" id="filtFind" type="search" placeholder="Find a brand or theme" aria-label="Find a brand or theme" autocomplete="off">${brands.size ? `<h3>Brands</h3>${[...brands].sort((a, b) => a[0].localeCompare(b[0])).map(([b, l]) => tagLink(brandPath(b), b, fmt(l.length))).join('')}` : ''}<h3>LEGO themes</h3>${[...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => tagLink(themePath(t), t, fmt(l.length))).join('')}`);
 const brickTotals = `<p class="totals"><b>${brands.size + 1}</b> brand${brands.size ? 's' : ''} · <b>${legoThemes.size}</b> LEGO themes · <b>${fmt(sets.length)}</b> sets</p>`;
+const bricksView = `<div class="bview" id="bView" role="group" aria-label="View"><button type="button" data-bv="pic" aria-pressed="false" title="Cards"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Cards</span></button><button type="button" data-bv="tile" aria-pressed="true" title="Tiles"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg><span>Tiles</span></button><button type="button" data-bv="list" aria-pressed="false" title="List"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>List</span></button></div>`;
 write('./sets.html', shell({
   path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
   h1: '', crumbs: [['Bricks', '/sets']],
-  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg><div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${filtBtn()}</div>${brickPanel}
+  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg><div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${bricksView}${filtBtn()}</div>${brickPanel}
 ${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length, tilePic(l))).join('')}</div>` : ''}
 <h2>LEGO themes</h2>${azThemes()}`,
 }));
@@ -665,9 +666,9 @@ ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(
 /* ---------- /deals: Deals ---------- */
 write('./deals.html', shell({ path: '/deals', title: 'LEGO deals: sets on special now in Australia, US, UK, Canada and Europe | BrickCollect', h1: '', crumbs: [['Deals', '/deals']],
   desc: 'LEGO and brick sets on special right now at stores in Australia, the US, the UK, Canada and Europe: the special price, the usual price, how much you save and until when.',
-  body: `<section class="hero ab-hero slim-hero"><div class="titlerow"><h1>Deals</h1>${filtBtn()}</div><p class="lead">LEGO and brick sets on special right now. Stores can change prices or sell out, so check the store’s page before you buy.</p></section>${filtPanel('Filter deals by country', '')}
+  body: `<section class="hero ab-hero slim-hero"><div class="titlerow"><h1>Deals</h1>${filtBtn()}</div></section>${filtPanel('Filter deals by country', '')}
 <div class="deals" id="dealsAll" data-fb="${esc(FB_KEY)}"><p class="muted" id="dealsWait" style="text-align:center"><img src="/loader.svg?3" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></p></div>
-<p class="fine">Spotted a special we missed? Tell us on <a href="https://instagram.com/brickcollect.app" target="_blank" rel="noopener">Instagram</a>.</p>` }));
+<p class="fine">Stores can change prices or sell out, so check the store’s page before you buy. Spotted a special we missed? Tell us on <a href="https://instagram.com/brickcollect.app" target="_blank" rel="noopener">Instagram</a>.</p>` }));
 
 /* ---------- BrickCollect Market (/market): every store with items for sale, in the site's layout ----------
    The page's own styles, markup and script live in public/market.html (between the markers); this puts them in the shell. */
@@ -684,7 +685,7 @@ write('./deals.html', shell({ path: '/deals', title: 'LEGO deals: sets on specia
 }
 
 /* ---------- About and Privacy: their text from public/about.html and public/privacy.html, in the site's page ---------- */
-for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.html', '/privacy', 'Privacy'], ['getting-started.html', '/getting-started', 'Getting started']]) {
+for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.html', '/privacy', 'Privacy'], ['getting-started.html', '/getting-started', 'Getting started'], ['connectors.html', '/connectors', 'Connectors']]) {
   const src = readFileSync(new URL(file, PUB), 'utf8');
   const mm = src.match(/<main( data-layout="own")?>([\s\S]*?)<\/main>/) || [], own = !!mm[1], main = mm[2];
   if (!main) throw new Error(`No <main> in ${file}; update build-pages.mjs`);
@@ -958,7 +959,7 @@ write('./404.html', shell({ path: '/404', title: 'Page not found · BrickCollect
 
 /* ---------- sitemaps ---------- */
 const urlset = paths => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
-write('./sitemap-pages.xml', urlset(['/', '/collection', '/sets', '/deals', '/market', '/timeline', ...TL.TIMELINES.map(tlPath), '/about', '/getting-started', '/privacy', '/whats-new', ...(UPDATES.length ? ['/blog', ...UPDATES.map(u => u.path), ...NEWS.map(a => a.path), ...[...TAGS.values()].map(t => tagPath(t.name))] : []), ...[...legoThemes.keys()].map(themePath), ...[...brands.keys()].map(brandPath)]));
+write('./sitemap-pages.xml', urlset(['/', '/collection', '/sets', '/deals', '/market', '/timeline', ...TL.TIMELINES.map(tlPath), '/about', '/getting-started', '/connectors', '/privacy', '/whats-new', ...(UPDATES.length ? ['/blog', ...UPDATES.map(u => u.path), ...NEWS.map(a => a.path), ...[...TAGS.values()].map(t => tagPath(t.name))] : []), ...[...legoThemes.keys()].map(themePath), ...[...brands.keys()].map(brandPath)]));
 write('./sitemap-sets.xml', urlset(sets.filter(x => !thinSet(x)).map(x => x.path)));
 const day = now.toISOString().slice(0, 10);
 write('./sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE}/sitemap-pages.xml</loc><lastmod>${day}</lastmod></sitemap>\n  <sitemap><loc>${SITE}/sitemap-sets.xml</loc><lastmod>${day}</lastmod></sitemap>\n</sitemapindex>\n`);

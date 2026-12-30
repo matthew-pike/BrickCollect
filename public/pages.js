@@ -162,6 +162,14 @@
       }).catch(() => {});
     } }
 
+  /* Bricks: List, Tiles or Pictures, remembered in this browser */
+  { const v = $('bView'), main = document.querySelector('main');
+    if (v) {
+      const set = x => { main.dataset.bv = x; v.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bv === x))); };
+      const old = lsGet('bc-bricks-view'); set(['list', 'tile', 'pic'].includes(old) ? old : 'tile');
+      v.addEventListener('click', e => { const b = e.target.closest('[data-bv]'); if (!b) return; set(b.dataset.bv); lsSet('bc-bricks-view', b.dataset.bv); track('bricks_view', { view: b.dataset.bv }); });
+    } }
+
   /* ☰ menu */
   const m = document.querySelector('details.hmenu');
   if (m) {
