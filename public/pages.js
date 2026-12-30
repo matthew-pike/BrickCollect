@@ -168,6 +168,7 @@
     document.addEventListener('click', e => { if (m.open && !m.contains(e.target)) m.open = false; });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
     m.addEventListener('toggle', () => { if (m.open) track('menu_open'); });
+    m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-hmx]')) { m.open = false; m.querySelector('summary').focus({ preventScroll: true }); } }); // m itself: the dimmed page behind the panel
     // NEW badge on links added recently (data-new="<release date>"), for 30 days until opened. Same as menuNewBadges in index.html.
     const seen = lsGet('bc-new-seen') || {};
     m.querySelectorAll('a[data-new]').forEach(a => {

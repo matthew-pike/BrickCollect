@@ -221,3 +221,13 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 .ownh{display:inline-flex}.ownh span,.ob{display:inline-flex;justify-content:center;width:38px}.ownc{gap:0}.ob{cursor:pointer;padding:6px 0}.ob span{display:none}.ownc .star{margin-left:4px}
 @media (max-width:760px){.ownc .ob{flex-direction:column;align-items:center;gap:2px;width:44px;padding:0}.ob span{display:block;font-size:11px;line-height:1.2;color:var(--muted)}.ob:has(:checked) span{color:var(--accent);font-weight:500}.ownc .star{margin:0}#rows .c-own .ownc{align-items:center;gap:8px}}
 .footleft{gap:14px}
+/* Menu: a panel from the right, the same as Filters */
+.top:has(.hmenu[open]){z-index:45}.hmenu[open]::before{content:"";position:fixed;inset:0;z-index:40;background:rgb(10 20 35/.28);animation:hm-fade .2s ease;cursor:default}
+.top .hmenu nav{position:fixed;top:0;right:0;bottom:0;left:auto;z-index:41;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(360px,100vw);min-width:0;max-height:none;margin:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;border:0;border-left:1px solid var(--line-2);border-radius:0;background:var(--panel);box-shadow:-12px 0 32px rgb(0 0 0/.14);animation:hm-in .2s ease}
+@keyframes hm-in{from{transform:translateX(100%)}}@keyframes hm-fade{from{opacity:0}}@media (prefers-reduced-motion:reduce){.hmenu nav,.hmenu[open]::before{animation:none!important}}
+.hm-top{display:flex;align-items:center;justify-content:space-between;flex:none;margin-bottom:10px}.hm-top b{font-size:20px;font-weight:500}.top .hm-top .icon-btn{width:40px;height:40px;margin-right:-8px;cursor:pointer}
+.top .hmenu nav a{min-height:42px;box-sizing:border-box;padding:8px 0;border-radius:0;font-size:15px;gap:12px;flex:none}.top .hmenu nav a:not(.hm-signin):hover{background:none;color:var(--accent)}.top .hmenu nav a>svg{width:18px;height:18px}
+.top .hmenu nav a.hm-signin{justify-content:center;margin:0 0 8px;padding:8px 14px;border-radius:8px;font-size:14px}
+.top .hmenu .hm-b{flex:none;margin:8px 0 0;padding:12px 0 0;border-top:1px solid var(--line);border-radius:0;background:none}.top .hmenu .hm-h{padding:0 0 2px;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+.top .hmenu .hm-cur{min-height:44px;padding:0;font-size:15px;gap:12px}.top .hmenu .hm-cur>svg{width:18px;height:18px}.top .hmenu .hm-theme{min-height:42px;padding-left:0;padding-right:0;font-size:15px}
+.top .hmenu .hm-theme{gap:12px}.top .hmenu .hm-theme>svg{width:18px;height:18px;flex:none}
