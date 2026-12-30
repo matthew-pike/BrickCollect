@@ -366,3 +366,22 @@ main[data-bv=list] .cards{grid-template-columns:1fr;gap:0}main[data-bv=list] .ca
 .homestrip{margin-bottom:18px}.hs-nav{top:calc(100% + 6px);bottom:auto;height:18px;gap:3px}.hs-nav button[data-hs]{width:18px;height:18px}.hs-nav button[data-hs] svg{width:8px;height:8px}.hs-dots{height:18px;padding:0 5px;border-radius:9px}.hs-nav .hs-dots button{width:10px;height:16px}.hs-dots button::before{width:5px;height:5px}
 .homestrip{margin-bottom:27px}.homestrip+main .home-head{padding-top:4px!important}
 @media (max-height:690px) and (max-width:1179px){.top .hmenu nav a:not(.hm-signin),.top .hmenu .hm-theme,.top .hmenu .hm-cur{min-height:34px}.top .hmenu .hm-b{margin-top:3px;padding-top:5px}}
+/* Tiles on My collection, Wanted and Search: small picture on the left, details beside it (builds on the cards above) */
+.tilesview #tableScroll #rows{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.tilesview #tableScroll #rows>tr[data-row],.tilesview #tableScroll #rows>tr:has(>.c-img){display:grid;grid-template-columns:84px minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:12px;padding:10px 12px}
+.tilesview #tableScroll #rows>tr:has(>.c-img)>td{grid-column:2}.tilesview #tableScroll #rows>tr:has(>.c-img)>td.c-img{grid-column:1;grid-row:1/span 4;align-self:center;width:84px;margin:0}.tilesview #tableScroll .c-img .thumb{height:66px;padding:3px}
+.tilesview #tableScroll #rows>tr>.c-nm{overflow:hidden;font-size:14.5px}.tilesview #tableScroll #rows>tr>.c-cond:not(:empty){display:none}.tilesview #tableScroll #rows>tr>.c-own{margin-top:0;padding-top:6px}
+@media (max-width:640px){.tilesview #tableScroll #rows{grid-template-columns:1fr}.tilesview #tableScroll .c-img .thumb{height:66px}}
+@media (min-width:641px) and (max-width:1100px){.collpage .bview button{padding:0 11px}.collpage .bview button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* Timeline views: Row (the original), Grid and List; details open under the picked film or show */
+.home-tag b{font-weight:600;color:var(--fg)}
+.tl-grid .tl-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));grid-auto-flow:row dense;overflow:visible}
+.tl-list .tl-strip{display:flex;flex-direction:column;gap:0;overflow:visible}
+.tl-grid .tl-strip li::before,.tl-list .tl-strip li::before{display:none}.tl-grid .tarrow,.tl-list .tarrow{display:none!important}
+.tl-grid .tl-open{grid-column:1/-1}.tl-list .tl-strip li{flex:none}.tl-list .tl-open{padding:10px 0 14px}
+.tl-list .tl-card,.tl-list .tl-card:not(.on),.tl-list .tl-card.soon{display:grid;grid-template-columns:120px minmax(0,1fr) 170px 110px 90px;align-items:center;gap:14px;height:auto;padding:11px 10px;border:0;border-bottom:1px solid var(--line-2);border-radius:0;background:none;box-shadow:none}
+.tl-list .tl-card:hover{background:var(--tint)}.tl-list .tl-card.on{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}.tl-list .tl-card .tl-era{justify-self:start}.tl-list .tl-card .tl-count{margin:0;text-align:right}
+@media (max-width:640px){.tl-grid .tl-strip{grid-template-columns:1fr 1fr}
+.tl-list .tl-card,.tl-list .tl-card:not(.on),.tl-list .tl-card.soon{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px}.tl-list .tl-card b{grid-column:1;grid-row:1}.tl-list .tl-card .tl-kind{grid-column:1;grid-row:2}.tl-list .tl-card .tl-era{grid-column:2;grid-row:1;justify-self:end;max-width:130px}.tl-list .tl-card .tl-count{grid-column:2;grid-row:2}.tl-list .tl-card .tl-bar{display:none}}
+.guides{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 28px}.guides a{display:block;padding:11px 0;border-bottom:1px solid var(--line-2);text-decoration:none}.guides b{display:block;font-weight:500;color:var(--accent)}.guides a:hover b{text-decoration:underline}.guides span{font-size:13px;color:var(--muted)}
+.timelinepage.tlist #tlViewSw{display:none}

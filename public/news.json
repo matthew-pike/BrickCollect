@@ -1,5 +1,85 @@
 [
   {
+    "slug": "movies-and-shows-in-chronological-order",
+    "date": "2026-12-31",
+    "kicker": "BrickCollect",
+    "title": "How to watch movies and shows in chronological order",
+    "intro": "Holidays are made for a big rewatch. Here is where each saga starts when you follow the story instead of the release dates, and where the sets fit in.",
+    "body": [
+      "Star Wars: skip past A New Hope and start with Young Jedi Adventures, about 230 years earlier. The nine Skywalker films then run from The Phantom Menace to The Rise of Skywalker, with Andor and Rogue One leading straight into A New Hope.",
+      "Marvel: begin in the 1940s with Captain America: The First Avenger, then jump to 1995 for Captain Marvel. Iron Man, the film that started it all, comes after both.",
+      "Harry Potter: the three Fantastic Beasts films come first, set from 1926 to 1932. Philosopher’s Stone picks up almost sixty years later, and HBO’s new series tells the same story again.",
+      "The Lord of the Rings: The Rings of Power opens in the Second Age. The War of the Rohirrim and the three Hobbit films follow, then Frodo sets out in The Fellowship of the Ring.",
+      "Indiana Jones: this is the one that catches people out. Temple of Doom was the second film made, but it’s set in 1935, a year before Raiders of the Lost Ark.",
+      "Tron: the animated Uprising came out after Legacy, but its story happens before it.",
+      "Which way is best? For a first watch, release order keeps the surprises, like the big one in The Empire Strikes Back. Chronological order is great for a rewatch.",
+      "Most of the guides below can switch between story order and release order. The Timeline shows which sets belong to each film or show and how many you own."
+    ],
+    "guides": true,
+    "cta": {
+      "text": "Open the Timeline",
+      "url": "/timeline"
+    },
+    "sets": [
+      {
+        "n": "75313-1",
+        "name": "AT-AT",
+        "pieces": 6785,
+        "out": "2021"
+      },
+      {
+        "n": "10316-1",
+        "name": "The Lord of the Rings: Rivendell",
+        "pieces": 6181,
+        "out": "2023"
+      },
+      {
+        "n": "76269-1",
+        "name": "Avengers Tower",
+        "pieces": 5202,
+        "out": "2023"
+      },
+      {
+        "n": "76419-1",
+        "name": "Hogwarts Castle and Grounds",
+        "pieces": 2660,
+        "out": "2023"
+      },
+      {
+        "n": "77015-1",
+        "name": "Temple of the Golden Idol",
+        "pieces": 1545,
+        "out": "2023"
+      },
+      {
+        "n": "76956-1",
+        "name": "T. rex Breakout",
+        "pieces": 1212,
+        "out": "2022"
+      },
+      {
+        "n": "10327-1",
+        "name": "Dune Atreides Royal Ornithopter",
+        "pieces": 1369,
+        "out": "2024"
+      },
+      {
+        "n": "21314-1",
+        "name": "TRON: Legacy",
+        "pieces": 230,
+        "out": "2018"
+      }
+    ],
+    "tags": [
+      "Timeline",
+      "Watch in order",
+      "Star Wars",
+      "Marvel",
+      "Harry Potter",
+      "Lord of the Rings"
+    ]
+  },
+  {
     "slug": "new-on-the-timeline-tron-dune-harry-potter-series-doctor-doom",
     "date": "2026-12-30",
     "kicker": "BrickCollect",

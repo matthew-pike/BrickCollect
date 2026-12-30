@@ -626,7 +626,7 @@ write('./index.html', shell({
   title: 'BrickCollect: the free collection tracker for LEGO and other brick brands',
   desc: `Track your LEGO collection free: tick New or Used to add sets to your collection, see pieces, minifigures and what it's worth, keep a Wanted list and see what's retiring soon. ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''}.`,
   h1: '', crumbs: [],
-  body: `<div class="titlerow bricks-head home-head"><h1>BrickCollect</h1><p class="home-tag">A home for all your bricks.</p>${brickTotals}${filtBtn()}</div>${brickPanel}
+  body: `<div class="titlerow bricks-head home-head"><h1>BrickCollect</h1><p class="home-tag">A home for <b>all</b> your bricks.</p>${brickTotals}${filtBtn()}</div>${brickPanel}
 <section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)}</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
 ${section('Popular sets', `<a href="/sets" data-cta="more_popular">Find more sets${ARR}</a>`, popular)}
 ${dealsPeek('home')}
@@ -662,6 +662,7 @@ if (UPDATES.length) {
     write(`.${a.path}.html`, shell({ path: a.path, title: `${a.title} | BrickCollect`, h1: esc(a.title), img: lead, crumbs: [['Blog', '/blog'], [a.title, a.path]],
       desc: a.intro,
       body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${ctaLink(a, esc(a.intro.replace(/\.$/, '')))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${ctaLink(a, esc(p))}</p>`).join('')}${a.cta ? `<p><a class="btn primary" href="${esc(a.cta.url)}"${a.cta.url[0] === '/' ? '' : ' target="_blank" rel="noopener"'} data-cta="news">${esc(a.cta.text)}${a.cta.url[0] === '/' ? '' : ' ↗'}</a></p>` : ''}</div></div>
+${a.guides ? `<section class="hsec"><div class="hhead"><h2>Watch in order</h2></div><ul class="guides">${TL.TIMELINES.map(f => `<li><a href="${tlPath(f)}"><b>${esc(f.name)}</b><span>Starts with ${esc(f.entries[0].t)}</span></a></li>`).join('')}</ul></section>` : ''}
 ${(a.sets || []).length ? `<section class="hsec"><div class="hhead"><h2>The sets</h2>${a.theme ? `<a href="${esc(themePath(a.theme))}">All LEGO ${esc(a.theme)} sets${ARR}</a>` : ''}</div><div class="cards">${a.sets.map(newsSet).join('')}</div></section>` : ''}
 ${tagList(a.tags)}
 ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(', ')}</p>` : ''}</article>` }));
