@@ -309,3 +309,4 @@ main[data-bv=list] .tiles{grid-template-columns:repeat(auto-fill,minmax(300px,1f
 .titlerow.bricks-head:not(:has(.filtbtn,.wo-back)){justify-content:flex-start}.box.rels.rels{border:0;border-radius:0;background:none;box-shadow:none;padding:0;margin-top:8px}
 /* Text pages (What's new, Privacy): no boxes */
 .prose>.box.box{border:0;border-radius:0;background:none;box-shadow:none;padding:0;margin:0 0 22px}
+.con-note.con-note,.mknote.mknote{max-width:none}
