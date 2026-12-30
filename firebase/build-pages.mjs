@@ -443,11 +443,14 @@ function azThemes() {
 }
 // Slim banner for the core pages (All sets, Blog, Deals, What's new): title, one line and tags, with the studs.
 const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h1>${h1}</h1><p class="lead">${lead}</p><ul class="hl">${tags.map(t => `<li>${t}</li>`).join('')}</ul></section>\n`;
+// The Filters panel with every brand and theme, on Bricks and Home.
+const brickPanel = filtPanel('Find a brand or theme', `<input class="filtfind" id="filtFind" type="search" placeholder="Find a brand or theme" aria-label="Find a brand or theme" autocomplete="off">${brands.size ? `<h3>Brands</h3>${[...brands].sort((a, b) => a[0].localeCompare(b[0])).map(([b, l]) => tagLink(brandPath(b), b, fmt(l.length))).join('')}` : ''}<h3>LEGO themes</h3>${[...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => tagLink(themePath(t), t, fmt(l.length))).join('')}`);
+const brickTotals = `<p class="totals"><b>${fmt(sets.length)}</b> sets · <b>${brands.size + 1}</b> brand${brands.size ? 's' : ''} · <b>${legoThemes.size}</b> LEGO themes</p>`;
 write('./sets.html', shell({
   path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
   h1: '', crumbs: [['Bricks', '/sets']],
-  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg><div class="titlerow bricks-head"><h1>Bricks</h1><p class="totals"><b>${fmt(sets.length)}</b> sets · <b>${brands.size + 1}</b> brand${brands.size ? 's' : ''} · <b>${legoThemes.size}</b> LEGO themes</p>${filtBtn()}</div>${filtPanel('Find a brand or theme', `<input class="filtfind" id="filtFind" type="search" placeholder="Find a brand or theme" aria-label="Find a brand or theme" autocomplete="off">${brands.size ? `<h3>Brands</h3>${[...brands].sort((a, b) => a[0].localeCompare(b[0])).map(([b, l]) => tagLink(brandPath(b), b, fmt(l.length))).join('')}` : ''}<h3>LEGO themes</h3>${[...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => tagLink(themePath(t), t, fmt(l.length))).join('')}`)}
+  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg><div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${filtBtn()}</div>${brickPanel}
 ${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length, tilePic(l))).join('')}</div>` : ''}
 <h2>LEGO themes</h2>${azThemes()}`,
 }));
@@ -556,7 +559,7 @@ write('./index.html', shell({
   title: 'BrickCollect: the free collection tracker for LEGO and other brick brands',
   desc: `Track your LEGO collection free: select “I own it” to add sets to your collection, see pieces, minifigures and what it's worth, keep a Wanted list and see what's retiring soon. ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''}.`,
   h1: '', crumbs: [],
-  body: `<div class="titlerow bricks-head home-head"><h1>BrickCollect <span>Track all your brick brands</span></h1></div>
+  body: `<div class="titlerow bricks-head home-head"><h1>BrickCollect</h1>${brickTotals}${filtBtn()}</div>${brickPanel}
 <section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)} sets</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
 ${section('Popular sets', `<a href="/collection" data-cta="more_popular">Find more in My collection${ARR}</a>`, popular)}
 ${dealsPeek('home')}

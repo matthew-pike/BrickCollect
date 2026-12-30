@@ -104,5 +104,3 @@ main.wrap>h1:first-child{margin-top:26px}
 .welcome{background:var(--panel)!important;border-color:var(--line-2)!important}.welcome h2{color:var(--fg)!important}
 /* Home: the same title row as every other page */
 .home-head+.hsec{margin-top:18px}
-.home-head h1 span{margin-left:12px;color:var(--muted);font-size:15px;font-weight:400;white-space:nowrap}
-@media (max-width:400px){.home-head h1 span{margin-left:6px;font-size:14px}}
