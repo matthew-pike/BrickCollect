@@ -104,3 +104,5 @@ main.wrap>h1:first-child{margin-top:26px}
 .welcome{background:var(--panel)!important;border-color:var(--line-2)!important}.welcome h2{color:var(--fg)!important}
 /* Home: the same title row as every other page */
 .home-head+.hsec{margin-top:18px}
+/* No breadcrumbs anywhere: the top bar shows where you are (search engines still get the path as data) */
+.crumbs{display:none!important}
