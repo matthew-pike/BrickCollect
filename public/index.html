@@ -1465,12 +1465,12 @@ if (REPORT_PAGE) {
   if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/collection">My collection</a><span class="sep">›</span><span>Reports</span></nav><h2 class="pg-h1">Reports</h2>';
   // The Minifigures / Sets switch comes first: with Filters, it decides what every report counts.
   const st = document.querySelector('.stats'), tabs = document.querySelector('.toolbar .tabs');
-  // One report at a time: Overview (totals and highlights), Themes (the ring) and Sell or trade.
+  // One report at a time: Dashboard (totals and highlights), Insights (the ring) and Sell or trade.
   const row = document.createElement('div'); row.className = 'rtabs';
-  row.innerHTML = '<div class="tabs" role="tablist" aria-label="Reports">' + [['overview', 'Overview'], ['themes', 'Themes'], ['sell', 'Sell or trade']].map(([k, l]) => `<button class="tab" role="tab" data-rt="${k}">${l}</button>`).join('') + '</div>';
+  row.innerHTML = '<div class="tabs" role="tablist" aria-label="Reports">' + [['dashboard', 'Dashboard'], ['insights', 'Insights'], ['sell', 'Sell or trade']].map(([k, l]) => `<button class="tab" role="tab" data-rt="${k}">${l}</button>`).join('') + '</div>';
   tabs.classList.add('rkind'); row.append(tabs); st.before(row); st.after($('insHi'));
-  row.addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { reportTab(b.dataset.rt); history.replaceState(null, '', location.pathname + location.search + (b.dataset.rt === 'overview' ? '' : '#' + b.dataset.rt)); track('report_tab', { tab: b.dataset.rt }); } });
-  reportTab({ '#themes': 'themes', '#sell': 'sell' }[location.hash] || 'overview');
+  row.addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { reportTab(b.dataset.rt); history.replaceState(null, '', location.pathname + location.search + (b.dataset.rt === 'dashboard' ? '' : '#' + b.dataset.rt)); track('report_tab', { tab: b.dataset.rt }); } });
+  reportTab({ '#insights': 'insights', '#sell': 'sell' }[location.hash] || 'dashboard');
 }
 function reportTab(k) {
   document.body.dataset.rt = k;
@@ -2056,15 +2056,14 @@ function menuNewBadges(root) {
   });
 }
 const NEW_TIPS = [
-  { id: 'wantPage', at: '2026-12-06T15:30:00+11:00', sel: '#wantBtn', title: 'Your Wanted list has its own page', text: 'Tap the star for your Wanted list: best prices, deals, what’s retiring and what it’ll all cost. My collection now shows just what you own.' },
   { id: 'bestPrice', at: '2026-12-06T15:30:00+11:00', sel: '#rows .c-best .best', title: 'Best price', text: 'The cheapest way to get each set right now: a deal, the store price or BrickLink used or new, and how far under RRP it is. Sort by Cheapest first or Biggest saving.' },
   { id: 'gotIt', at: '2026-12-06T15:30:00+11:00', sel: '#rows .gotit', title: 'Got it?', text: 'Bought something on your list? Got it moves it to My collection in one click.' },
   { id: 'wantRet', at: '2026-12-06T15:30:00+11:00', sel: '[data-rettoggle]', title: 'Before they’re gone', text: 'Click the Retiring soon number, or Already retired, to see just those sets on your Wanted list.', phone: 'Tap the Retiring soon number, or Already retired, to see just those sets on your Wanted list.' },
-  { id: 'sold', at: '2026-11-21T09:00:00+11:00', sel: '[data-rt="sell"]', title: 'Keep what you sold', text: 'Marking copies Sold or traded now asks what you got for them. They’re kept in Reports, under Sell or trade → Sold, with a Sold price column and your total.' },
+  { id: 'sold', at: '2026-11-21T09:00:00+11:00', sel: '[role="tab"][data-rt="sell"]', title: 'Keep what you sold', text: 'Marking copies Sold or traded now asks what you got for them. They’re kept in Reports, under Sell or trade → Sold, with a Sold price column and your total.' },
   { id: 'myprice', at: '2026-11-13T12:00:00+11:00', sel: '#rows .c-my .myin', title: 'Your price, right in the list', text: 'Type a price in the Your price column to change it. It’s saved straight away and goes on your shared page and BrickLink upload.' },
   { id: 'menu', at: '2026-11-13T06:00:00+11:00', sel: '#hMenu summary', title: 'Everything in the menu', text: 'Your account, your sale or trade list, every set by theme, Getting started and What’s new are now in the ☰ menu, on every page.' },
   { id: 'unlisted', at: '2026-11-11T07:30:00+11:00', sel: '#shareOpen2', title: 'Listed or unlisted', text: 'Reserved something? In a copy’s Listing details, set Shared page to Unlisted: it stays on your Sale or trade list but leaves your shared page.' },
-  { id: 'shareCard', at: '2026-11-10T19:30:00+11:00', sel: '[data-rt="themes"]', title: 'Share your collection', text: 'On Reports, open Themes and tap Share to make a picture of your collection for Instagram, Facebook or anywhere.' },
+  { id: 'shareCard', at: '2026-11-10T19:30:00+11:00', sel: '[role="tab"][data-rt="insights"]', title: 'Share your collection', text: 'On Reports, open Insights and tap Share to make a picture of your collection for Instagram, Facebook or anywhere.' },
   { id: 'shareSale', at: '2026-11-09T20:45:00+11:00', sel: '#exportMenuBtn', title: 'Share your sale or trade list', text: 'Export → Share your sale or trade list gives you a link to a page of everything you’re letting go, any brand, to post in Facebook groups or on Instagram.' },
   { id: 'blupload', at: '2026-11-09T10:30:00+11:00', sel: '#exportMenuBtn', title: 'Sell on BrickLink', text: 'Mark copies for sale or trade, add details and your price to each, then Export → BrickLink store upload to list them all in one go.' },
   { id: 'mytags', at: '2026-11-09T09:20:00+11:00', sel: '#rows .mytagadd', title: 'My tags', text: 'Add your own tags, like On display or In storage, to the sets you own or want. Only you see them, and the Tag filter finds them.' },
@@ -3526,7 +3525,7 @@ function renderInsights() {
   if (unpriced) lh += `<li class="insnote">${unpriced.toLocaleString()} set${unpriced === 1 ? '' : 's'} without ${metric === 'value' ? 'a price yet' : 'a piece count'} not included.</li>`;
   $('insLeg').innerHTML = lh;
 }
-// The Overview tab's highlights: biggest, most valuable and retired, counting every copy you own.
+// The Dashboard tab's highlights: biggest, most valuable and retired, counting every copy you own.
 function insHighlights(own) {
   const cs = CONDS; if (!own.length) { $('insHi').innerHTML = ''; return; }
   const pic = x => { const u = imgs.get(x.n) || (!brokenImg.has(x.n) && imgUrl(x)); return u ? `<span class="hpic"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>` : '<span class="hpic none"></span>'; };

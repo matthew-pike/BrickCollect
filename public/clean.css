@@ -140,7 +140,7 @@ a.btn.primary[target="_blank"]:not([href^="/"]):hover,a.btn.buy.buy-wide[target=
 /* Reports: one tab at a time */
 .rtabs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;margin:2px 0 14px;border-bottom:1px solid var(--line)}.rtabs .tabs{margin:0!important}
 .rtabs .rkind .tab{font-size:13px}.reportpage .sellopen{display:none}.reportpage :is(#insbox,#sellbox){border-top:0;margin-top:0;padding-top:0}
-.reportpage:not([data-rt="overview"]) :is(.stats,.inshi),.reportpage:not([data-rt="themes"]) #insbox,.reportpage:not([data-rt="sell"]) #sellbox,.reportpage:not([data-rt="sell"]):not(.fresh) .board{display:none!important}
+.reportpage:not([data-rt="dashboard"]) :is(.stats,.inshi),.reportpage:not([data-rt="insights"]) #insbox,.reportpage:not([data-rt="sell"]) #sellbox,.reportpage:not([data-rt="sell"]):not(.fresh) .board{display:none!important}
 .reportpage .inshi{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;order:0}.reportpage .insgrid{grid-template-columns:minmax(220px,1fr) minmax(280px,1fr)}
 .reportpage .insgrid>.insleg{justify-self:start}.fresh .rtabs{display:none}
 @media (max-width:900px){.reportpage .inshi{grid-template-columns:1fr;gap:8px}}@media (max-width:640px){.reportpage .insgrid{grid-template-columns:1fr}}
