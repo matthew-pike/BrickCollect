@@ -420,10 +420,12 @@ for (const x of sets) {
 }
 for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO ${t}`, `Collect LEGO ${t}?`);
 // Search suggestions for the static pages' search box (pages.js loads it the first time someone types).
-// Sets: [number shown, name, year, pieces, page path without /set/, picture if not the usual LEGO one]; groups: [name, path, sets].
+// Sets: [number shown, name, year, pieces, page path without /set/, picture if not the usual LEGO one, heading (index in t)];
+// t: headings results are grouped under (LEGO themes, then the other brands; l is how many are LEGO); groups: [name, path, sets].
 { const brands = new Map(); for (const x of extras) brands.set(x.brand, (brands.get(x.brand) || 0) + 1);
-  write('search.json', JSON.stringify({
-    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5)]; if (x.brand !== 'LEGO' && x.img) r.push(x.img); return r; }),
+  const lt = [...new Set(sets.filter(x => x.brand === 'LEGO').map(x => x.theme || 'Other'))], t = [...lt, ...brands.keys()], ti = new Map(t.map((v, i) => [v, i]));
+  write('search.json', JSON.stringify({ t, l: lt.length,
+    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5), x.brand !== 'LEGO' && x.img ? x.img : '', x.brand === 'LEGO' ? ti.get(x.theme || 'Other') : lt.length + [...brands.keys()].indexOf(x.brand)]; return r; }),
     g: [...[...legoThemes].map(([t, l]) => [t, themePath(t), l.length]), ...[...brands].map(([b, c]) => [b, brandPath(b), c])] })); }
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
@@ -651,7 +653,7 @@ for (const [file, path, crumb] of [['about.html', '/about', 'About'], ['privacy.
   if (a < 0 || b < 0) throw new Error('RELEASES not found in index.html; update build-pages.mjs');
   const rel = vm.runInNewContext(`(${src.slice(a + 'const RELEASES = '.length, b + 2)})`);
   const body = `<div class="prose" data-seen="${esc(rel[0].v)}"><section class="box rels">${rel.map(r => `<div class="rel"><h2><span class="v">v${esc(r.v)}</span> ${esc(r.title)} <span class="d">${esc(r.date)}</span></h2><ul>${r.items.map(([t, d]) => `<li><b>${esc(t)}</b>: ${esc(d)}</li>`).join('')}</ul></div>`).join('\n')}</section></div>`;
-  write('./whats-new.html', shell({ path: '/whats-new', title: 'What’s new · BrickCollect', desc: 'New features and improvements in BrickCollect, the free collection tracker for LEGO and other brick brands.', h1: '', crumbs: [['What’s new', '/whats-new']], body: slimHero('What’s new', 'New features and improvements in BrickCollect, newest first.', [`Latest: v${esc(rel[0].v)}`, `${rel.length} releases`, 'In beta']) + body, notice: false }));
+  write('./whats-new.html', shell({ path: '/whats-new', title: 'What’s new · BrickCollect', desc: 'New features and improvements in BrickCollect, the free collection tracker for LEGO and other brick brands.', h1: '', crumbs: [['What’s new', '/whats-new']], body: slimHero('What’s new', 'New features and improvements in BrickCollect, newest first.', [`Latest: v${esc(rel[0].v)}`, `${rel.length} releases`]) + body, notice: false }));
 }
 
 /* ---------- Admin page: same header, menu and footer as the other pages ----------
