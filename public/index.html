@@ -1025,6 +1025,17 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
 .wantpage .buy-wide{padding:6px 14px;font-size:13.5px;font-weight:600}.wantpage .gotit{border-color:var(--accent);color:var(--accent)}
 .wantpage .themewrap,.wantpage #addBtn,.wantpage #bulkBtn,.wantpage .mytagadd,.wantpage .c-links .figsbtn{display:none!important}
 .wantpage .toolbar .pills,.wantpage .toolbar .pills+.tip,.wantpage #sellbox,.wantpage #insbox,.wantpage #welcome{display:none!important}
+/* My collection is just the list: the summary cards, Collection insights and Sell or trade are on /reports, with one summary line left here */
+body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:not(.reportpage) #sellbox{display:none!important}
+.sumline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;padding:0 2px;font-size:14px;color:var(--muted)}.sumline[hidden],.wantpage .sumline,.reportpage .sumline,.fresh .sumline{display:none}
+.sumline b{color:var(--fg);font-weight:600}.sumline a{margin-left:auto;color:var(--accent);text-decoration:none;font-weight:500}.sumline a:hover{text-decoration:underline}
+.reportpage #themeWrap,.reportpage #welcome,.reportpage #tabTl,.reportpage #addBtn,.reportpage #mytagBtn,.reportpage #bulkBtn,.reportpage .toolbar .pills,.reportpage .toolbar .pills+.tip{display:none!important}
+.reportpage:not(.salelist):not(.fresh) .board{display:none}
+/* My collection: one line for the title, and one for Filters (closed until opened) with the count, so the list starts high on the screen */
+.collpage .pagehead{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:12px}.collpage .pagehead .pg-h1{margin:0;padding:0;border:0;background:none;font-size:24px}.collpage .pagehead .pg-h1::after{display:none}
+.collpage .filtrow{display:flex;gap:8px;align-items:center;align-self:stretch}.collpage #filtToggle{display:inline-flex;gap:8px;align-items:center}.collpage #fiClearM:not([hidden]){display:inline-flex}.collpage .filters:not(.open),.collpage #fiClearS{display:none}
+.collpage .sumline:not([hidden]){flex:1;margin-left:8px}.collpage.fresh .sumline{display:none}
+@media (max-width:640px){.collpage .pagehead{flex-direction:row}.collpage .pagehead .crumbs{display:none}}
 /* Requests from buyers (BrickCollect Market): bell in the top bar with an unread count, and the list */
 .rq-btn{position:relative}
 .rq-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--coral,#e5534b);color:#fff;font-size:10.5px;font-weight:600;line-height:16px;text-align:center}
@@ -1063,7 +1074,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
       <button class="icon-btn" id="showWelcome" hidden title="Getting started" aria-label="Getting started"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
       <button class="btn acct" id="acctBtn" type="button">Sign in</button>
       <details class="hmenu" id="hMenu"><summary class="icon-btn" title="Menu" aria-label="Menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-        <nav aria-label="Menu"><a href="#" data-hm="acctBtn" class="hm-out hm-signin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Sign in</a><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><div class="hm-b"><p class="hm-h">Your bricks</p><a href="/collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>My collection</a><a href="/wanted" data-new="2026-12-06"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Wanted list</a><a href="/selling" data-new="2026-12-09"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/></svg>My store</a><a href="/orders" data-new="2026-12-09"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Orders</a><a href="/market" data-new="2026-12-08"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>BrickCollect Market</a></div><div class="hm-b"><p class="hm-h">Explore</p><a href="/sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All sets</a><a href="/deals" data-new="2026-11-22"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Deals</a><a href="/blog" data-new="2026-11-13"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Blog</a><a href="/whats-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>What’s new</a></div><div class="hm-b"><p class="hm-h">Help</p><a href="/getting-started"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>Getting started</a><a href="/about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About BrickCollect</a></div><div class="hm-b"><p class="hm-h">Your account</p><a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My account</a><a href="/admin" class="hm-admin" id="hmAdmin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Admin <span class="unew" id="hmAdminNew" hidden></span></a><a href="#" data-hm="signOutBtn" class="hm-in" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a></div><div class="hm-b hm-set"><p class="hm-h">Settings</p><label class="hm-cur"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a3 3 0 0 0-3-2h-.5a2.5 2.5 0 0 0 0 5h1a2.5 2.5 0 0 1 0 5H12a3 3 0 0 1-3-2M12 5.5v2M12 17.5v1"/></svg>Currency <select id="curSel" class="cur" aria-label="Currency" title="Currency"></select></label></div></nav></details>
+        <nav aria-label="Menu"><a href="#" data-hm="acctBtn" class="hm-out hm-signin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Sign in</a><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><div class="hm-b"><p class="hm-h">Your bricks</p><a href="/collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>My collection</a><a href="/wanted" data-new="2026-12-06"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Wanted list</a><a href="/reports" data-new="2026-12-30"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a><a href="/selling" data-new="2026-12-09"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/></svg>My store</a><a href="/orders" data-new="2026-12-09"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Orders</a><a href="/market" data-new="2026-12-08"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>BrickCollect Market</a></div><div class="hm-b"><p class="hm-h">Explore</p><a href="/sets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All sets</a><a href="/deals" data-new="2026-11-22"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Deals</a><a href="/blog" data-new="2026-11-13"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Blog</a><a href="/whats-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>What’s new</a></div><div class="hm-b"><p class="hm-h">Help</p><a href="/getting-started"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>Getting started</a><a href="/about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About BrickCollect</a></div><div class="hm-b"><p class="hm-h">Your account</p><a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My account</a><a href="/admin" class="hm-admin" id="hmAdmin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Admin <span class="unew" id="hmAdminNew" hidden></span></a><a href="#" data-hm="signOutBtn" class="hm-in" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a></div><div class="hm-b hm-set"><p class="hm-h">Settings</p><label class="hm-cur"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9.5a3 3 0 0 0-3-2h-.5a2.5 2.5 0 0 0 0 5h1a2.5 2.5 0 0 1 0 5H12a3 3 0 0 1-3-2M12 5.5v2M12 17.5v1"/></svg>Currency <select id="curSel" class="cur" aria-label="Currency" title="Currency"></select></label></div></nav></details>
     </div>
   </div>
 </header>
@@ -1086,7 +1097,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
       <li><b>Select “I own it”</b><span>Select “I own it” (the box beside a set) to add it to your collection. Tap its condition to set new, used or incomplete and how many copies.</span></li>
       <li><b>Star what you want</b><span>Starred sets go on your Wanted list with prices and Buy buttons. Export any list as a spreadsheet.</span></li>
     </ol>
-    <div class="welcome-foot"><span class="hint">Open the Timeline tab to see sets from your favourite films and shows in story order. Selling? “Sell or trade” shows what your collection is worth and keeps your sale or trade list. Already tracking your sets somewhere else? <button class="linkbtn" type="button" data-import>Import them</button>.</span><button class="btn primary" type="button" id="gotIt">Got it</button></div>
+    <div class="welcome-foot"><span class="hint">Open the Timeline tab to see sets from your favourite films and shows in story order. Selling? Reports (in the ☰ menu) shows what your collection is worth and keeps your sale or trade list. Already tracking your sets somewhere else? <button class="linkbtn" type="button" data-import>Import them</button>.</span><button class="btn primary" type="button" id="gotIt">Got it</button></div>
     <button class="icon-btn x" id="hideWelcome" aria-label="Hide getting started"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </section>
   <section class="stats" aria-label="Collection summary">
@@ -1124,7 +1135,7 @@ th.myh{white-space:normal;line-height:1.35;min-width:72px}
     </div>
   </section>
 
-  <div class="filtrow"><button class="btn filtbtn" id="filtToggle" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filtLabel">Filters</span></button><button class="btn clearf on" id="fiClearM" type="button" hidden title="Clear all filters and search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>
+  <div class="filtrow"><button class="btn filtbtn" id="filtToggle" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filtLabel">Filters</span></button><button class="btn clearf on" id="fiClearM" type="button" hidden title="Clear all filters and search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button><div class="sumline" id="sumLine" hidden><span id="sumText"></span><a href="/reports" id="sumLink">Reports ›</a></div></div>
   <section class="filters" id="filters" aria-label="Filters">
     <div class="field"><label for="fiBrand">Brand</label><select id="fiBrand"><option value="">All brands</option><option value="LEGO">LEGO</option></select></div>
     <div class="field"><label for="fiTheme">Theme</label><select id="fiTheme"><option value="">All themes</option></select></div>
@@ -1445,6 +1456,19 @@ if (prefs.listView) listView = prefs.listView;
 // /wanted: My collection locked to the Wanted view (its own page; My collection keeps its own saved view).
 const WANT_PAGE = /^\/wanted(\.html)?\/?$/.test(location.pathname), homeView = listView, homeSort = sort;
 if (!WANT_PAGE && listView === 'wanted') listView = 'all';
+// /reports: the summary cards, Collection insights and Sell or trade. The list shows only for the Sale or trade and Sold lists.
+const REPORT_PAGE = /^\/reports(\.html)?\/?$/.test(location.pathname), homeKind = kind, homeFocus = focus;
+if (!WANT_PAGE && (listView === 'sale' || listView === 'sold')) listView = 'all'; // those lists live on /reports
+if (!WANT_PAGE && !REPORT_PAGE) document.body.classList.add('collpage');
+if (REPORT_PAGE) {
+  document.body.classList.add('reportpage'); document.title = 'Reports · BrickCollect';
+  listView = 'all'; kind = 'sets'; focus = null; prefs.insOpen = prefs.sellOpen = true;
+  const ph = document.querySelector('.pagehead');
+  if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/collection">My collection</a><span class="sep">›</span><span>Reports</span></nav><h2 class="pg-h1">Reports</h2>';
+  // Filters and the Minifigures / Sets switch come first: they decide what every report counts.
+  const st = document.querySelector('.stats'), tabs = document.querySelector('.toolbar .tabs');
+  st.before(document.querySelector('.filtrow'), $('filters'), tabs);
+}
 if (WANT_PAGE) {
   listView = 'wanted'; document.body.classList.add('wantpage'); sort = prefs.wantSort || { key: 'best', dir: 'asc' };
   [['best:asc', 'Cheapest first'], ['retsoon:asc', 'Retiring soonest'], ['save:desc', 'Biggest saving vs RRP']].reverse().forEach(([k, l]) => $('sortSel')?.add(new Option(l, k), 0)); document.title = 'Wanted list · BrickCollect';
@@ -1954,7 +1978,7 @@ function valueOne(i, c) {
 //   items = shared prices, BrickLink numbers, retired status · subthemes = subthemes, tags, Film / Series
 //   sets = other brands' sets · sync = Sync Prices · usage = Admin page
 const can = p => !!db && !!uid && (role === 'super' || perms?.[role]?.[p] === true);
-function savePrefs() { lsSet('bc-prefs', { kind, sort: WANT_PAGE ? homeSort : sort, wantSort: WANT_PAGE ? sort : prefs.wantSort, focus, listView: WANT_PAGE ? homeView : listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
+function savePrefs() { lsSet('bc-prefs', { kind: REPORT_PAGE ? homeKind : kind, sort: WANT_PAGE || REPORT_PAGE ? homeSort : sort, wantSort: WANT_PAGE ? sort : prefs.wantSort, focus: REPORT_PAGE ? homeFocus : focus, listView: WANT_PAGE || REPORT_PAGE ? (['sale', 'sold', 'wanted'].includes(homeView) ? 'all' : homeView) : listView, lastCond: prefs.lastCond, incPct: prefs.incPct, currency: prefs.currency, sellPct: prefs.sellPct, sellOpen: prefs.sellOpen, insOpen: prefs.insOpen, insMetric: prefs.insMetric, insCond: prefs.insCond, needMode: prefs.needMode, region: prefs.region, fsOnly: prefs.fsOnly, theme: prefs.theme, hideWelcome: $('welcome').hidden, filters: { brand: fi.brand.value, theme: fi.theme.value, sub: fi.sub.value, film: fi.film.value, set: fi.set.value, year: fi.year.value, ret: fi.ret.value } }); }
 
 /* ---------- buy links (affiliate links when set up) ----------
    Each brand has a link template; {num} is the set number (75192 for LEGO 75192-1) and {name} the set name.
@@ -2431,6 +2455,7 @@ function paintWantStats(pool, isScoped, noun, sum, nm, all) {
 
 function render() {
   if (WANT_PAGE) listView = 'wanted';
+  if (REPORT_PAGE) { tlOpen = false; document.body.classList.toggle('salelist', listView === 'sale' || listView === 'sold'); }
   if (sort.key === 'myprice' && listView !== 'sale') sort = { key: 'year', dir: 'desc' }; // Your price is only a column in the Sale or trade list
   if ((sort.key === 'soldprice' || sort.key === 'solddate') && listView !== 'sold') sort = { key: 'year', dir: 'desc' }; // and Sold price only in Sold
   paintSortSel();
@@ -2513,7 +2538,14 @@ function render() {
   }
   if (WANT_PAGE) paintWantStats(isScoped ? list.filter(inScope) : list, isScoped, noun, sum, nm, list);
 
-  renderInsights();
+  // My collection's one summary line (the full figures are on /reports).
+  if (!WANT_PAGE && !REPORT_PAGE) {
+    const n = v => v.toLocaleString(), show = !tlOpen && (hasIn.length || isScoped);
+    $('sumLine').hidden = !show;
+    if (show) $('sumText').innerHTML = isScoped ? `You own <b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun} in view${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : `You own <b>${n(hasIn.length)}</b> ${hasIn.length === 1 ? noun.slice(0, -1) : noun}`;
+  }
+
+  if (REPORT_PAGE) renderInsights();
 
   // rows
   const base = isScoped ? list.filter(inScope) : list;
@@ -2828,7 +2860,7 @@ document.addEventListener('click', e => {
     const x = findItem(n) || { n }, groups = soldGroups(x), day = $('soldDate')?.value || todayIso(), add = [];
     groups.forEach((g, i) => { const v = parseFloat(copiesEl.querySelector(`[data-soldin="${i}"]`)?.value); add.push({ c: g.c, q: g.q, d: day > todayIso() ? todayIso() : day, ...(v > 0 ? { p: { p: v, c: cur() } } : {}) }); });
     soldConfirm = false; const own = copiesOf({ n }), sq = saleOf({ n }), left = {}; for (const c of CONDS) left[c] = own[c] - sq[c];
-    const k = saleCount({ n }); setInfo(n, { qty: left, sale: {}, sold: [...soldOf({ n }), ...add] }); toast(`Removed ${k} sold or traded ${k === 1 ? 'copy' : 'copies'}. They’re under Sell or trade → Sold.`, 4000);
+    const k = saleCount({ n }); setInfo(n, { qty: left, sale: {}, sold: [...soldOf({ n }), ...add] }); toast(`Removed ${k} sold or traded ${k === 1 ? 'copy' : 'copies'}. They’re in Reports, under Sell or trade → Sold.`, 4000);
     track('sold_record', { copies: k, priced: add.filter(a => a.p).reduce((t, a) => t + a.q, 0) });
     newTipSeen('sold', 'used'); if (newTipShown === 'sold') document.getElementById('newTip')?.remove();
     if (copyCount({ n })) placeCopies(); else closeCopies(); return;
@@ -3436,7 +3468,7 @@ function renderInsights() {
   { const bk = $('insBack'), nb = fi.brand.value && fi.brand.value !== 'LEGO';
     const lab = fi.sub.value ? `← Back to ${fi.theme.value}` : fi.theme.value ? (nb ? `← All ${fi.brand.value}` : '← All themes') : nb ? '← All brands' : '';
     bk.hidden = !lab; bk.textContent = lab; }
-  $('insIntro').textContent = fi.sub.value ? `${fi.sub.value}, in ${fi.theme.value}.` : bySub ? `${fi.theme.value} by subtheme. Tap one to show its sets.` : `Inner ring: brands. Outer ring: themes. Tap a theme to show its sets.`;
+  $('insIntro').textContent = fi.sub.value ? `${fi.sub.value}, in ${fi.theme.value}.` : bySub ? `${fi.theme.value} by subtheme. Tap one to look closer.` : `Inner ring: brands. Outer ring: themes. Tap a theme to look closer.`;
   if (!own.length || !insTotal) {
     $('insGrid').hidden = true; $('insEmpty').hidden = false; $('insEmpty').textContent = !own.length ? (cond === 'all' ? 'You don’t own any of the sets in view yet.' : `You don’t own any ${cond} copies of the sets in view.`) : 'None of these sets have a price yet.';
     return;
@@ -4715,6 +4747,11 @@ document.addEventListener('click', e => { if (!e.target.closest?.('[data-import]
 
 /* ---------- versions and What's new (new features only; newest first) ---------- */
 const RELEASES = [
+  { v: '0.70', date: '30 December 2026', title: 'Add minifigures from the set page', items: [
+    ['Set pages', 'every minifigure now has its own I own it box and a star for your Wanted list, plus a button to add them all. It saves right there, without leaving the page.'],
+    ['Reports', 'a new page in the ☰ menu with your collection’s value, what’s left to collect, Collection insights and Sell or trade.'],
+    ['My collection', 'tidied up: it’s now just your list, with one summary line and a link to Reports.'],
+  ] },
   { v: '0.65', date: '29 December 2026', title: 'Deals in more countries', items: [
     ['Deals', 'now for the United States, United Kingdom, Canada and Europe as well as Australia. You see your own country’s sales first, in its currency, with buttons for the others.'],
     ['Set pages', 'a set on special in your country now has its own deal box: the store, the price, how much you save and a button to buy it.'],
@@ -5097,6 +5134,7 @@ function linkAction() {
   if (q.get('q') && !n) { clearFilters(); $('q').value = q.get('q'); q.delete('q'); history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash); kind = 'sets'; tlOpen = false; limit = PAGE; savePrefs(); render(); track('search_from_page'); }
   if (['S', 'R'].includes(q.get('ret')) && !n) { fi.ret.value = q.get('ret'); fi.ret.classList.add('set-on'); q.delete('ret'); history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash); kind = 'sets'; tlOpen = false; limit = PAGE; render(); }
   // /collection#sell (from My sale or trade list): open Sell or trade and scroll to it.
+  if (location.hash === '#sell' && !REPORT_PAGE) { location.replace('/reports#sell'); return; }
   if (location.hash === '#sell') { history.replaceState(null, '', location.pathname + location.search); prefs.sellOpen = true; savePrefs(); paintSell(); setTimeout(() => { const b = $('sellToggle').closest('section') || $('sellToggle'), h = document.querySelector('header.top'), off = h && getComputedStyle(h).position !== 'static' ? h.offsetHeight : 0; scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + scrollY - off - 12), behavior: 'smooth' }); }, 300); }
   // From /account: Export, and the account panel (sign out, delete).
   if (location.hash === '#export') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => $('exportBtn').click(), 600); }

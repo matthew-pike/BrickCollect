@@ -542,6 +542,77 @@
     } }
 
 
+  /* set page: tick or star each minifigure here, without leaving the page. Signed in, only that minifigure's entry in
+     your collection is written (in a transaction, so nothing else changes); otherwise it's kept in this browser, up to
+     the free items, the same as My collection. Minifigures of a set you own already count as yours. */
+  const figBar = $('figBar');
+  if (figBar) {
+    const setN = figBar.dataset.set, owns = [...document.querySelectorAll('[data-figown]')], msg = $('figMsg'), FREE_FIGS = 10;
+    let items = null, ref = null, api = null, busy = false;
+    const e0 = n => (items && items[n]) || {}, withSet = () => !!e0(setN).owned;
+    const copies = v => v.qty && typeof v.qty === 'object' ? Object.values(v.qty).reduce((t, q) => t + (Number(q) || 0), 0) : 1;
+    const paintFigs = () => {
+      const w = withSet(); let have = 0;
+      owns.forEach(b => {
+        const v = e0(b.dataset.figown), on = !!v.owned || w, c = b.closest('.figc'), s = c.querySelector('.figstar');
+        if (on) have++;
+        b.checked = on; b.disabled = busy || !items || (w && !v.owned); c.classList.toggle('on', on);
+        b.nextElementSibling.textContent = v.owned ? (copies(v) > 1 ? `I own ${copies(v)}` : 'I own it') : w ? 'With your set' : 'I own it';
+        s.hidden = on; s.disabled = busy || !items; s.setAttribute('aria-pressed', String(!!v.wanted)); s.title = v.wanted ? 'Remove from your Wanted list' : 'Add to your Wanted list';
+      });
+      $('figAll').hidden = w || have === owns.length; $('figAll').disabled = busy || !items;
+      return have;
+    };
+    const say = t => { msg.textContent = t; };
+    const status = () => { const have = paintFigs(); say(withSet() ? 'You own this set, so its minifigures are in your collection.' : have ? `You own ${have} of these ${owns.length}.` : 'Got some of these? Tick the ones you own.'); };
+    const load = async () => {
+      if (!acct) { items = lsGet('bc-collection') || {}; status(); return; }
+      paintFigs();
+      api = await loadFB(); const uid = await api.user.id();
+      if (!uid) { say('Sign in again to add minifigures.'); return; }
+      ref = api.fs.doc(`data/users/${uid}/collection`);
+      const d = await ref.get(); items = (d.exists && d.data().items) || {}; status();
+    };
+    // change: { fig number: entry => new entry }. Returns false when nothing was saved.
+    const save = async change => {
+      const apply = src => Object.fromEntries(Object.entries(change).map(([n, f]) => [n, f({ ...(src[n] || {}) })]));
+      if (!acct) {
+        const now = lsGet('bc-collection') || {}, next = { ...now, ...apply(now) };
+        for (const n of Object.keys(change)) if (!Object.keys(next[n]).length) delete next[n];
+        const cnt = o => Object.values(o).filter(v => v && (v.owned || v.wanted)).length;
+        if (cnt(next) > FREE_FIGS && cnt(next) > cnt(now)) { const d = authDialog(); d.dataset.next = ''; d.showModal(); loadFB().catch(() => {}); track('signup_gate', { from: 'set_page_minifigures' }); return false; }
+        lsSet('bc-collection', next); items = next; return true;
+      }
+      const FP = window.firebase.firestore.FieldPath;
+      items = await api.fs.runTransaction(async tx => {
+        const d = await tx.get(ref), cur = (d.exists && d.data().items) || {}, up = apply(cur);
+        if (d.exists) tx.update(ref, ...Object.entries(up).flatMap(([n, v]) => [new FP('items', n), v]), 'updatedAt', Date.now());
+        else tx.set(ref, { items: up, updatedAt: Date.now() });
+        return { ...cur, ...up };
+      });
+      return true;
+    };
+    const run = async (change, ev) => {
+      if (busy || !items) return;
+      busy = true; paintFigs(); let ok = false, err = false;
+      try { ok = await save(change); } catch (e) { err = true; console.warn('minifigures', e); }
+      busy = false; status();
+      if (err) say('Couldn’t save that change. Try again.'); else if (ok) track(ev, { item_type: 'minifigure', from: 'set_page' });
+    };
+    const own = q => me => { if (me.owned) return me; me.owned = true; delete me.wanted; if (!me.cond) me.cond = prefs().lastCond || 'used'; if (q > 1) me.qty = { [me.cond]: q }; return me; };
+    owns.forEach(b => b.addEventListener('change', () => {
+      const n = b.dataset.figown, v = e0(n);
+      if (b.checked) { run({ [n]: own(1) }, 'set_ticked'); return; }
+      if (v.sale && Object.keys(v.sale).length) { status(); say('That one is on your sale or trade list. Take it off there first, in My collection.'); return; }
+      if (copies(v) > 1 && !confirm(`Remove all ${copies(v)} copies from your collection?`)) { status(); return; }
+      run({ [n]: me => { for (const k of ['owned', 'cond', 'qty', 'sale', 'saleInfo']) delete me[k]; return me; } }, 'set_unticked');
+    }));
+    document.querySelectorAll('[data-figwant]').forEach(b => b.addEventListener('click', () => { const n = b.dataset.figwant, on = !e0(n).wanted; run({ [n]: me => { if (on && !me.owned) me.wanted = true; else delete me.wanted; return me; } }, on ? 'add_to_wanted' : 'remove_wanted'); }));
+    $('figAll').onclick = () => run(Object.fromEntries(owns.filter(b => !e0(b.dataset.figown).owned).map(b => [b.dataset.figown, own(Number(b.closest('.figc').querySelector('.fig').dataset.q) || 1)])), 'minifigures_add_all');
+    const start = () => load().catch(e => { console.warn('minifigures', e); say('Couldn’t load your collection. Reload the page to try again.'); });
+    start(); addEventListener('pageshow', e => { if (e.persisted) start(); });
+  }
+
   /* home page: tick sets here */
   const boxes = [...document.querySelectorAll('input[data-own]')];
   if (!boxes.length) return;
