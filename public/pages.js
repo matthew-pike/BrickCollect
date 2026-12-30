@@ -162,6 +162,28 @@
       }).catch(() => {});
     } }
 
+  /* Home's thin carousel: moves every 7 seconds; stops while you point at it, when you use the buttons, and for people who prefer less motion */
+  { const h = $('hStrip'), tr = h && h.querySelector('.hs-track');
+    if (h) try {
+      const d = JSON.parse($('hsData').textContent), now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+      const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const set = (x, cls, k, go, cta) => x ? `<a class="hs ${cls}" href="${e(x.u)}" data-cta="${cta}"><span class="hs-bg" aria-hidden="true"><img src="${e(x.i)}" alt=""></span><span class="hs-in"><span class="hs-pic"><img src="${e(x.i)}" alt=""></span><span class="hs-t"><b><em>${k}</em>${e(x.n)}</b><span>${e(x.s)}</span></span><span class="hs-go">${go}</span></span></a>` : '';
+      tr.insertAdjacentHTML('beforeend', set(d.day[day % d.day.length], 'hs-day', 'Set of the day', 'See the set', 'strip_day') + set(d.ret[day % (d.ret.length || 1)], 'hs-ret', 'Retiring soon', 'See the set', 'strip_retiring')
+        + '<a class="hs hs-tl" href="/timeline" data-cta="strip_timeline"><span class="hs-in"><svg class="hs-line" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 30h112"/><circle cx="20" cy="30" r="7"/><circle cx="60" cy="30" r="11"/><circle cx="100" cy="30" r="7"/></svg><span class="hs-t"><b>Movies and shows in story order</b><span>Star Wars, Marvel, Dune, Tron and more, with their sets.</span></span><span class="hs-go">Open the Timeline</span></span></a>');
+      const L = [...tr.children]; let i = 0, on = !matchMedia('(prefers-reduced-motion: reduce)').matches, over = false;
+      const dots = h.querySelector('.hs-dots'); dots.innerHTML = L.map((x, j) => `<button type="button" data-hsgo="${j}" aria-label="Slide ${j + 1} of ${L.length}"></button>`).join('');
+      // The next slide comes in from one side as the current one leaves by the other.
+      const go = (n, dir = 1) => { const was = L[i], k = (n + L.length) % L.length, x = L[k];
+        if (x !== was) { L.forEach(y => { if (y !== was) y.style.transition = 'none'; }); x.style.transform = `translateX(${dir * 100}%)`; x.offsetWidth; x.style.transition = ''; was.style.transition = ''; was.style.transform = `translateX(${-dir * 100}%)`; }
+        i = k; x.style.transform = 'none'; L.forEach((y, j) => { y.classList.toggle('on', j === i); y.inert = j !== i; }); [...dots.children].forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); };
+      const play = v => { on = v; h.classList.toggle('paused', !v); h.querySelector('[data-hs="0"]').setAttribute('aria-label', v ? 'Pause' : 'Play'); };
+      go(0); play(on); h.querySelector('.hs-nav').hidden = false;
+      h.querySelector('.hs-nav').addEventListener('click', ev => { const q = ev.target.closest('[data-hsgo]'); if (q) { const n = Number(q.dataset.hsgo); play(false); go(n, n < i ? -1 : 1); return; } const b = ev.target.closest('[data-hs]'); if (!b) return; const s = Number(b.dataset.hs); if (s) { play(false); go(i + s, s); } else play(!on); });
+      h.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') over = true; }); h.addEventListener('pointerleave', () => { over = false; });
+      let x0 = null; tr.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, { passive: true }); tr.addEventListener('touchend', ev => { const dx = ev.changedTouches[0].clientX - x0; if (x0 !== null && Math.abs(dx) > 40) { const s = dx < 0 ? 1 : -1; play(false); go(i + s, s); } x0 = null; });
+      setInterval(() => { if (on && !over && !document.hidden && !h.contains(document.activeElement)) go(i + 1); }, 7000);
+    } catch {} }
+
   /* Bricks: List, Tiles or Pictures, remembered in this browser */
   { const v = $('bView'), main = document.querySelector('main');
     if (v) {
