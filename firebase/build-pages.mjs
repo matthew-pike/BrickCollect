@@ -492,7 +492,7 @@ const tagList = (tags, max = 99) => (tags || []).length ? `<p class="post-tags">
 const newsImg = s => s.img || (byNum.get(s.n) && imgUrl(byNum.get(s.n))) || `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(s.n.toLowerCase())}.jpg`;
 const NOIMG = `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',title:'No picture yet'}))"`;
 // A news post's button address (cta.url) becomes a link wherever its text names it, e.g. youtube.com/@BrickCollect
-const ctaLink = (a, html) => { if (!a.cta) return html; const bare = a.cta.url.replace(/^https?:\/\/(www\.)?/, ''); return html.split(esc(bare)).join(`<a href="${esc(a.cta.url)}" target="_blank" rel="noopener">${esc(bare)}</a>`); };
+const ctaLink = (a, html) => { if (!a.cta || a.cta.url[0] === '/') return html; const bare = a.cta.url.replace(/^https?:\/\/(www\.)?/, ''); return html.split(esc(bare)).join(`<a href="${esc(a.cta.url)}" target="_blank" rel="noopener">${esc(bare)}</a>`); };
 const leadImg = a => a.img || ((a.sets || []).length ? newsImg(a.sets[0]) : '');
 // Article page picture: one set → a single picture; several sets → a slideshow of every set's picture
 // (swipe on phones, ‹ › buttons and dots elsewhere; a picture that fails to load drops out of the show).
@@ -595,7 +595,7 @@ if (UPDATES.length) {
     const lead = leadImg(a);
     write(`.${a.path}.html`, shell({ path: a.path, title: `${a.title} | BrickCollect`, h1: esc(a.title), img: lead, crumbs: [['Blog', '/blog'], [a.title, a.path]],
       desc: a.intro,
-      body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${ctaLink(a, esc(a.intro.replace(/\.$/, '')))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${ctaLink(a, esc(p))}</p>`).join('')}${a.cta ? `<p><a class="btn primary" href="${esc(a.cta.url)}" target="_blank" rel="noopener" data-cta="news">${esc(a.cta.text)} ↗</a></p>` : ''}</div></div>
+      body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${ctaLink(a, esc(a.intro.replace(/\.$/, '')))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${ctaLink(a, esc(p))}</p>`).join('')}${a.cta ? `<p><a class="btn primary" href="${esc(a.cta.url)}"${a.cta.url[0] === '/' ? '' : ' target="_blank" rel="noopener"'} data-cta="news">${esc(a.cta.text)}${a.cta.url[0] === '/' ? '' : ' ↗'}</a></p>` : ''}</div></div>
 ${(a.sets || []).length ? `<section class="hsec"><div class="hhead"><h2>The sets</h2>${a.theme ? `<a href="${esc(themePath(a.theme))}">All LEGO ${esc(a.theme)} sets${ARR}</a>` : ''}</div><div class="cards">${a.sets.map(newsSet).join('')}</div></section>` : ''}
 ${tagList(a.tags)}
 ${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(', ')}</p>` : ''}</article>` }));

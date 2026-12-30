@@ -1,5 +1,112 @@
 [
   {
+    "slug": "new-on-the-timeline-tron-dune-harry-potter-series-doctor-doom",
+    "date": "2026-12-30",
+    "kicker": "BrickCollect",
+    "title": "New on the Timeline: Tron, Dune, the Harry Potter series and Doctor Doom",
+    "intro": "The BrickCollect Timeline puts sets in the order of the films and shows they come from. Tron and Dune now have their own tabs, and the new Harry Potter series and Avengers: Doomsday have joined theirs.",
+    "body": [
+      "Harry Potter: HBO’s new series started on Christmas Day, and LEGO’s first sets based on it come out on 1 January. Privet Drive, Gryffindor Common Room and Hogwarts Express & Platform 9¾ are already in BrickCollect, so you can add them to your Wanted list now.",
+      "Dune: four entries, from Dune: Prophecy to Dune: Part Three, which opened in December. The Atreides Royal Ornithopter sits with Part One, and the new Shai-Hulud sandworm, out on 1 January, sits with Part Two.",
+      "Marvel: Avengers: Doomsday is on the Timeline with its sets, including the Doctor Doom Bust, the Quinjet and the New Avengers Tower. A mech battle between Doctor Doom and Thor follows on 1 January.",
+      "Tron: all three films and Tron: Uprising. There’s one LEGO set so far, the TRON: Legacy light cycles from LEGO Ideas in 2018.",
+      "The Timeline has a new look too. Pick a film or show from the tabs along the top, then use Filters to see one brand, a year, or only the sets you still need."
+    ],
+    "cta": {
+      "text": "Open the Timeline",
+      "url": "/timeline"
+    },
+    "sets": [
+      {
+        "n": "11392-1",
+        "name": "Dune: Shai-Hulud - Sandworm of Arrakis",
+        "pieces": 1837,
+        "out": "1 Jan 2027"
+      },
+      {
+        "n": "76345-1",
+        "name": "Doctor Doom Bust",
+        "pieces": 379,
+        "out": "now"
+      },
+      {
+        "n": "76487-1",
+        "name": "Hogwarts Express & Platform 9¾",
+        "pieces": 771,
+        "out": "1 Jan 2027"
+      },
+      {
+        "n": "21314-1",
+        "name": "TRON: Legacy",
+        "pieces": 230,
+        "out": "2018"
+      },
+      {
+        "n": "76482-1",
+        "name": "Gryffindor Common Room",
+        "pieces": 738,
+        "out": "1 Jan 2027"
+      },
+      {
+        "n": "76481-1",
+        "name": "Privet Drive",
+        "pieces": 545,
+        "out": "1 Jan 2027"
+      },
+      {
+        "n": "76352-1",
+        "name": "Avengers: Doomsday New Avengers Tower",
+        "pieces": 954,
+        "out": "now"
+      },
+      {
+        "n": "76347-1",
+        "name": "Avengers: Doomsday Quinjet",
+        "pieces": 433,
+        "out": "now"
+      },
+      {
+        "n": "67003-1",
+        "name": "Mech Battle: Doctor Doom vs. Thor",
+        "pieces": 237,
+        "out": "1 Jan 2027"
+      },
+      {
+        "n": "10327-1",
+        "name": "Dune Atreides Royal Ornithopter",
+        "pieces": 1369,
+        "out": "2024"
+      }
+    ],
+    "tags": [
+      "BrickCollect",
+      "Timeline",
+      "Harry Potter",
+      "Dune",
+      "Marvel",
+      "Tron",
+      "2027 sets"
+    ],
+    "sources": [
+      {
+        "title": "Warner Bros. Discovery",
+        "url": "https://press.wbd.com/us/media-release/hbo-0/harry-potter/hbo-original-series-harry-potter-and-philosophers-stone-debut-around-world-christmas"
+      },
+      {
+        "title": "Blocks",
+        "url": "https://blocksmag.com/first-new-lego-harry-potter-hbo-series-sets-revealed/"
+      },
+      {
+        "title": "LEGO",
+        "url": "https://www.lego.com/en-us/product/dune-shai-hulud-sandworm-of-arrakis-11392"
+      },
+      {
+        "title": "Brick Fanatics",
+        "url": "https://www.brickfanatics.com/first-look-lego-avengers-doomsday-latverian-witch"
+      }
+    ]
+  },
+  {
     "slug": "brickcollect-on-youtube",
     "date": "2026-12-06",
     "kicker": "BrickCollect",
