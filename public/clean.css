@@ -310,3 +310,6 @@ main[data-bv=list] .tiles{grid-template-columns:repeat(auto-fill,minmax(300px,1f
 /* Text pages (What's new, Privacy): no boxes */
 .prose>.box.box{border:0;border-radius:0;background:none;box-shadow:none;padding:0;margin:0 0 22px}
 .con-note.con-note,.mknote.mknote{max-width:none}
+/* My collection: Reports matches the Filters button beside it */
+.collpage .pagehead .sumline a{display:inline-flex;align-items:center;box-sizing:border-box;height:38px;padding:0 14px;border:1px solid color-mix(in srgb,var(--accent) 42%,var(--panel));border-radius:8px;background:var(--panel);font-size:13px;font-weight:500;line-height:36px}.collpage .pagehead .sumline a:hover{border-color:var(--accent);text-decoration:none}@media (max-width:640px){.collpage .pagehead .sumline a{display:none}}
+.collpage .pagehead .sumline a{font-size:14px;align-self:baseline;position:relative;top:0}.collpage .pagehead .sumline:has(a){align-items:baseline}
