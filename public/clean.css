@@ -263,3 +263,7 @@ a.wg:hover,.tile:hover,a.feat:hover,.tl-card:not(.on):hover{border-color:var(--a
 .top .hmenu .hm-h{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;line-height:1.5}
 /* Section headings: their button sits right beside the title, in the small size */
 .hhead.hhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 14px}.hhead.hhead a{margin:0;min-height:32px!important;padding:4px 10px!important;font-size:12.5px!important}
+/* Home: welcome line under the title */
+.home-tag{margin:-6px 0 0;font-size:17px;line-height:1.4;color:var(--muted)}.home-tag~.hsec:not(.hsec~.hsec){margin-top:20px}
+@media (max-width:640px){.home-head h1{font-size:21px!important}.home-tag{margin-top:-2px;font-size:16px}}
+@media (max-width:640px){.titlerow.bricks-head.home-head.home-head{column-gap:8px}.titlerow.bricks-head.home-head.home-head>h1.h1,.titlerow.bricks-head.home-head.home-head.home-head>h1{font-size:20px!important;white-space:nowrap}}
