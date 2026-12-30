@@ -3280,7 +3280,7 @@ let ownRows = [], bulkOwnBusy = false, lastBulk = null;
 function bulkOwn(on) {
   const targets = ownRows.filter(x => !fromSet(x) && owned(x) !== on);
   if (!targets.length) { render(); return; }
-  lastBulk = targets.map(x => [x.n, owned(x)]);
+  lastBulk = targets.map(x => [x.n, structuredClone(mine.get(x.n) || {}), copiesOf(x)]); // the whole entry, so Undo puts back copies, conditions, sale list and star
   for (const x of targets) setInfo(x.n, { owned: on }, { quiet: true });
   const noun = kind === 'sets' ? 'set' : 'minifigure';
   const label = `${on ? 'Marked' : 'Unmarked'} ${targets.length.toLocaleString()} ${noun}${targets.length > 1 ? 's' : ''}${on ? ' as owned' : ''}.`;
@@ -3290,7 +3290,7 @@ function bulkOwn(on) {
   undo.onclick = () => {
     if (!lastBulk) return;
     const back = lastBulk; lastBulk = null;
-    for (const [n, was] of back) setInfo(n, { owned: was }, { quiet: true });
+    for (const [n, was, qty] of back) setInfo(n, was.owned ? { owned: true, qty, ...(was.sale ? { sale: was.sale } : {}), ...(was.saleInfo ? { saleInfo: was.saleInfo } : {}) } : { owned: false, wanted: !!was.wanted }, { quiet: true });
     setStatus(`Undone. ${back.length.toLocaleString()} ${noun}${back.length > 1 ? 's' : ''} put back.`);
     render();
   };
