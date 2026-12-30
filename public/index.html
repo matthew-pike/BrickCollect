@@ -1129,7 +1129,9 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
   </section>
 
   <div class="filtrow"><button class="btn filtbtn" id="filtToggle" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filtLabel">Filters</span></button><button class="btn clearf on" id="fiClearM" type="button" hidden title="Clear all filters and search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button><div class="sumline" id="sumLine" hidden><span id="sumText"></span><a href="/reports" id="sumLink">Reports ›</a></div></div>
-  <section class="filters" id="filters" aria-label="Filters">
+  <div class="filtback" id="filtBack"></div>
+  <section class="filters" id="filters" role="dialog" aria-label="Filters" tabindex="-1">
+    <div class="filthead"><h2>Filters</h2><button type="button" class="icon-btn" id="filtX" aria-label="Close filters" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="field"><label for="fiBrand">Brand</label><select id="fiBrand"><option value="">All brands</option><option value="LEGO">LEGO</option></select></div>
     <div class="field"><label for="fiTheme">Theme</label><select id="fiTheme"><option value="">All themes</option></select></div>
     <div class="field"><label for="fiSub">Subtheme</label><select id="fiSub"><option value="">Pick a theme first</option></select></div>
@@ -1141,6 +1143,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
     <button class="btn" id="mytagBtn" hidden title="Add one of your own tags to everything you own or want in view">Add my tag</button>
     <button class="btn" id="bulkBtn" title="Set the subtheme, or add or remove a tag, for every set in view">Bulk edit</button>
     <button class="btn clearf" id="fiReset" type="button" title="Clear all filters and search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear filters</button>
+    <button class="btn primary" id="filtDone" type="button">Show results</button>
   </section>
 
   <section class="board">
@@ -1455,16 +1458,15 @@ if (!WANT_PAGE && (listView === 'sale' || listView === 'sold')) listView = 'all'
 if (!WANT_PAGE && !REPORT_PAGE) {
   // One row: title and count on the left, Reports and Filters on the right. Themes are browsed on /sets.
   document.body.classList.add('collpage');
-  document.querySelector('.pagehead').append(document.querySelector('.filtrow'));
 }
 if (REPORT_PAGE) {
   document.body.classList.add('reportpage'); document.title = 'Reports · BrickCollect';
   listView = 'all'; kind = 'sets'; focus = null; prefs.insOpen = prefs.sellOpen = true;
   const ph = document.querySelector('.pagehead');
   if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/collection">My collection</a><span class="sep">›</span><span>Reports</span></nav><h2 class="pg-h1">Reports</h2>';
-  // Filters and the Minifigures / Sets switch come first: they decide what every report counts.
+  // The Minifigures / Sets switch comes first: with Filters, it decides what every report counts.
   const st = document.querySelector('.stats'), tabs = document.querySelector('.toolbar .tabs');
-  st.before(document.querySelector('.filtrow'), $('filters'), tabs);
+  st.before(tabs);
 }
 if (WANT_PAGE) {
   listView = 'wanted'; document.body.classList.add('wantpage'); sort = prefs.wantSort || { key: 'best', dir: 'asc' };
@@ -1472,6 +1474,7 @@ if (WANT_PAGE) {
   const ph = document.querySelector('.pagehead');
   if (ph) ph.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><span>Wanted list</span></nav><h2 class="pg-h1">Wanted list</h2>';
 }
+document.querySelector('.pagehead').append(document.querySelector('.filtrow')); // Filters sit on the right of the title on every list page
 // The About panel stays closed unless the visitor opens it with the (i) button.
 
 /* ---------- currency: prices are stored in AUD and shown in the visitor's currency ---------- */
@@ -2824,7 +2827,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-sort]'); if (!t) return;
   if (t.dataset.mymix) { openListing(t.dataset.mymix); return; }
   if (t.dataset.sort) { sort = sort.key === t.dataset.sort ? { key: sort.key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key: t.dataset.sort, dir: ['year', 'pieces', 'used', 'new', 'myprice', 'soldprice', 'solddate'].includes(t.dataset.sort) ? 'desc' : 'asc' }; savePrefs(); render(); return; }
-  if (t.id === 'filtToggle') { const o = !$('filters').classList.contains('open'); $('filters').classList.toggle('open', o); t.setAttribute('aria-expanded', o); return; }
+  if (t.id === 'filtToggle') { filtOpen(!$('filters').classList.contains('open')); return; }
   if (t.dataset.need) { prefs.needMode = t.dataset.need; savePrefs(); render(); return; }
   if (t.dataset.tl) { tlOpen = true; tlFollowTheme(); savePrefs(); render(); track('open_timeline'); return; }
   if (t.dataset.tlfr) { tlId = t.dataset.tlfr; tlPick = null; render(); return; }
@@ -2966,6 +2969,15 @@ sg.el.addEventListener('click', e => { const li = e.target.closest('[data-sg]');
 $('q').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || !$('q').value.trim()) return;
   clearTimeout(qT); const cleared = clearFilters(); if (kind === 'sets') focus = null; limit = PAGE; savePrefs(); render();
   if (cleared) { toast('Filters cleared to search everything'); track('search_clear_filters'); } });
+// Filters: a panel that slides out from the right, on every screen size.
+function filtOpen(o) {
+  const f = $('filters'); if (f.classList.contains('open') === o) return;
+  f.classList.toggle('open', o); $('filtBack').classList.toggle('open', o); $('filtToggle').setAttribute('aria-expanded', o);
+  if (o) { f.focus({ preventScroll: true }); track('filters_open'); } else $('filtToggle').focus({ preventScroll: true });
+}
+$('filtBack').onclick = $('filtX').onclick = $('filtDone').onclick = () => filtOpen(false);
+for (const id of ['addBtn', 'mytagBtn', 'bulkBtn']) $(id).addEventListener('click', () => filtOpen(false)); // these open their own form above the list
+document.addEventListener('keydown', e => { if (e.key === 'Escape') filtOpen(false); });
 $('fiReset').onclick = $('fiClearM').onclick = $('fiClearS').onclick = () => { const stuck = $('boardHead').classList.contains('stuck'); clearFilters(); $('q').value = ''; limit = PAGE; savePrefs(); render();
   // From the sticky header: go back to the top of the list, which is now a different (longer) list
   if (stuck) { const top = document.querySelector('.top'), off = getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0; scrollTo({ top: Math.max(0, $('boardHead').closest('.board').getBoundingClientRect().top + scrollY - off - 8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } };
@@ -4747,7 +4759,7 @@ const RELEASES = [
   { v: '0.70', date: '30 December 2026', title: 'Add minifigures from the set page', items: [
     ['Set pages', 'every minifigure now has New and Used tick boxes and a star for your Wanted list, plus buttons to add them all. It saves right there, without leaving the page.'],
     ['Reports', 'a new page in the ☰ menu with your collection’s value, what’s left to collect, Collection insights and Sell or trade.'],
-    ['My collection', 'tidied up: it’s now just your list, with Filters and Reports beside the title. Browse by theme on All sets.'],
+    ['My collection', 'tidied up: it’s now just your list, with Filters in a side panel beside the title. Browse by theme on All sets.'],
     ['A cleaner look', 'white background, thin lines and a simple top bar with links to every main page. Light or dark is now in the ☰ menu.'],
   ] },
   { v: '0.65', date: '29 December 2026', title: 'Deals in more countries', items: [
