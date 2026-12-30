@@ -3321,6 +3321,14 @@ try {
   new IntersectionObserver(([e]) => $('boardHead').classList.toggle('stuck', !e.isIntersecting), { rootMargin: `-${topBar.offsetHeight + 1}px 0px 0px 0px` }).observe(sentinel);
 } catch {}
 
+/* ---------- Cards or List (My collection, Wanted and Search): the same rows, drawn as picture cards by clean.css; remembered in this browser ---------- */
+if (!REPORT_PAGE && !TIMELINE_PAGE) {
+  $('filtToggle').insertAdjacentHTML('beforebegin', '<div class="bview" id="bView" role="group" aria-label="View"><button type="button" data-bv="pic" aria-pressed="false" title="Cards"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Cards</span></button><button type="button" data-bv="list" aria-pressed="true" title="List"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>List</span></button></div>');
+  const v = $('bView'), set = x => { document.body.classList.toggle('cardsview', x === 'pic'); v.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bv === x))); };
+  set(lsGet('bc-list-view') === 'pic' ? 'pic' : 'list');
+  v.addEventListener('click', e => { const b = e.target.closest('[data-bv]'); if (!b) return; set(b.dataset.bv); lsSet('bc-list-view', b.dataset.bv); track('list_view', { view: b.dataset.bv }); });
+}
+
 /* ---------- other brands (added by the owner, shared with everyone) ---------- */
 const catDocs = new Map(); // brandSlug -> { brand, items: { num: {...} }, moved: { oldNum: newNum } }
 // Renamed sets: a set's number is its key everywhere (collections, prices, tags, sale lists), so when an admin
