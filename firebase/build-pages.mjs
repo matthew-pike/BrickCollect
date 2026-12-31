@@ -251,7 +251,9 @@ function priceOf(x) {
   if (!sh.manualPrice) {
     const au = (sh.loc || {}).AU || {};
     const pick = f => au[f] != null ? au[f] : sh[f];
-    return { used: pick('used'), new: pick('new'), where: au.used != null || au.new != null ? 'AU' : 'world', at: (au.used != null || au.new != null) && au.at ? au.at : sh.pricedAt, src: 'BrickLink', ...rrp };
+    // A used set is never shown as worth more than a new one costs today.
+    const nw = pick('new'), us = pick('used');
+    return { used: us != null && nw != null && x.brand === 'LEGO' && !x.n.startsWith('fig-') ? Math.min(us, nw) : us, new: nw, where: au.used != null || au.new != null ? 'AU' : 'world', at: (au.used != null || au.new != null) && au.at ? au.at : sh.pricedAt, src: 'BrickLink', ...rrp };
   }
   return { used: sh.used, new: sh.new, where: '', at: sh.pricedAt, src: 'BrickLink', manual: true, ...rrp };
 }
@@ -259,7 +261,7 @@ const WHERE = { AU: 'sellers in Australia', US: 'sellers in the United States', 
 function priceNote(p) {
   const when = dayMonth(p.at) ? ` · ${dayMonth(p.at)}` : '';
   if (p.manual) return `Value set by BrickCollect${when}`;
-  return `New: cheapest copy listed now · Used: average of the last 6 months’ sales · by ${WHERE[p.where] || WHERE.world} on BrickLink${when}`;
+  return `New: cheapest copy listed now · Used: average of the last 6 months’ sales, never more than New · by ${WHERE[p.where] || WHERE.world} on BrickLink${p.where === 'world' ? '' : ' (worldwide where few have sold)'}${when}`;
 }
 function rrpNote(p) {
   const when = dayMonth(p.rrpAt) ? ` · ${dayMonth(p.rrpAt)}` : '';

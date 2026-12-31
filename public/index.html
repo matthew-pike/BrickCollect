@@ -1625,6 +1625,8 @@ function info(n) {
     out.worldFor = {}; const lp = (sh.loc || {})[rg];
     for (const f of ['used', 'new']) { if (lp && lp[f] != null) out[f] = lp[f]; else if (sh[f] != null) out.worldFor[f] = true; }
   }
+  // A used set is never shown as worth more than a new one costs today (prices typed in by hand are left alone).
+  if (!String(n).startsWith('fig-') && !sh.manualPrice && (sh.priceSource || 'BrickLink') === 'BrickLink' && out.used != null && out.new != null && out.used > out.new) out.used = out.new;
   // Your own price overrides the shared one (for you only). BrickLink numbers are always the shared ones.
   for (const k of ['used', 'new']) if (me[k] !== undefined && me[k] !== null) out[k] = me[k];
   out.owned = !!me.owned;
@@ -2446,7 +2448,7 @@ const COLS = () => [
   { key: 'sub', label: 'Subtheme' },
   { key: 'n', label: kind === 'sets' ? 'Set #' : 'RB #', tip: kind === 'sets' ? 'Set number, with the year it came out and its piece count underneath (R retired, RS retiring soon). Sort by year or pieces with the Sort menu.' : 'Rebrickable number, with the year it first came out underneath. Sort by year with the Sort menu.' }, ...(kind === 'figs' ? [{ key: 'bl', label: 'BL #' }] : []),
   ...(kind === 'sets' ? [{ key: 'rrp', label: `RRP<br>${cur()}`, cls: 'num myh pc', tip: `Recommended retail price: LEGO’s price on LEGO.com Australia, or the price on the brand’s own store for the other brands (LumiBricks, Pantasy, CaDA and more). In your currency. Where a set has no New price on BrickLink yet, its RRP counts towards your totals.` }] : []),
-  { key: 'used', label: `Used<br>${cur()}`, cls: 'num myh pc', tip: `Average used price on BrickLink over the last six months of sales ${priceRegion() !== 'world' ? `by sellers in ${LOCS[priceRegion()]} (worldwide, greyed with a W, where there are none)` : 'worldwide'}, or current listings if nothing sold. In your currency.` },
+  { key: 'used', label: `Used<br>${cur()}`, cls: 'num myh pc', tip: `Average used price on BrickLink over the last six months of sales ${priceRegion() !== 'world' ? `by sellers in ${LOCS[priceRegion()]} (worldwide, greyed with a W, where few have sold)` : 'worldwide'}${kind === 'sets' ? ', and never more than New' : ''}. In your currency.` },
   { key: 'new', label: `New<br>${cur()}`, cls: 'num myh pc', tip: `${kind === 'sets' ? 'Cheapest new copy listed for sale now on BrickLink (the sales average if none is listed)' : 'Average new price on BrickLink'} ${priceRegion() !== 'world' ? `from sellers in ${LOCS[priceRegion()]} (worldwide, greyed with a W, where there are none)` : 'worldwide'}. In your currency. The other brands aren’t sold on BrickLink: their store price is under RRP.` },
   ...(WANT_PAGE ? [{ key: 'best', label: `Best price<br>${cur()}`, cls: 'num c-besth', tip: `The cheapest way to get it in ${LOCS[priceRegion()]}: the cheapest new copy for sale from BrickLink sellers there (else their average new price), the average used price there, or a deal on special${['AU', 'world'].includes(priceRegion()) ? ', or the store price while it’s still sold. Shows how far under RRP it is' : ''}. Change the region with Prices. — means nothing has sold there lately.` }] : []),
   ...(listView === 'sale' ? [{ key: 'myprice', label: `Your price<br>${cur()}`, cls: 'num myh pc', tip: `What you’re asking for each copy, in ${cur()}. Type to change it: it’s saved straight away and used on your shared page, Copy a post and the BrickLink upload. Left empty, the BrickLink price at your Sell or trade percentage is used (shown greyed). Copies with different prices: click Mixed to set each one in Listing details.` }] : []),
@@ -2665,7 +2667,7 @@ function render() {
     const src = sh.priceSource && sh.priceSource !== 'BrickLink' ? sh.priceSource : 'BrickLink';
     const title = isMine ? `Your price, for you only.${sh[f] != null ? ` ${src}: ${money(sh[f])}.` : ''} Click and clear it to go back.`
       : isManual ? 'Set by you for everyone. The twice-daily refresh leaves it alone; clear it to go back to BrickLink.'
-      : (info(x.n).worldFor || {})[f] ? `${(sh.loc || {})[priceRegion()] ? 'No recent sales from' : 'Not yet checked for'} sellers in ${LOCS[priceRegion()]}, so this is the worldwide average (W). It’s fetched in the next twice-daily refresh. Click to set your own ${f} price`
+      : (info(x.n).worldFor || {})[f] ? `${(sh.loc || {})[priceRegion()] ? 'Too few recent sales from' : 'Not yet checked for'} sellers in ${LOCS[priceRegion()]}, so this is the worldwide average (W). It’s fetched in the next twice-daily refresh. Click to set your own ${f} price`
       : priceRegion() !== 'world' && v != null && (sh.priceSource || 'BrickLink') === 'BrickLink' ? `Average ${f} price from sellers in ${LOCS[priceRegion()]} on BrickLink. Click to set your own` : `Click to set your own ${f} price`;
     return `<button class="btn ghost price ${v != null ? 'has' : ''} ${isMine ? 'mine' : ''} ${isManual ? 'manual' : ''} ${!isMine && (info(x.n).worldFor || {})[f] ? 'world' : ''}" data-price="${f}" data-n="${esc(x.n)}" title="${esc(title)}" aria-label="${esc(title)}">${v != null ? money(v) : '—'}</button>`;
   };

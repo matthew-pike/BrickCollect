@@ -118,19 +118,35 @@ export async function blGet(path, query) {
   return body.data;
 }
 const num = v => (v == null || v === '' ? null : Math.round(Number(v) * 100) / 100);
-async function guide(type, no, cond, where) {
+// Cheapest copy listed for sale, skipping prices that look like mistakes or incomplete copies: under half the middle
+// asking price (of the worldwide listings when known, passed in as `floor`). d: BrickLink's current-listings guide.
+export function floorOf(d) {
+  const v = (d.price_detail || []).map(x => Number(x.unit_price)).filter(x => x > 0).sort((a, b) => a - b);
+  return v.length > 2 ? Math.round(v[Math.floor(v.length / 2)] * 50) / 100 : null;
+}
+export function lowestOf(d, floor = floorOf(d)) {
+  if (!Number(d.total_quantity)) return null;
+  const v = (d.price_detail || []).map(x => Number(x.unit_price)).filter(x => x > 0 && (floor == null || x >= floor));
+  return v.length ? num(Math.min(...v)) : floor != null && num(d.min_price) < floor ? null : num(d.min_price);
+}
+const FEW = 3; // fewer sales than this in one location isn't a price: leave it empty, so the worldwide one is shown
+async function guide(type, no, cond, where, floor) {
   const path = `/items/${type}/${encodeURIComponent(no)}/price`;
   const q = { guide_type: 'sold', new_or_used: cond, currency_code: 'AUD', vat: 'N', ...(where || {}) };
   // New SETS: the cheapest copy listed for sale right now (what a new copy costs today), else the sales average.
   // Used sets and all minifigures keep the 6-month sales average (cheap used listings are often incomplete).
+  let f = null;
   if (type === 'SET' && cond === 'N') {
-    const s = await blGet(path, { ...q, guide_type: 'stock' });
-    if (Number(s.total_quantity) && num(s.min_price) != null) return num(s.min_price);
+    const s = await blGet(path, { ...q, guide_type: 'stock' }); f = floorOf(s);
+    const low = lowestOf(s, floor ?? f);
+    if (low != null) return { v: low, floor: f };
   }
   let d = await blGet(path, q);
+  if (where && Number(d.total_quantity) < FEW) return { v: null, floor: f };
+  // Worldwide only: what sellers ask, when nobody has sold one.
   if (!Number(d.total_quantity)) d = await blGet(path, { ...q, guide_type: 'stock' });
-  if (!Number(d.total_quantity)) return null;
-  return num(d.qty_avg_price) ?? num(d.avg_price);
+  if (!Number(d.total_quantity)) return { v: null, floor: f };
+  return { v: num(d.qty_avg_price) ?? num(d.avg_price), floor: f };
 }
 export function bricklinkReady() {
   return ['BRICKLINK_CONSUMER_KEY', 'BRICKLINK_CONSUMER_SECRET', 'BRICKLINK_TOKEN_VALUE', 'BRICKLINK_TOKEN_SECRET'].every(k => env(k));
@@ -142,17 +158,18 @@ export const LOCATIONS = {
   UK: { country_code: 'UK' }, EU: { region: 'eu' },
 };
 // loc (e.g. 'AU') limits it to sellers there; leave it out for worldwide.
-export async function priceItem(type, bl, loc) {
-  const where = loc ? LOCATIONS[loc] : null;
-  let [used, neu] = await Promise.all([guide(type, bl, 'U', where), guide(type, bl, 'N', where)]);
+// floor: the lowest believable price for a new copy, from the worldwide listings (saved with the item as newFloor).
+export async function priceItem(type, bl, loc, floor) {
+  const where = loc ? LOCATIONS[loc] : null, both = w => Promise.all([guide(type, bl, 'U', w), guide(type, bl, 'N', w, floor)]);
+  let [used, neu] = await both(where);
   // BrickLink lists the United Kingdom as UK; try GB as well in case that changes.
-  if (loc === 'UK' && used == null && neu == null) [used, neu] = await Promise.all([guide(type, bl, 'U', { country_code: 'GB' }), guide(type, bl, 'N', { country_code: 'GB' })]).catch(() => [null, null]);
-  return { used, new: neu };
+  if (loc === 'UK' && used.v == null && neu.v == null) [used, neu] = await both({ country_code: 'GB' }).catch(() => [used, neu]);
+  return { used: used.v, new: neu.v, ...(loc ? {} : { newFloor: neu.floor }) };
 }
-// Worldwide price plus the given locations', e.g. { used, new, loc: { AU: { used, new } } }.
+// Worldwide price plus the given locations', e.g. { used, new, newFloor, loc: { AU: { used, new } } }.
 export async function priceItemAll(type, bl, locs = []) {
   const list = [...new Set(locs)].filter(l => LOCATIONS[l]);
-  const [world, ...local] = await Promise.all([priceItem(type, bl), ...list.map(l => priceItem(type, bl, l))]);
+  const world = await priceItem(type, bl), local = await Promise.all(list.map(l => priceItem(type, bl, l, world.newFloor)));
   const out = { ...world, loc: {} };
   const at = new Date().toISOString();
   list.forEach((l, k) => { out.loc[l] = { ...local[k], at }; });
@@ -161,14 +178,15 @@ export async function priceItemAll(type, bl, locs = []) {
 // Lowest asking price for a NEW copy listed for sale right now (BrickLink's current-listings price guide), in AUD;
 // null when nobody has one listed. Used for Best price on the Wanted list; used copies keep the sales average,
 // since the cheapest used listing is often incomplete.
-export async function lowNewItem(type, bl, loc) {
+export async function lowNewItem(type, bl, loc, floor) {
   const d = await blGet(`/items/${type}/${encodeURIComponent(bl)}/price`, { guide_type: 'stock', new_or_used: 'N', currency_code: 'AUD', vat: 'N', ...((loc && LOCATIONS[loc]) || {}) });
-  return Number(d.total_quantity) ? num(d.min_price) : null;
+  return { v: lowestOf(d, floor ?? floorOf(d)), floor: floorOf(d) };
 }
 // Worldwide and each given location: { world, AU, …, at }. A location that fails is left out (kept from before).
 export async function lowNewAll(type, bl, locs = []) {
   const list = ['world', ...new Set(locs)].filter(l => l === 'world' || LOCATIONS[l]);
-  const v = await Promise.all(list.map(l => lowNewItem(type, bl, l === 'world' ? null : l).catch(e => { if (e instanceof BrickLinkAuthError) throw e; return undefined; })));
+  const one = (l, floor) => lowNewItem(type, bl, l === 'world' ? null : l, floor).catch(e => { if (e instanceof BrickLinkAuthError) throw e; return undefined; });
+  const world = await one('world'), v = [world, ...await Promise.all(list.slice(1).map(l => one(l, world?.floor)))].map(r => r && r.v);
   const out = { at: new Date().toISOString() };
   list.forEach((l, k) => { if (v[k] !== undefined) out[l] = v[k]; });
   return out;

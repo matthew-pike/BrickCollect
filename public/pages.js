@@ -488,7 +488,9 @@
       const store = pb.dataset.brand !== 'LEGO', bl = !legacy && !item.manualPrice;
       const rg = regionNow();
       const lp = bl && rg !== 'world' ? (item.loc || {})[rg] : null, local = !!(lp && (lp.used != null || lp.new != null));
-      const val = fld => fld === 'rrp' ? (rr ? rr.v : null) : legacy ? null : local && lp[fld] != null ? lp[fld] : item[fld];
+      const raw = fld => fld === 'rrp' ? (rr ? rr.v : null) : legacy ? null : local && lp[fld] != null ? lp[fld] : item[fld];
+      // A used set is never shown as worth more than a new one costs today (prices typed in by hand are left alone).
+      const val = fld => { const v = raw(fld), nw = fld === 'used' && bl ? raw('new') : null; return v != null && nw != null ? Math.min(v, nw) : v; };
       // Minifigures: each one from sellers in your location when it has a local price, otherwise worldwide.
       if (figItems && figCards.length) {
         const tot = { new: 0, used: 0 }; let priced = 0;
@@ -518,7 +520,7 @@
       let any = false;
       pb.querySelectorAll('[data-f]').forEach(el => { const v = val(el.dataset.f); if (v != null && el.dataset.f !== 'rrp') any = true; el.textContent = v != null ? f.format(v * k) : '—'; });
       const at = fmtDay(local && lp.at ? lp.at : item.pricedAt), when = at ? ` · ${at}` : '';
-      if (!store) $('priceNote').textContent = !any ? 'No price yet.' : item.manualPrice ? `Value set by BrickCollect${when}` : `New: cheapest copy listed now · Used: average of the last 6 months’ sales · by sellers ${local ? 'in ' + LOCS[rg] : 'worldwide'} on BrickLink${when}`;
+      if (!store) $('priceNote').textContent = !any ? 'No price yet.' : item.manualPrice ? `Value set by BrickCollect${when}` : `New: cheapest copy listed now · Used: average of the last 6 months’ sales, never more than New · by sellers ${local ? 'in ' + LOCS[rg] : 'worldwide'} on BrickLink${local ? ' (worldwide where few have sold)' : ''}${when}`;
       const rn = $('rrpNote');
       if (rn) {
         const rat = rr ? fmtDay(rr.at) : '', rwhen = rat ? ` · ${rat}` : '';

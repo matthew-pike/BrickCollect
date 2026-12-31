@@ -37,7 +37,7 @@ export default async () => {
   const updates = new Map(), now = new Date().toISOString();
   try {
     const out = await pool(queue, 8, started + 24000, async q => { try { const locs = [...(locsOf.get(q.n) || [])]; const [p, lowNew] = await Promise.all([q.sold ? priceItemAll(q.type, q.bl, locs) : null, q.low ? lowNewAll(q.type, q.bl, locs) : null]); return { p, lowNew }; } catch (e) { if (e instanceof BrickLinkAuthError) throw e; return null; } });
-    queue.forEach((q, k) => { const r = out[k]; if (!r) return; const p = r.p, e = { ...(r.lowNew ? { lowNew: r.lowNew } : {}) }; if (p) Object.assign(e, { used: p.used, new: p.new, loc: p.loc, pricedAt: now, checkedAt: now, priceSource: 'BrickLink', ...(q.type === 'MINIFIG' ? { bl: q.bl } : {}) }); if (Object.keys(e).length) updates.set(q.n, e); });
+    queue.forEach((q, k) => { const r = out[k]; if (!r) return; const p = r.p, e = { ...(r.lowNew ? { lowNew: r.lowNew } : {}) }; if (p) Object.assign(e, { used: p.used, new: p.new, newFloor: p.newFloor ?? null, loc: p.loc, pricedAt: now, checkedAt: now, priceSource: 'BrickLink', ...(q.type === 'MINIFIG' ? { bl: q.bl } : {}) }); if (Object.keys(e).length) updates.set(q.n, e); });
   } catch (e) {
     if (e instanceof BrickLinkAuthError) { console.log('nightly: BrickLink refused the keys:', e.message); return; }
     throw e;

@@ -70,7 +70,7 @@ export default async (req) => {
       const p = out[k];
       if (p === undefined) { results.push({ n: s.n, skipped: true }); return; }
       if (p.error) { results.push({ n: s.n, error: p.error }); return; }
-      const entry = { used: p.used, new: p.new, loc: p.loc, pricedAt: now, checkedAt: now, priceSource: 'BrickLink' };
+      const entry = { used: p.used, new: p.new, newFloor: p.newFloor ?? null, loc: p.loc, pricedAt: now, checkedAt: now, priceSource: 'BrickLink' };
       if (type === 'MINIFIG') entry.bl = s.bl;
       updates.set(s.n, entry);
       results.push({ n: s.n, used: p.used, new: p.new, loc: p.loc, pricedAt: now });

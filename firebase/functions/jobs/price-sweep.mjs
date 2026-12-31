@@ -74,7 +74,7 @@ export default async ({ room = PER_RUN } = {}) => {
         try {
           if (st.round === 1) return await priceItemAll('SET', bl, ['AU']);
           const loc = {};
-          for (const l of locs) loc[l] = { ...(await priceItem('SET', bl, l)), at: new Date().toISOString() };
+          for (const l of locs) loc[l] = { ...(await priceItem('SET', bl, l, shared.get(n)?.newFloor)), at: new Date().toISOString() };
           return { loc };
         } catch (e) { if (e instanceof BrickLinkAuthError) throw e; return { error: e.message }; }
       });
@@ -83,7 +83,7 @@ export default async ({ room = PER_RUN } = {}) => {
         if (!p) { st.cursor = Math.min(st.cursor, queue.indexOf(n)); return; } // didn't get to it: try again next run
         if (p.error) { updates.set(n, { sweepMissAt: now }); missed++; return; }
         updates.set(n, st.round === 1
-          ? { used: p.used, new: p.new, loc: p.loc, pricedAt: now, checkedAt: now, priceSource: 'BrickLink' }
+          ? { used: p.used, new: p.new, newFloor: p.newFloor ?? null, loc: p.loc, pricedAt: now, checkedAt: now, priceSource: 'BrickLink' }
           : { loc: p.loc });
         priced++;
       });
