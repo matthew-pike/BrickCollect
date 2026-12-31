@@ -484,18 +484,12 @@ const MCU = [['Captain America: The First Avenger', 2011, '1943–45'], ['Captai
 }
 
 /* ---------- directory ---------- */
-// Each tile shows a faded picture on the right: the biggest set with a picture.
+// Picture for a brand or theme: the biggest set with a picture.
 const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
-const tile = (path, name, n, pic = '') => `<a class="tile" href="${esc(path)}">${pic ? `<img class="tp" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="cn">${esc(name)}</span><span class="cm">${fmt(n)}</span></a>`;
-// LEGO themes A–Z, one group per letter. The Filters panel jumps to a theme or brand.
-function azThemes() {
-  const groups = new Map();
-  for (const [t, l] of [...legoThemes].sort((a, b) => a[0].localeCompare(b[0]))) {
-    const c = t.normalize('NFKD')[0].toUpperCase(), k = /[A-Z]/.test(c) ? c : '#';
-    if (!groups.has(k)) groups.set(k, []); groups.get(k).push([t, l]);
-  }
-  return [...groups].map(([k, list]) => `<h3 class="azh" id="${k === '#' ? 'num' : k}">${k}</h3><div class="tiles">${list.map(([t, l]) => tile(themePath(t), t, l.length, tilePic(l))).join('')}</div>`).join('\n');
-}
+// A brand or theme on Bricks. Same Cards, Tiles and List as My collection (clean.css, .bts); the header row shows in List only.
+const bt = (path, name, l) => { const pic = tilePic(l), y = l.map(x => x.year).filter(Boolean), a = Math.min(...y), z = Math.max(...y);
+  return `<a class="bt" href="${esc(path)}"><span class="bp">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : ''}</span><span class="bn">${esc(name)}</span><span class="bi"><span class="bs">${fmt(l.length)}<i> set${l.length === 1 ? '' : 's'}</i></span>${y.length ? `<span class="by">${a === z ? a : `${a}–${z}`}</span>` : ''}</span></a>`; };
+const btList = (label, list) => `<div class="bts"><div class="bth" aria-hidden="true"><span></span><span>${label}</span><span>Sets</span><span>Years</span></div>${list.join('')}</div>`;
 // Slim banner for the core pages (All sets, Blog, Deals, What's new): title, one line and tags, with the studs.
 const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h1>${h1}</h1><p class="lead">${lead}</p><ul class="hl">${tags.map(t => `<li>${t}</li>`).join('')}</ul></section>\n`;
 // The Filters panel with every brand and theme, on Bricks and Home.
@@ -505,9 +499,9 @@ write('./sets.html', shell({
   path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
   h1: '', crumbs: [['Bricks', '/sets']],
-  body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg><div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${bricksView}${filtBtn()}</div>${brickPanel}
-${brands.size ? `<h2 id="brands">Brands</h2><div class="tiles">${[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => tile(brandPath(b), b, l.length, tilePic(l))).join('')}</div>` : ''}
-<h2>LEGO themes</h2>${azThemes()}`,
+  body: `<div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${bricksView}${filtBtn()}</div>${brickPanel}
+${brands.size ? `<h2 id="brands">Brands</h2>${btList('Brand', [...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => bt(brandPath(b), b, l)))}` : ''}
+<h2>LEGO themes</h2>${btList('Theme', [...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => bt(themePath(t), t, l)))}`,
 }));
 
 /* ---------- Brick updates (/updates): what the weekly catalog refresh added (public/updates.json) ---------- */
