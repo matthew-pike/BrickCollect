@@ -442,3 +442,6 @@ main[data-bv=list] .cards{position:relative}main[data-bv=list] .cards::before{co
 :is(.bt,.ttile)[href="/brand/pantasy"] img{filter:brightness(1.05)}
 /* Banner photos are cut out (pages.js); .boxed is the old white box, for photos that can't be */
 .hs-pic:not(.boxed){background:none;padding:0;border-radius:0}.hs-pic:not(.boxed) img{inset:0;width:100%;height:100%}.hs-pic img:not([src]){visibility:hidden}
+/* Brand spotlight slide: black, so night photos (LumiBricks) melt into it */
+.hs-brand{background:#000;color:#fff}.hs-brand .hs-pic.boxed{background:none;padding:0}.hs-brand .hs-pic.boxed img{inset:0;width:100%;height:100%;mix-blend-mode:lighten}.hs-brand .hs-t em{color:#ffc84a}.hs-brand .hs-bg{mix-blend-mode:normal;opacity:.75}.hs-brand:focus-visible{outline-color:#fff}
+@media (max-width:760px){.hs-brand .hs-t b{white-space:normal;line-height:1.2}.hs-brand .hs-t>span{display:none}}
