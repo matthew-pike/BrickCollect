@@ -7,7 +7,7 @@
 // Plain HTML that search engines can read, with an "I own it" / "I want it" link into the app.
 // With GOOGLE_APPLICATION_CREDENTIALS set it also reads Firestore (other brands, retired status, BrickLink numbers);
 // without it (or if that fails) it builds the LEGO pages only.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 
@@ -618,7 +618,8 @@ const strip = (() => {
   const day = [], seen = new Set(), add = x => { if (x && imgUrl(x) && !seen.has(x.n)) { seen.add(x.n); day.push(x); } };
   for (let i = 0; i < 4; i++) for (const t of bigTheme) add(t.list.filter(x => x.year >= thisYear - 6 && /^\d{4,5}-1$/.test(x.n)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[i]);
   popular.forEach(add);
-  const data = { day: day.map(card), ret: retiring.filter(x => imgUrl(x)).map(card) };
+  const data = { day: day.map(card), ret: retiring.filter(x => imgUrl(x)).map(card),
+    post: NEWS[0] ? { n: NEWS[0].title, s: NEWS[0].intro.split(/(?<=[.!?]) /)[0], u: NEWS[0].path, i: leadImg(NEWS[0]), d: NEWS[0].date } : null };
   return `<section class="homestrip" id="homeStrip" aria-roledescription="carousel" aria-label="What’s on at BrickCollect"><div class="hs-track"><a class="hs on hs-news" href="/whats-new" data-cta="strip_news"><span class="hs-in"><span class="hs-v" aria-hidden="true">1.0</span><span class="hs-t"><b>BrickCollect is out of beta</b><span>Thank you to everyone who tried it early.</span></span><span class="hs-go">See what’s new</span></span></a></div><div class="hs-nav" hidden><span class="hs-dots"></span><button type="button" data-hs="-1" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" data-hs="0" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M9 5v14M15 5v14"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button><button type="button" data-hs="1" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><script type="application/json" id="hsData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></section>`;
 })();
 write('./index.html', shell({
@@ -977,5 +978,14 @@ write('./sitemap-pages.xml', urlset(['/', '/collection', '/sets', '/deals', '/ma
 write('./sitemap-sets.xml', urlset(sets.filter(x => !thinSet(x)).map(x => x.path)));
 const day = now.toISOString().slice(0, 10);
 write('./sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE}/sitemap-pages.xml</loc><lastmod>${day}</lastmod></sitemap>\n  <sitemap><loc>${SITE}/sitemap-sets.xml</loc><lastmod>${day}</lastmod></sitemap>\n</sitemapindex>\n`);
+
+// A "New" tag on Blog in the menus for two weeks after a post, until this visitor opens the blog or the post (every page with the menu).
+if (NEWS[0]) {
+  const js = `<script>(()=>{try{const p=location.pathname,k='bc-blog-seen',v=${JSON.stringify(NEWS[0].slug)};if(/^\\/(blog|news)(\\/|$)/.test(p)){localStorage.setItem(k,v);return}
+if(localStorage.getItem(k)!==v&&Date.now()-Date.parse('${NEWS[0].date}')<12096e5)document.querySelectorAll('header a[href="/blog"]').forEach(a=>a.insertAdjacentHTML('beforeend',' <span class="newtag">New</span>'))}catch{}})()</script>`;
+  const mark = dir => { for (const f of readdirSync(dir, { withFileTypes: true })) { const u = new URL(f.name + (f.isDirectory() ? '/' : ''), dir);
+    if (f.isDirectory()) mark(u); else if (f.name.endsWith('.html')) { const h = readFileSync(u, 'utf8'), j = h.lastIndexOf('</body>'); if (j > 0 && h.includes('href="/blog"')) writeFileSync(u, h.slice(0, j) + js + h.slice(j)); } } };
+  mark(OUT);
+}
 
 console.log(`Built the home page (app moved to /collection), ${fmt(sets.length)} set pages, ${legoThemes.size} theme pages, ${brands.size} brand pages, /sets and the sitemaps`);
