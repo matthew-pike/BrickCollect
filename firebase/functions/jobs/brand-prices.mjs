@@ -180,9 +180,16 @@ export async function ueeshopProducts(shop, known = new Set(), budgetMs = 200e3)
   return out;
 }
 
-function numFor(p, numRe) {
+const PCS = /-(\d{2,5})-?(?:pcs|pieces)(?=-|$)/i;
+export function numFor(p, numRe) {
   if (p.num) return String(p.num).toUpperCase(); // read straight from the product page (UeeShop stores)
-  if (!numRe) return numFromHandle(p.handle);
+  if (!numRe) {
+    // "twilight-motel-1970-pcs" is a piece count, not a set number: then the number is the store's own code (SKU "F9054#US").
+    const n = numFromHandle(String(p.handle || '').replace(PCS, ''));
+    if (n || !PCS.test(p.handle || '')) return n;
+    for (const v of p.variants || []) { const m = /^([a-z]?\d{4,6})(?=$|[#_\s-])/i.exec(String(v.sku || '').trim()); if (m) return m[1].toUpperCase(); }
+    return null;
+  }
   for (const s of [String(p.handle || '').replace(/-/g, ' '), p.title, ...(p.variants || []).map(v => v.sku)]) {
     const m = numRe.exec(String(s || '')); if (m) return m[1].toUpperCase();
   }
@@ -210,15 +217,22 @@ export async function updateBrand({ brand, shop, series = [], numRe, themeOf, cu
   let added = 0, priced = 0, linked = 0, themed = 0, pictured = 0, counted = 0;
   // Sets whose number was corrected on the site (catalog moved: old -> new): the store's number maps to the right set,
   // so the old one isn't added back.
-  const moved = cat.moved || {};
+  const moved = { ...(cat.moved || {}) };
   const follow = n => { for (let i = 0; i < 10 && n && moved[n] && moved[n] !== n; i++) n = moved[n]; return n; };
   for (const p of products) {
     const num = follow(numFor(p, numRe));
     if (!num) continue;
+    // Saved before under its piece count (see numFor): joined to the right number, and old links and ticks follow (moved).
+    const wrong = !numRe && PCS.test(p.handle || '') ? numFromHandle(p.handle) : null;
+    if (wrong && wrong !== num && items[wrong]?.url === `/products/${p.handle}`) {
+      const keep = Object.fromEntries(Object.entries(items[num] || {}).filter(([, v]) => v != null && v !== '' && v !== 'Unsorted'));
+      items[num] = { ...items[wrong], ...keep }; delete items[wrong]; moved[wrong] = num; linked++;
+    }
     // Placeholder prices (some stores show $0.01 on coming-soon sets) don't count. rrpFull: the full price when on sale.
     const prices = (p.variants || []).map(v => Math.max(Number(v.price) || 0, rrpFull ? Number(v.compare_at_price) || 0 : 0)).filter(v => v >= 1);
     if (!items[num]) { items[num] = { name: tidy(cleanName(p.title, num)), theme: 'Unsorted', sub: '', year: null, pieces: null, img: '' }; added++; }
     if (piecesFromText && !items[num].pieces) { const pc = piecesIn(p.body_html); if (pc) { items[num] = { ...items[num], pieces: pc }; counted++; } }
+    { const pc = PCS.exec(p.handle || ''); if (pc && !items[num].pieces) { items[num] = { ...items[num], pieces: Number(pc[1]) }; counted++; } }
     const path = `/products/${p.handle}`;
     if (items[num].url !== path) { items[num] = { ...items[num], url: path }; linked++; }
     // Set the theme from the store's series, unless you've set one yourself (themeAuto marks ones set here).
@@ -239,7 +253,7 @@ export async function updateBrand({ brand, shop, series = [], numRe, themeOf, cu
       priced++;
     }
   }
-  if (added || linked || themed || pictured || counted) await upsertShared('catalog', brand, { ...cat, brand, items, updatedAt: Date.now() });
+  if (added || linked || themed || pictured || counted) await upsertShared('catalog', brand, { ...cat, brand, items, ...(Object.keys(moved).length ? { moved } : {}), updatedAt: Date.now() });
   await savePrices(updates);
   return { brand, currency, products: products.length, priced, added, linked, themed, pictured, ...(piecesFromText ? { counted } : {}) };
 }
