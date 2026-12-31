@@ -486,6 +486,9 @@ const MCU = [['Captain America: The First Avenger', 2011, '1943–45'], ['Captai
 }
 
 /* ---------- directory ---------- */
+// The set whose picture stands for a brand on Home and Bricks (a popular one); any other brand, or if it has no picture, its first set with one.
+const BRAND_SET = { Pantasy: '85018' }; // Retro Phone
+const brandPic = (b, l) => ((BRAND_SET[b] && l.find(x => x.img && String(x.n).split(/[:-]/).includes(BRAND_SET[b]))) || l.find(x => x.img) || {}).img || '';
 // Picture for a brand or theme: the biggest set with a picture.
 const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
 // A brand or theme on Bricks. Same Cards, Tiles and List as My collection (clean.css, .bts); the header row shows in List only.
@@ -502,7 +505,7 @@ write('./sets.html', shell({
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
   h1: '', crumbs: [['Bricks', '/sets']],
   body: `<div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${bricksView}${filtBtn()}</div>${brickPanel}
-${brands.size ? `<h2 id="brands">Brands</h2>${btList('Brand', [...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => bt(brandPath(b), b, l, (l.find(x => x.img) || {}).img || tilePic(l))))}` : ''}
+${brands.size ? `<h2 id="brands">Brands</h2>${btList('Brand', [...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => bt(brandPath(b), b, l, brandPic(b, l) || tilePic(l))))}` : ''}
 <h2>LEGO themes</h2>${btList('Theme', [...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => bt(themePath(t), t, l)))}`,
 }));
 
@@ -600,7 +603,7 @@ const thisYear = now.getFullYear();
 const retiring = sets.filter(x => (retState(x) || {}).s === 'S').sort((a, b) => (Date.parse((shared.get(a.n) || {}).exit || '9999') - Date.parse((shared.get(b.n) || {}).exit || '9999')) || (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
 const newest = sets.filter(x => x.brand === 'LEGO' && x.year >= thisYear).sort((a, b) => (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
 const themeTile = t => { const pic = byN.get(t.pic) || t.list.slice().sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return `<a class="ttile" href="${esc(themePath(t.theme))}">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">${esc(t.label)}</span><span class="cm">${fmt(t.list.length)} set${t.list.length === 1 ? '' : 's'}</span></a>`; };
-const brandTile = ([b, l]) => { const pic = l.find(x => x.img); return `<a class="ttile" href="${esc(brandPath(b))}">${pic ? `<img src="${esc(pic.img)}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">${esc(b)}</span><span class="cm">${fmt(l.length)}</span></a>`; };
+const brandTile = ([b, l]) => { const pic = brandPic(b, l); return `<a class="ttile" href="${esc(brandPath(b))}">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">${esc(b)}</span><span class="cm">${fmt(l.length)}</span></a>`; };
 const section = (title, more, list) => list.length ? `<section class="hsec"><div class="hhead"><h2>${title}</h2>${more || ''}</div><div class="tcards">${list.map(tcard).join('')}</div></section>` : '';
 const REDIRECT = `<script>/* Collectors who already have sets (or are signed in) go straight to My collection, and old links like /?set=… keep working. Coming from another BrickCollect page (Home in the menu) stays here. */
 (()=>{try{const qs=new URLSearchParams(location.search),r=document.referrer,same=!!r&&new URL(r).origin===location.origin;

@@ -438,3 +438,5 @@ main[data-bv=list] .cards{position:relative}main[data-bv=list] .cards::before{co
 :root:root[data-shade="mid"] :is(.board-head,.insbox){background:var(--bg)}:root[data-shade="mid"] .tlwrap::before{background:linear-gradient(to right,var(--bg),transparent)}:root[data-shade="mid"] .tlwrap::after{background:linear-gradient(to left,var(--bg),transparent)}
 :root[data-shade="mid"] .cardsview #tableScroll #rows>tr:has(>.c-img){background-color:var(--panel)!important}
 :root[data-shade="mid"] main[data-bv=list] :is(.bts,.cards){background:var(--panel);border-radius:10px;overflow:hidden}:root[data-shade="mid"] .tl-list .tl-strip>li:not(.tl-open){background:var(--panel)}
+/* Pantasy's photos have a pale grey background: lift it to white on its brand card */
+:is(.bt,.ttile)[href="/brand/pantasy"] img{filter:brightness(1.05)}
