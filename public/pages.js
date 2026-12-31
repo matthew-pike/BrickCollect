@@ -163,13 +163,37 @@
     } }
 
   /* Home's thin carousel: moves every 7 seconds; stops while you point at it, when you use the buttons, and for people who prefer less motion */
+  /* Banner photos without their white background. Only the white that reaches the photo's edge is cleared, so white bricks stay white.
+     Photos on another colour (LumiBricks' night shots), or that can't be read, keep their box. */
+  const photoFor = u => /^https:\/\/cdn\.shopify\.com\//.test(u) ? u + (u.includes('?') ? '&' : '?') + 'story=1' : `/api/market/pic?u=${encodeURIComponent(u)}`;
+  const cutOut = el => { const src = el.dataset.cut, box = () => { el.onload = el.onerror = null; el.src = src; el.parentNode.classList.add('boxed'); }, im = new Image(); im.crossOrigin = 'anonymous'; im.onerror = box;
+    im.onload = () => { try {
+      const k = Math.min(1, 480 / Math.max(im.width, im.height)), w = Math.round(im.width * k), h = Math.round(im.height * k), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+      const D = g.getImageData(0, 0, w, h), p = D.data, low = i => Math.min(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]), gone = new Uint8Array(w * h), q = []; let edge = 0;
+      const see = i => { if (!gone[i] && low(i) >= 240) { gone[i] = 1; q.push(i); } };
+      for (let x = 0; x < w; x++) for (const i of [x, (h - 1) * w + x]) { edge += low(i) >= 240; see(i); }
+      for (let y = 0; y < h; y++) for (const i of [y * w, y * w + w - 1]) { edge += low(i) >= 240; see(i); }
+      if (edge < (w + h) * 1.2) return box();
+      while (q.length) { const i = q.pop(), x = i % w; if (x) see(i - 1); if (x < w - 1) see(i + 1); if (i >= w) see(i - w); if (i < w * (h - 1)) see(i + w); }
+      // Soften the outline: pixels touching the cleared part were mixed with white, so take that white back out.
+      let x0 = w, x1 = 0, y0 = h, y1 = 0;
+      for (let i = 0; i < w * h; i++) { const x = i % w, y = (i - x) / w; if (gone[i]) { p[i * 4 + 3] = 0; continue; }
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if ((x && gone[i - 1]) || (x < w - 1 && gone[i + 1]) || (y && gone[i - w]) || (y < h - 1 && gone[i + w])) { const a = Math.min(1, Math.max(.15, (255 - low(i)) / 70)); for (let c = 0; c < 3; c++) p[i * 4 + c] = Math.max(0, (p[i * 4 + c] - 255 * (1 - a)) / a); p[i * 4 + 3] = a * 255; } }
+      if (x1 <= x0 || y1 <= y0) return box();
+      g.putImageData(D, 0, 0); const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1; out.getContext('2d').drawImage(cv, -x0, -y0);
+      out.toBlob(b => { if (b) el.src = URL.createObjectURL(b); else box(); }, 'image/png');
+    } catch { box(); } };
+    im.src = photoFor(src); };
   { const h = $('homeStrip'), tr = h && h.querySelector('.hs-track');
     if (h) try {
       const d = JSON.parse($('hsData').textContent), now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
       const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const set = (x, cls, k, go, cta) => x ? `<a class="hs ${cls}" href="${e(x.u)}" data-cta="${cta}"><span class="hs-bg" aria-hidden="true"><img src="${e(x.i)}" alt=""></span><span class="hs-in"><span class="hs-pic"><img src="${e(x.i)}" alt=""></span><span class="hs-t"><b><em>${k}</em>${e(x.n)}</b><span>${e(x.s)}</span></span><span class="hs-go">${go}</span></span></a>` : '';
+      const set = (x, cls, k, go, cta) => x ? `<a class="hs ${cls}" href="${e(x.u)}" data-cta="${cta}"><span class="hs-bg" aria-hidden="true"><img src="${e(x.i)}" alt=""></span><span class="hs-in"><span class="hs-pic"><img data-cut="${e(x.i)}" alt=""></span><span class="hs-t"><b><em>${k}</em>${e(x.n)}</b><span>${e(x.s)}</span></span><span class="hs-go">${go}</span></span></a>` : '';
       tr.insertAdjacentHTML('beforeend', (d.post && now - Date.parse(d.post.d) < 12096e5 ? set(d.post, 'hs-post', 'New on the blog', 'Read it', 'strip_post') : '') + set(d.day[day % d.day.length], 'hs-day', 'Set of the day', 'See the set', 'strip_day') + set(d.ret[day % (d.ret.length || 1)], 'hs-ret', 'Retiring soon', 'See the set', 'strip_retiring')
         + '<a class="hs hs-tl" href="/timeline" data-cta="strip_timeline"><span class="hs-in"><svg class="hs-line" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 30h112"/><circle cx="20" cy="30" r="7"/><circle cx="60" cy="30" r="11"/><circle cx="100" cy="30" r="7"/></svg><span class="hs-t"><b>Movies and shows in story order</b><span>Star Wars, Marvel, Dune, Tron and more, with their sets.</span></span><span class="hs-go">Open the Timeline</span></span></a>');
+      tr.querySelectorAll('[data-cut]').forEach(cutOut);
       const L = [...tr.children]; let i = 0, on = !matchMedia('(prefers-reduced-motion: reduce)').matches, over = false;
       const dots = h.querySelector('.hs-dots'); dots.innerHTML = L.map((x, j) => `<button type="button" data-hsgo="${j}" aria-label="Slide ${j + 1} of ${L.length}"></button>`).join('');
       // The next slide comes in from one side as the current one leaves by the other.

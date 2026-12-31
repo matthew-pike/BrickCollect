@@ -440,3 +440,5 @@ main[data-bv=list] .cards{position:relative}main[data-bv=list] .cards::before{co
 :root[data-shade="mid"] main[data-bv=list] :is(.bts,.cards){background:var(--panel);border-radius:10px;overflow:hidden}:root[data-shade="mid"] .tl-list .tl-strip>li:not(.tl-open){background:var(--panel)}
 /* Pantasy's photos have a pale grey background: lift it to white on its brand card */
 :is(.bt,.ttile)[href="/brand/pantasy"] img{filter:brightness(1.05)}
+/* Banner photos are cut out (pages.js); .boxed is the old white box, for photos that can't be */
+.hs-pic:not(.boxed){background:none;padding:0;border-radius:0}.hs-pic:not(.boxed) img{inset:0;width:100%;height:100%}.hs-pic img:not([src]){visibility:hidden}
