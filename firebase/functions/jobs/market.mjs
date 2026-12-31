@@ -13,6 +13,7 @@
 // Sold copies: the seller's list is republished from their collection, so a sale can't just edit shops/<id>.
 // private/market-ledger keeps holds (20 minutes while a buyer pays) and sales. A sale stops counting once the
 // seller's list has dropped by those copies (they marked them sold in My collection), so nothing is taken off twice.
+import { picture } from '../lib/picture.mjs';
 import { fs } from '../lib/common.mjs';
 import { getAuth } from 'firebase-admin/auth';
 import nodemailer from 'nodemailer';
@@ -336,6 +337,7 @@ export default async function market(req, res) {
   const route = String(req.path || '').replace(/\/+$/, '').split('/').pop();
   try {
     if (route === 'list' && req.method === 'GET') return res.json(await list());
+    if (route === 'pic' && req.method === 'GET') return await picture(req, res);
     if (route === 'store' && req.method === 'GET') return res.json(await store(String(req.query.id || '')));
     if (req.method !== 'POST') return res.status(405).json({ code: 'method', message: 'Not allowed.' });
     const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.rawBody || '{}');

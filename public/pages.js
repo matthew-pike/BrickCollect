@@ -261,7 +261,7 @@
       // The Story picture (1080×1920), drawn in the browser: photo, name, details and where to find it.
       const story = async () => {
         const load = src => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
-        const [im, bc] = await Promise.all([pic && !pic.includes('og-image') ? load(pic + (pic.includes('?') ? '&' : '?') + 'story') : null, load('/logo.svg'), document.fonts.load('700 80px Roboto').catch(() => {}), document.fonts.load('400 40px Roboto').catch(() => {})]);
+        const [im, bc] = await Promise.all([pic && !pic.includes('og-image') ? load(/^https:\/\/cdn\.shopify\.com\//.test(pic) ? pic + (pic.includes('?') ? '&' : '?') + 'story=1' : `/api/market/pic?u=${q(pic)}`) : null, load('/logo.svg'), document.fonts.load('700 80px Roboto').catch(() => {}), document.fonts.load('400 40px Roboto').catch(() => {})]);
         const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const g = cv.getContext('2d'), F = (w, px) => `${w} ${px}px Roboto, system-ui, sans-serif`;
         g.fillStyle = '#0a86b8'; g.fillRect(0, 0, 1080, 1920); g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = 70; g.beginPath(); g.arc(540, 960, 690, 0, 7); g.stroke();
         const wrap = (t, w, max) => { const L = []; let l = ''; for (const x of t.split(/\s+/)) { if (l && g.measureText(`${l} ${x}`).width > w) { L.push(l); l = x; } else l = l ? `${l} ${x}` : x; } L.push(l); return L.length > max ? null : L; };
