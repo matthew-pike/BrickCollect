@@ -429,3 +429,12 @@ main[data-bv=list] .cards{position:relative}main[data-bv=list] .cards::before{co
 .mkfilt{display:flex;gap:8px;margin-left:auto}.mkfilt select{height:36px;margin:0;font-size:14px}.mkstores .mkfilt+.sell{margin-left:0}
 .bricks-head .mklink{flex:none;align-self:center;height:38px;box-sizing:border-box;display:inline-flex;align-items:center;margin:0 0 0 auto}.bricks-head .mklink+.bview{margin-left:0}
 @media (max-width:640px){.mkfilt{order:5;flex-basis:100%;margin:0}.mkfilt select{flex:1;min-width:0}.mkstores .mkfilt+.sell{margin-left:auto}}
+/* Mid Light: white cards on the blue-grey page, so photos don't sit in a box of their own */
+:root:root:root[data-theme="light"][data-shade="mid"]{--panel:#fff;--panel-2:#f3f6fa;--line:#d3dae5;--line-2:#b9c3d2}
+:root[data-shade="mid"] .tcard{padding:10px 12px;border:1px solid var(--line);border-radius:12px}:root[data-shade="mid"] .tcard.on{background:var(--panel)}
+:root[data-shade="mid"] .bview,:root[data-shade="mid"] .views{background:var(--panel)}
+:root:root[data-shade="mid"] :is(.board,.timeline,.tl-wrap,#timeline){background:transparent}
+:root[data-shade="mid"] body:not(.cardsview) #tableScroll{background:var(--panel);border-radius:10px}
+:root:root[data-shade="mid"] :is(.board-head,.insbox){background:var(--bg)}:root[data-shade="mid"] .tlwrap::before{background:linear-gradient(to right,var(--bg),transparent)}:root[data-shade="mid"] .tlwrap::after{background:linear-gradient(to left,var(--bg),transparent)}
+:root[data-shade="mid"] .cardsview #tableScroll #rows>tr:has(>.c-img){background-color:var(--panel)!important}
+:root[data-shade="mid"] main[data-bv=list] :is(.bts,.cards){background:var(--panel);border-radius:10px;overflow:hidden}:root[data-shade="mid"] .tl-list .tl-strip>li:not(.tl-open){background:var(--panel)}
