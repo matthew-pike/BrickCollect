@@ -453,4 +453,4 @@ main[data-bv=list] .cards{position:relative}main[data-bv=list] .cards::before{co
 /* The motel sits low in its photo: bigger, and centred beside the words */
 .hs-brand .hs-pic.boxed img{transform:translateY(-14.5%) scale(1.3)}
 /* LumiBricks card: hides the box in the photo's top left corner (white on white) */
-img[src*="1_18740fff-da92"]{clip-path:polygon(40% 0,100% 0,100% 100%,0 100%,0 30%,40% 30%)}
+img[src*="1_18740fff-da92"]{clip-path:polygon(49% 0,100% 0,100% 100%,0 100%,0 30%,49% 30%)}
