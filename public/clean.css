@@ -446,3 +446,9 @@ main[data-bv=list] .cards{position:relative}main[data-bv=list] .cards::before{co
 .hs-brand{background:#000;color:#fff}.hs-brand .hs-pic.boxed{background:none;padding:0}.hs-brand .hs-pic.boxed img{inset:0;width:100%;height:100%;mix-blend-mode:lighten}.hs-brand .hs-t em{color:#ffc84a}.hs-brand .hs-bg{mix-blend-mode:normal;opacity:.75}.hs-brand:focus-visible{outline-color:#fff}
 @media (max-width:760px){.hs-brand .hs-t b{white-space:normal;line-height:1.2}.hs-brand .hs-t>span{display:none}}
 .hs-brand .hs-pic.boxed img,.hs-brand .hs-bg img{filter:contrast(1.16)}.hs-brand .hs-bg{right:11%;width:min(25%,380px)}
+/* Other brands' Used price: note, button and form */
+.usedrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}.usedrow .fine{margin:0;flex:1 1 220px}
+.useddlg .ukind{display:flex;gap:20px;margin-bottom:14px}.useddlg .ukind label,.useddlg .uok{display:flex;align-items:center;gap:8px;margin:0;font-size:14.5px;color:var(--fg)}.useddlg .uok{margin:4px 0 16px}.useddlg .utwo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.useddlg .utwo .inp{box-sizing:border-box;height:42px;color:var(--fg);font-family:inherit}
+@media (max-width:760px){.useddlg .utwo .inp{font-size:16px}}
+/* The motel sits low in its photo: bigger, and centred beside the words */
+.hs-brand .hs-pic.boxed img{transform:translateY(-14.5%) scale(1.3)}

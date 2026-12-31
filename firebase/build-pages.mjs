@@ -109,7 +109,7 @@ if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     // Subthemes as the app shows them: the automatic layer, then the owner's hand edits.
     for (const d of subs.docs) { const v = d.data() || {}; for (const [k, sub] of Object.entries(v.brickset || {})) subOv.set(k, sub); for (const [k, sub] of Object.entries(v.manual || {})) subOv.set(k, sub);
       const tag = (k, t) => { if (t) tagOv.set(k, [...(tagOv.get(k) || []), t]); }; for (const [k, t] of Object.entries(v.films || {})) tag(k, t); for (const [k, l] of Object.entries(v.tags || {})) if (Array.isArray(l)) l.forEach(t => tag(k, t)); }
-    for (const d of info.docs) for (const [n, v] of Object.entries((d.data() || {}).items || {})) shared.set(n, { ret: v.ret, exit: v.exit, bl: v.bl, used: v.used, new: v.new, loc: v.loc, pricedAt: v.pricedAt, priceSource: v.priceSource, manualPrice: v.manualPrice, rrp: v.rrp, rrpSource: v.rrpSource, rrpAt: v.rrpAt, manualRrp: v.manualRrp });
+    for (const d of info.docs) for (const [n, v] of Object.entries((d.data() || {}).items || {})) shared.set(n, { ret: v.ret, exit: v.exit, bl: v.bl, used: v.used, new: v.new, loc: v.loc, pricedAt: v.pricedAt, priceSource: v.priceSource, manualPrice: v.manualPrice, rrp: v.rrp, rrpSource: v.rrpSource, rrpAt: v.rrpAt, manualRrp: v.manualRrp, usedN: v.usedN });
     for (const d of cat.docs) {
       const v = d.data() || {};
       for (const [from, to] of Object.entries(v.moved || {})) if (typeof to === 'string' && from !== to) movedPages.push([d.id, from, to]);
@@ -268,10 +268,12 @@ function rrpNote(p) {
   if (p.rrpManual) return `RRP set by BrickCollect${when}`;
   return `RRP: price on ${p.rrpSrc === 'LEGO' ? 'LEGO.com Australia' : `the ${p.rrpSrc} store`}${when}`;
 }
-// LEGO: New and Used (BrickLink), plus RRP when known. Other brands: the RRP (their store price) only.
+// Other brands' Used price: the middle of members' reported sales (functions/jobs/used-prices.mjs). Same words in pages.js.
+const usedNote = (used, n, manual) => used != null && manual ? 'Used: set by BrickCollect' : used != null ? `Used: middle price of ${n || 3} sales by collectors in the last 12 months` : `Used price shows after 3 sales by collectors. ${n ? `${n} so far.` : 'None yet: be the first to add one.'}`;
+// LEGO: New and Used (BrickLink), plus RRP when known. Other brands: the RRP (their store price) and Used (members' sales).
 function priceBox(x, blNum) {
   const p = priceOf(x), store = x.brand !== 'LEGO';
-  const rows = store ? [['RRP', 'rrp']] : [['New', 'new'], ['Used', 'used'], ...(p.rrp != null ? [['RRP', 'rrp']] : [])];
+  const rows = store ? [['RRP', 'rrp'], ['Used', 'used']] : [['New', 'new'], ['Used', 'used'], ...(p.rrp != null ? [['RRP', 'rrp']] : [])];
   const hasBL = !store && (p.new != null || p.used != null);
   const cell = f => p[f] != null ? aud(p[f]) : '—';
   return `<div class="pricebox" id="priceBox" data-n="${esc(x.n)}" data-brand="${esc(x.brand)}" data-fb="${esc(FB_KEY)}"${blNum ? ` data-bl="${esc(blNum)}"` : ''}>
@@ -279,8 +281,9 @@ function priceBox(x, blNum) {
 <div class="pvals">${rows.map(([k, f]) => `<div class="pv"><span class="pk">${k}</span><span class="pn" data-f="${f}">${cell(f)}</span></div>`).join('')}</div>
 <p class="sale" id="saleLine" hidden></p>
 <p class="fine" id="priceNote"${store ? ' hidden' : ''}>${hasBL ? esc(priceNote(p)) : 'No price yet.'}</p>
-<p class="fine" id="rrpNote"${p.rrp != null ? '' : store ? '' : ' hidden'}>${p.rrp != null ? esc(rrpNote(p)) : 'No price yet.'}</p>
-</div>`;
+<p class="fine" id="rrpNote"${p.rrp != null ? '' : ' hidden'}>${p.rrp != null ? esc(rrpNote(p)) : ''}</p>
+${store ? `<div class="usedrow"><p class="fine" id="usedNote">${esc(usedNote(p.used, (shared.get(x.n) || {}).usedN, p.manual))}</p><button type="button" class="btn" id="usedAdd">Bought or sold one used?</button></div>
+` : ''}</div>`;
 }
 
 // Minifigure values (BrickLink, same rule as the set: Australian sellers when known, else worldwide).

@@ -548,9 +548,11 @@
       const rn = $('rrpNote');
       if (rn) {
         const rat = rr ? fmtDay(rr.at) : '', rwhen = rat ? ` · ${rat}` : '';
-        rn.textContent = !rr ? 'No price yet.' : rr.manual ? `RRP set by BrickCollect${rwhen}` : `RRP: price on ${rr.src === 'LEGO' ? 'LEGO.com Australia' : `the ${rr.src} store`}${rwhen}`;
-        rn.hidden = !rr && !store;
+        rn.textContent = !rr ? '' : rr.manual ? `RRP set by BrickCollect${rwhen}` : `RRP: price on ${rr.src === 'LEGO' ? 'LEGO.com Australia' : `the ${rr.src} store`}${rwhen}`;
+        rn.hidden = !rr;
       }
+      if ($('usedNote')) { const u = item.used, c = item.usedN;
+        $('usedNote').textContent = legacy || u == null ? `Used price shows after 3 sales by collectors. ${c ? `${c} so far.` : 'None yet: be the first to add one.'}` : item.manualPrice ? 'Used: set by BrickCollect' : `Used: middle price of ${c || 3} sales by collectors in the last 12 months`; }
       // On special (a deal published on the Admin page): where, for how much and until when,
       // from a store in your region, in its own currency (Worldwide: Australian stores).
       const sl = $('saleLine'), scc = DEAL_CC[rg] ? rg : 'AU', sale = item[saleField(scc)];
@@ -591,6 +593,40 @@
       }
     };
     loadPrices().catch(e => console.warn('price', e));
+
+    /* Other brands: "Bought or sold one used?" Members' sales make the Used price (functions/jobs/used-prices.mjs). */
+    if ($('usedAdd')) $('usedAdd').addEventListener('click', ev => {
+      if (!acct) { openSignIn(ev); return; }
+      let d = $('usedDlg');
+      if (!d) {
+        d = document.createElement('dialog'); d.className = 'dlg authdlg useddlg'; d.id = 'usedDlg'; d.setAttribute('aria-labelledby', 'usedTitle');
+        const now = new Date(), months = Array.from({ length: 12 }, (_, i) => { const m = new Date(now.getFullYear(), now.getMonth() - i, 1); return `<option value="${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}">${m.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</option>`; }).join('');
+        d.innerHTML = `<div class="dhead"><h2 id="usedTitle">Bought or sold one used?</h2><button type="button" class="icon-btn" data-close aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<form class="authbody" id="usedForm"><p>Your price helps every collector know what this set is worth used. Leave out postage. Your name is never shown.</p>
+<div class="ukind"><label><input type="radio" name="uk" value="bought" checked> I bought one</label><label><input type="radio" name="uk" value="sold"> I sold one</label></div>
+<div class="utwo"><div><label for="usedP">Price <span id="usedCur"></span></label><input class="inp" id="usedP" type="number" min="0.01" step="0.01" inputmode="decimal" required></div><div><label for="usedM">When</label><select class="inp" id="usedM">${months}</select></div></div>
+<label class="uok"><input type="checkbox" id="usedOk" checked><span>${pb.dataset.brand === 'LumiBricks' ? 'Complete, with the lights working' : 'Complete'}</span></label>
+<button class="btn primary" type="submit" id="usedSend">Add this sale</button><p class="fine" id="usedMsg" role="status" hidden></p></form>`;
+        document.body.appendChild(d);
+        d.querySelector('[data-close]').onclick = () => d.close();
+        $('usedForm').onsubmit = async e => {
+          e.preventDefault(); const b = $('usedSend'), m = $('usedMsg'), say = (t, bad) => { m.hidden = false; m.classList.toggle('err', !!bad); m.textContent = t; };
+          b.disabled = true; b.textContent = 'Adding…'; m.hidden = true;
+          try {
+            const BC = await loadFB(); await BC.ready; const token = await BC.user.token(); if (!token) throw new Error('Sign in again to add a sale.');
+            const r = await fetch('/api/market/used', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ n, kind: d.querySelector('[name=uk]:checked').value, p: Number($('usedP').value), cur: d.dataset.cur, m: $('usedM').value, ok: $('usedOk').checked }) });
+            const o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.message || 'That didn’t work. Please try again.');
+            say(o.check ? 'Thank you! We’ll check this one before it counts.' : !o.counted ? 'Thank you! Incomplete sets are saved, but don’t count towards the price.' : o.used != null ? `Thank you! It’s in the Used price, now from ${o.usedN} sales.` : `Thank you! That’s ${o.usedN} of the 3 sales needed to show a price.`);
+            track('used_sale_added', { brand: pb.dataset.brand }); $('usedP').value = '';
+            loadPrices().catch(() => {});
+          } catch (err) { say((err && err.message) || 'That didn’t work. Please try again.', true); }
+          b.disabled = false; b.textContent = 'Add this sale';
+        };
+      }
+      // Your currency, or AUD when there's no rate to convert it with.
+      loadRates().then(() => { const c = curNow(); d.dataset.cur = c === 'AUD' || (rates && rates.rates && rates.rates[c]) ? c : 'AUD'; $('usedCur').textContent = `(${d.dataset.cur})`; $('usedMsg').hidden = true; if (!d.open) d.showModal(); });
+      track('used_sale_open', { brand: pb.dataset.brand });
+    });
 
     /* Sync prices (admins, LEGO sets): look up this set and its minifigures on BrickLink again now, even if checked today,
        for your price location, then show the new prices. The function checks the account can sync. */

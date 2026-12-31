@@ -13,6 +13,7 @@ import priceSweep, { sweepTotal } from './jobs/price-sweep.mjs';
 import usageStats from './jobs/usage-stats.mjs';
 import forSale from './jobs/for-sale.mjs';
 import marketHandler from './jobs/market.mjs';
+import usedPrices from './jobs/used-prices.mjs';
 import { readShared, blCalls, fs, getUser, can } from './lib/common.mjs';
 
 const BL = ['BRICKLINK_CONSUMER_KEY', 'BRICKLINK_CONSUMER_SECRET', 'BRICKLINK_TOKEN_VALUE', 'BRICKLINK_TOKEN_SECRET'].map(defineSecret);
@@ -34,6 +35,7 @@ export const nightlyPrices = sched('0 3,15 * * *', nightly);
 // Exchange rates, then the brands' own store prices: 4am Sydney.
 export const dailyStores = sched('0 4 * * *', async () => {
   await rates(); await brandPrices();
+  try { await usedPrices(); } catch (e) { console.log('used prices failed:', e.message); } // members' reported sales: ones over a year old drop out
 }, 420);
 // Every hour at :20: BrickLink numbers for minifigures, then the catalog-wide price sweep with whatever is left of
 // about 170 BrickLink requests for the hour (about 4,000 a day, under BrickLink's 5,000 with room for the 3am/3pm refresh),

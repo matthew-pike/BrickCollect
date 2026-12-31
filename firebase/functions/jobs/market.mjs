@@ -14,6 +14,7 @@
 // private/market-ledger keeps holds (20 minutes while a buyer pays) and sales. A sale stops counting once the
 // seller's list has dropped by those copies (they marked them sold in My collection), so nothing is taken off twice.
 import { picture } from '../lib/picture.mjs';
+import { usedRoute } from './used-prices.mjs';
 import { fs } from '../lib/common.mjs';
 import { getAuth } from 'firebase-admin/auth';
 import nodemailer from 'nodemailer';
@@ -341,13 +342,15 @@ export default async function market(req, res) {
     if (route === 'store' && req.method === 'GET') return res.json(await store(String(req.query.id || '')));
     if (req.method !== 'POST') return res.status(405).json({ code: 'method', message: 'Not allowed.' });
     const body = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.rawBody || '{}');
+    // Used prices for other brands: members' reported sales, and the owner's checks (jobs/used-prices.mjs).
+    { const r = await usedRoute(route, req, body); if (r) return res.json(r); }
     if (route === 'postage') return res.json(await postage(body));
     if (route === 'order') return res.json(await order(body));
     if (route === 'capture') return res.json(await capture(body));
     if (route === 'request') return res.json(await request(body, String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim()));
     return res.status(404).json({ code: 'route', message: 'Not found.' });
   } catch (e) {
-    if (e instanceof Oops) return res.status(e.status).json({ code: e.code, message: e.message });
+    if (e instanceof Oops || (e.status && e.code)) return res.status(e.status).json({ code: e.code, message: e.message });
     console.log('market error', e);
     return res.status(500).json({ code: 'error', message: 'Something went wrong. Try again.' });
   }

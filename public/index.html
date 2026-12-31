@@ -747,7 +747,7 @@ html{overflow-x:hidden}@supports (overflow:clip){html{overflow-x:clip}}
 .soldform h4{margin:0}
 .soldrow{display:flex;align-items:center;gap:8px;font-size:13px}
 .soldrow .lab{flex:1;white-space:nowrap}
-.soldrow .myin{width:96px}
+.soldrow .myin{width:96px}.soldshare{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.35}.soldshare input{margin-top:2px;flex:none}
 .soldrow input[type=date]{width:150px;padding:4px 6px;font-size:12.5px}
 .soldform .hint{margin-top:0}
 .soldbtns{display:flex;gap:8px;justify-content:flex-end;align-items:center}
@@ -1596,8 +1596,10 @@ function buildCatalog(raw) {
 let fsRaw = null, fsIdx = null, fsOnly = !!prefs.fsOnly; // for sale by collectors (see below)
 let uid = null, isOwner = false, role = 'user', perms = {}, saveMode = 'loading'; // 'cloud' | 'local' | 'loading'
 const shared = new Map(); // n -> { used, new, bl, pricedAt, priceSource }
-const SHARED_KEYS = ['used', 'new', 'bl', 'pricedAt', 'priceSource', 'manualPrice', 'loc', 'ret', 'exit', 'manualRet', 'rrp', 'rrpSource', 'rrpAt', 'manualRrp'];
-const OWNER_ONLY = new Set(['bl', 'manualPrice', 'ret', 'exit', 'manualRet', 'rrp', 'rrpSource', 'rrpAt', 'manualRrp']);
+const SHARED_KEYS = ['used', 'new', 'bl', 'pricedAt', 'priceSource', 'manualPrice', 'loc', 'ret', 'exit', 'manualRet', 'rrp', 'rrpSource', 'rrpAt', 'manualRrp', 'usedN', 'usedSrc', 'usedAt'];
+const OWNER_ONLY = new Set(['bl', 'manualPrice', 'ret', 'exit', 'manualRet', 'rrp', 'rrpSource', 'rrpAt', 'manualRrp', 'usedN', 'usedSrc', 'usedAt']);
+// Other brands' Used price (usedSrc 'members'): the middle of members' reported sales, not BrickLink (functions/jobs/used-prices.mjs).
+const fromMembers = sh => !!sh && sh.usedSrc === 'members' && !sh.manualPrice;
 /* RRP (shared, AUD): LEGO's price on LEGO.com Australia (rrpSource 'LEGO', from saved LEGO.com pages), or the price on
    the brand's own store for the other brands (rrpSource = the brand). Entries from before the RRP column kept the store
    price in `new` with priceSource = the brand: those read as RRP (and New stays empty). */
@@ -1621,7 +1623,7 @@ function info(n) {
   { const r = rrpOf(sh); if (legacyStore(sh)) { delete out.new; delete out.manualPrice; } if (r) { out.rrp = r.rrp; out.rrpSource = r.src; out.rrpAt = r.at; out.manualRrp = r.manual; } }
   // Australian sellers' price when chosen and known; otherwise the worldwide one (out.worldFor marks which fell back).
   const rg = priceRegion();
-  if (rg !== 'world' && !sh.manualPrice && (sh.priceSource || 'BrickLink') === 'BrickLink' && (sh.used != null || sh.new != null)) {
+  if (rg !== 'world' && !sh.manualPrice && !fromMembers(sh) && (sh.priceSource || 'BrickLink') === 'BrickLink' && (sh.used != null || sh.new != null)) {
     out.worldFor = {}; const lp = (sh.loc || {})[rg];
     for (const f of ['used', 'new']) { if (lp && lp[f] != null) out[f] = lp[f]; else if (sh[f] != null) out.worldFor[f] = true; }
   }
@@ -2427,7 +2429,7 @@ function bestOf(x) {
   const i = info(x.n), d = dealOf(x), c = [], wf = i.worldFor || {}, rg = priceRegion(), bl = rg === 'world' ? 'BrickLink' : `BrickLink ${rg}`;
   if (d) c.push({ v: d.p, w: `On special · ${d.store}`, deal: 1 });
   if (storeRegion() && i.rrp != null && retState(x) !== 'R') c.push({ v: i.rrp, w: i.rrpSource && i.rrpSource !== 'LEGO' ? `${i.rrpSource} store` : 'LEGO.com AU' });
-  if (i.used != null && !wf.used) c.push({ v: i.used, w: `Used · ${bl}` });
+  if (i.used != null && !wf.used) c.push({ v: i.used, w: fromMembers(shared.get(x.n)) ? 'Used · collectors’ sales' : `Used · ${bl}` });
   // New: the cheapest copy listed for sale now in your region (checked for Wanted items), else the sales average there.
   const low = ((shared.get(x.n) || {}).lowNew || {})[rg];
   if (low != null) c.push({ v: low, w: `New · for sale on ${bl}` });
@@ -2448,7 +2450,7 @@ const COLS = () => [
   { key: 'sub', label: 'Subtheme' },
   { key: 'n', label: kind === 'sets' ? 'Set #' : 'RB #', tip: kind === 'sets' ? 'Set number, with the year it came out and its piece count underneath (R retired, RS retiring soon). Sort by year or pieces with the Sort menu.' : 'Rebrickable number, with the year it first came out underneath. Sort by year with the Sort menu.' }, ...(kind === 'figs' ? [{ key: 'bl', label: 'BL #' }] : []),
   ...(kind === 'sets' ? [{ key: 'rrp', label: `RRP<br>${cur()}`, cls: 'num myh pc', tip: `Recommended retail price: LEGO’s price on LEGO.com Australia, or the price on the brand’s own store for the other brands (LumiBricks, Pantasy, CaDA and more). In your currency. Where a set has no New price on BrickLink yet, its RRP counts towards your totals.` }] : []),
-  { key: 'used', label: `Used<br>${cur()}`, cls: 'num myh pc', tip: `Average used price on BrickLink over the last six months of sales ${priceRegion() !== 'world' ? `by sellers in ${LOCS[priceRegion()]} (worldwide, greyed with a W, where few have sold)` : 'worldwide'}${kind === 'sets' ? ', and never more than New' : ''}. In your currency.` },
+  { key: 'used', label: `Used<br>${cur()}`, cls: 'num myh pc', tip: `Average used price on BrickLink over the last six months of sales ${priceRegion() !== 'world' ? `by sellers in ${LOCS[priceRegion()]} (worldwide, greyed with a W, where few have sold)` : 'worldwide'}${kind === 'sets' ? ', and never more than New' : ''}. In your currency.${kind === 'sets' ? ' Other brands: the middle price of collectors’ reported sales, once there are 3.' : ''}` },
   { key: 'new', label: `New<br>${cur()}`, cls: 'num myh pc', tip: `${kind === 'sets' ? 'Cheapest new copy listed for sale now on BrickLink (the sales average if none is listed)' : 'Average new price on BrickLink'} ${priceRegion() !== 'world' ? `from sellers in ${LOCS[priceRegion()]} (worldwide, greyed with a W, where there are none)` : 'worldwide'}. In your currency. The other brands aren’t sold on BrickLink: their store price is under RRP.` },
   ...(WANT_PAGE ? [{ key: 'best', label: `Best price<br>${cur()}`, cls: 'num c-besth', tip: `The cheapest way to get it in ${LOCS[priceRegion()]}: the cheapest new copy for sale from BrickLink sellers there (else their average new price), the average used price there, or a deal on special${['AU', 'world'].includes(priceRegion()) ? ', or the store price while it’s still sold. Shows how far under RRP it is' : ''}. Change the region with Prices. — means nothing has sold there lately.` }] : []),
   ...(listView === 'sale' ? [{ key: 'myprice', label: `Your price<br>${cur()}`, cls: 'num myh pc', tip: `What you’re asking for each copy, in ${cur()}. Type to change it: it’s saved straight away and used on your shared page, Copy a post and the BrickLink upload. Left empty, the BrickLink price at your Sell or trade percentage is used (shown greyed). Copies with different prices: click Mixed to set each one in Listing details.` }] : []),
@@ -2665,7 +2667,8 @@ function render() {
     if (editing === x.n + '|' + f) return `<input class="inp mono" id="edit-price" style="width:92px;text-align:right" type="number" step="0.01" min="0" data-n="${esc(x.n)}" data-f="${f}" value="${toLocal(v) ?? ''}" aria-label="${f} price in ${cur()}">`;
     const mineV = (mine.get(x.n) || {})[f], sh = shared.get(x.n) || {}, isMine = mineV != null && !can('items'), isManual = !isMine && can('items') && sh.manualPrice && !legacyStore(sh) && sh[f] != null;
     const src = sh.priceSource && sh.priceSource !== 'BrickLink' ? sh.priceSource : 'BrickLink';
-    const title = isMine ? `Your price, for you only.${sh[f] != null ? ` ${src}: ${money(sh[f])}.` : ''} Click and clear it to go back.`
+    const title = f === 'used' && !isMine && !isManual && fromMembers(sh) && v != null ? `Middle price of ${sh.usedN || 3} sales by collectors in the last 12 months. Click to set your own used price`
+      : isMine ? `Your price, for you only.${sh[f] != null ? ` ${f === 'used' && fromMembers(sh) ? 'Collectors’ sales' : src}: ${money(sh[f])}.` : ''} Click and clear it to go back.`
       : isManual ? 'Set by you for everyone. The twice-daily refresh leaves it alone; clear it to go back to BrickLink.'
       : (info(x.n).worldFor || {})[f] ? `${(sh.loc || {})[priceRegion()] ? 'Too few recent sales from' : 'Not yet checked for'} sellers in ${LOCS[priceRegion()]}, so this is the worldwide average (W). It’s fetched in the next twice-daily refresh. Click to set your own ${f} price`
       : priceRegion() !== 'world' && v != null && (sh.priceSource || 'BrickLink') === 'BrickLink' ? `Average ${f} price from sellers in ${LOCS[priceRegion()]} on BrickLink. Click to set your own` : `Click to set your own ${f} price`;
@@ -2867,8 +2870,18 @@ function soldForm(x, ns) {
   const ab = { new: 'N', used: 'UC', 'used-inc': 'UI' };
   return `<div class="soldform" role="group" aria-label="Sold or traded"><h4>What did you get for ${ns === 1 ? 'it' : 'them'}?</h4>${soldGroups(x).map((e, i) => `<label class="soldrow"><span class="lab">${COND_SHORT[e.c]} <span class="code">${ab[e.c]}</span>${e.q > 1 ? ` ×${e.q}` : ''}</span><input class="inp mono myin" type="number" min="0" step="0.01" inputmode="decimal" data-soldin="${i}" value="${e.v == null ? '' : e.v.toFixed(2)}" placeholder="Trade" aria-label="Sold price in ${cur()}${e.q > 1 ? ' for each copy' : ''}, ${esc(COND[e.c])}"><span class="code">${cur()}${e.q > 1 ? ' each' : ''}</span></label>`).join('')}
     <label class="soldrow"><span class="lab">Date</span><input class="inp" type="date" id="soldDate" value="${todayIso()}" max="${todayIso()}" aria-label="Date sold or traded"></label>
+    ${uid && x.k === 's' && x.brand && x.brand !== 'LEGO' && soldGroups(x).some(e => e.c === 'used') ? '<label class="soldshare"><input type="checkbox" id="soldShare"><span>Count this in the used price for collectors. Your name is never shown.</span></label>' : ''}
     <span class="hint">Leave a price empty for a trade. You’ll find these in Reports, under Sell or trade → Sold.</span>
     <div class="soldbtns"><button type="button" class="btn ghost" data-soldcancel="1">Cancel</button><button type="button" class="soldbtn confirm" data-sold="1">Remove ${ns} ${ns === 1 ? 'copy' : 'copies'}</button></div></div>`;
+}
+// Other brands: count a used sale in the shared used price, only when you tick the box (functions/jobs/used-prices.mjs).
+async function shareSold(n, add) {
+  const s = add.find(a => a.c === 'used' && a.p); if (!s) return;
+  try {
+    const r = await fetch('/api/market/used', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await window.BC.user.token()}` }, body: JSON.stringify({ n, kind: 'sold', p: s.p.p, cur: s.p.c, m: s.d.slice(0, 7), ok: true }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || `HTTP ${r.status}`);
+    track('used_sale_added', { from: 'sold' });
+  } catch (e) { console.warn('used price', e); setTimeout(() => toast('Your sale is saved, but it couldn’t be added to the used price. You can add it on the set’s page.', 5000), 4200); }
 }
 function placeCopies() {
   const chip = document.querySelector(`[data-condmenu="${CSS.escape(copiesFor)}"]`);
@@ -2927,6 +2940,7 @@ document.addEventListener('click', e => {
     if (!soldConfirm) { soldConfirm = true; placeCopies(); copiesEl.querySelector('[data-soldin]')?.focus(); return; }
     const x = findItem(n) || { n }, groups = soldGroups(x), day = $('soldDate')?.value || todayIso(), add = [];
     groups.forEach((g, i) => { const v = parseFloat(copiesEl.querySelector(`[data-soldin="${i}"]`)?.value); add.push({ c: g.c, q: g.q, d: day > todayIso() ? todayIso() : day, ...(v > 0 ? { p: { p: v, c: cur() } } : {}) }); });
+    if ($('soldShare')?.checked) shareSold(n, add);
     soldConfirm = false; const own = copiesOf({ n }), sq = saleOf({ n }), left = {}; for (const c of CONDS) left[c] = own[c] - sq[c];
     const k = saleCount({ n }); setInfo(n, { qty: left, sale: {}, sold: [...soldOf({ n }), ...add] }); toast(`Removed ${k} sold or traded ${k === 1 ? 'copy' : 'copies'}. They’re in Reports, under Sell or trade → Sold.`, 4000);
     track('sold_record', { copies: k, priced: add.filter(a => a.p).reduce((t, a) => t + a.q, 0) });
@@ -4894,6 +4908,7 @@ document.addEventListener('click', e => { if (!e.target.closest?.('[data-import]
 /* ---------- versions and What's new (new features only; newest first) ---------- */
 const RELEASES = [
   { v: '1.0', date: '30 December 2026', title: 'BrickCollect 1.0: out of beta, with a new look', items: [
+    ['Used prices for other brands', 'LumiBricks, Pantasy, Mould King and the rest can now have a Used price, from what collectors paid or sold for. Add yours with “Bought or sold one used?” on any of their set pages. A price shows once there are 3 sales.'],
     ['Out of beta', 'BrickCollect is now version 1.0. Thank you to everyone who tried it early.'],
     ['Set pages', 'every minifigure now has New and Used tick boxes and a star for your Wanted list, plus buttons to add them all. It saves right there, without leaving the page.'],
     ['Reports', 'a dashboard of widgets you can choose, Insights by brand and theme, and Sell or trade, each on its own tab.'],
