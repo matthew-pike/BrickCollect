@@ -261,7 +261,9 @@
       // The Story picture (1080×1920), drawn in the browser: photo, name, details and where to find it.
       const story = async () => {
         const load = src => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
-        const [im, bc] = await Promise.all([pic && !pic.includes('og-image') ? load(/^https:\/\/cdn\.shopify\.com\//.test(pic) ? pic + (pic.includes('?') ? '&' : '?') + 'story=1' : `/api/market/pic?u=${q(pic)}`) : null, load('/logo.svg'), document.fonts.load('700 80px Roboto').catch(() => {}), document.fonts.load('400 40px Roboto').catch(() => {})]);
+        // The BC logo as a white outline and letters: the circle takes the picture's blue instead of its usual grey.
+        const mark = async () => { try { const t = await (await fetch('/logo.svg')).text(); return await load('data:image/svg+xml,' + q(t.replace('fill="#6b7888"', 'fill="#0a86b8"').replace('stroke-opacity=".7" stroke-width="1.3"', 'stroke-width="2.6"').replace('<svg ', '<svg width="260" height="260" '))); } catch { return null; } };
+        const [im, bc] = await Promise.all([pic && !pic.includes('og-image') ? load(/^https:\/\/cdn\.shopify\.com\//.test(pic) ? pic + (pic.includes('?') ? '&' : '?') + 'story=1' : `/api/market/pic?u=${q(pic)}`) : null, mark(), document.fonts.load('700 80px Roboto').catch(() => {}), document.fonts.load('400 40px Roboto').catch(() => {})]);
         const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const g = cv.getContext('2d'), F = (w, px) => `${w} ${px}px Roboto, system-ui, sans-serif`;
         g.fillStyle = '#0a86b8'; g.fillRect(0, 0, 1080, 1920); g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = 70; g.beginPath(); g.arc(540, 960, 690, 0, 7); g.stroke();
         const wrap = (t, w, max) => { const L = []; let l = ''; for (const x of t.split(/\s+/)) { if (l && g.measureText(`${l} ${x}`).width > w) { L.push(l); l = x; } else l = l ? `${l} ${x}` : x; } L.push(l); return L.length > max ? null : L; };
