@@ -554,9 +554,10 @@ const NOIMG = `onerror="this.replaceWith(Object.assign(document.createElement('s
 // A news post's button address (cta.url) becomes a link wherever its text names it, e.g. youtube.com/@BrickCollect
 const ctaLink = (a, html) => { if (!a.cta || a.cta.url[0] === '/') return html; const bare = a.cta.url.replace(/^https?:\/\/(www\.)?/, ''); return html.split(esc(bare)).join(`<a href="${esc(a.cta.url)}" target="_blank" rel="noopener">${esc(bare)}</a>`); };
 const leadImg = a => a.img || ((a.sets || []).length ? newsImg(a.sets[0]) : '');
-// Article page picture: one set → a single picture; several sets → a slideshow of every set's picture
+// Article page picture: "video" (a YouTube id) → that video; one set → a single picture; several sets → a slideshow of every set's picture
 // (swipe on phones, ‹ › buttons and dots elsewhere; a picture that fails to load drops out of the show).
-const articlePics = a => { const sets = a.sets || []; if (a.img) return `<div class="article-pic own"><img src="${esc(a.img)}" alt="${esc(a.imgAlt || '')}" width="640" height="960"></div>`; if (!sets.length) return '';
+const articlePics = a => { const sets = a.sets || []; if (a.video) return `<div class="article-pic video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(a.video)}" title="${esc(a.videoTitle || a.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  if (a.img) return `<div class="article-pic own"><img src="${esc(a.img)}" alt="${esc(a.imgAlt || '')}" width="640" height="960"></div>`; if (!sets.length) return '';
   if (sets.length === 1) return `<div class="article-pic"><img src="${esc(newsImg(sets[0]))}" alt="${esc(sets[0].name)}" width="640" height="480" onerror="this.parentNode.remove()"></div>`;
   return `<div class="slides" data-slides aria-roledescription="carousel" aria-label="Pictures of the sets"><div class="slides-track" tabindex="0">${sets.map((x, i) => `<figure class="slide" data-cap="${esc(`${x.name} (${x.n.replace(/-1$/, '')})`)}"><img src="${esc(newsImg(x))}" alt="${esc(x.name)}" width="640" height="480"${i ? ' loading="lazy"' : ''} onerror="var s=this.closest('.slide'),w=s.closest('[data-slides]');s.remove();w&&w.dispatchEvent(new Event('slideschange'))"></figure>`).join('')}</div>
 <button type="button" class="slides-btn prev" aria-label="Previous picture">‹</button><button type="button" class="slides-btn next" aria-label="Next picture">›</button>

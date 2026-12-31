@@ -392,6 +392,7 @@ a.tag:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent
 /* Post text runs the full width */
 .post-page .post-lede,.article-row .article{max-width:none}
 /* A post's own picture (e.g. a poster): shown whole, no white box */
+.article-pic.video{aspect-ratio:16/9;background:#000}.article-pic.video iframe{width:100%;height:100%;border:0;display:block}
 .article-pic.own{aspect-ratio:auto;background:none}.article-pic.own img{height:auto}
 .article-row:has(.article-pic.own){grid-template-columns:minmax(0,240px) minmax(0,1fr)}
 /* Article slideshow: every set's picture, one at a time */
