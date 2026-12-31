@@ -425,3 +425,7 @@ main[data-bv=list] .cards{position:relative}main[data-bv=list] .cards::before{co
 @media (max-width:640px){.bts{grid-template-columns:1fr;gap:8px}main[data-bv=pic] .bts{grid-template-columns:1fr 1fr;gap:8px}main[data-bv=pic] .bt{padding:8px 9px 10px}main[data-bv=pic] .bp{height:112px}main[data-bv=pic] .bn{font-size:14px}main[data-bv=list] :is(.bt,.bth){grid-template-columns:48px minmax(0,1fr) 44px 88px;column-gap:10px;padding-inline:8px}main[data-bv=list] .bn{font-size:14px}main[data-bv=list] :is(.bs,.by){font-size:13px}main[data-bv=list] .cards::after{display:none}}
 /* Cards and Tiles: hovering only turns the outline blue (the list still colours the whole row) */
 .cardsview #tableScroll #rows>tr:hover>td{background:none!important}
+/* Market: brand and condition beside the stores; Buy or sell on brand pages */
+.mkfilt{display:flex;gap:8px;margin-left:auto}.mkfilt select{height:36px;margin:0;font-size:14px}.mkstores .mkfilt+.sell{margin-left:0}
+.bricks-head .mklink{flex:none;align-self:center;height:38px;box-sizing:border-box;display:inline-flex;align-items:center;margin:0 0 0 auto}.bricks-head .mklink+.bview{margin-left:0}
+@media (max-width:640px){.mkfilt{order:5;flex-basis:100%;margin:0}.mkfilt select{flex:1;min-width:0}.mkstores .mkfilt+.sell{margin-left:auto}}

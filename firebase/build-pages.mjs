@@ -410,7 +410,7 @@ function listPage(path, name, list, by, crumbName, intro) {
   const yc = new Map(); for (const y of years) yc.set(y, (yc.get(y) || 0) + 1);
   const yearSel = yc.size > 1 ? `<div class="filtyear"><label for="yrSel">Year</label><select id="yrSel" class="yrsel"><option value="">All years</option>${[...yc].sort((a, b) => b[0] - a[0]).map(([y, n]) => `<option value="${y}">${y} (${fmt(n)})</option>`).join('')}</select></div>` : '';
   const jump = order.length > 1 ? `<h3>${by === 'sub' ? 'Subthemes' : 'Themes'}</h3><nav class="jump">${order.map(k => `<a href="#${slug(k || 'other')}">${esc(k || 'Other')} <span class="muted">${groups.get(k).length}</span></a>`).join('')}</nav>` : '';
-  const body = `<div class="titlerow bricks-head"><h1>${esc(crumbName)} sets</h1><p class="totals"><b id="yrCount" data-all="${fmt(list.length)} set${list.length === 1 ? '' : 's'}">${fmt(list.length)} set${list.length === 1 ? '' : 's'}</b>${years.length ? `<span id="yrRange"> · ${Math.min(...years)}–${Math.max(...years)}</span>` : ''}${ret.length ? ` · ${ret.length} retiring soon` : ''}</p>${bricksView}${yearSel || jump ? filtBtn() : ''}</div>${yearSel || jump ? filtPanel('Filter sets', yearSel + jump) : ''}
+  const body = `<div class="titlerow bricks-head"><h1>${esc(crumbName)} sets</h1><p class="totals"><b id="yrCount" data-all="${fmt(list.length)} set${list.length === 1 ? '' : 's'}">${fmt(list.length)} set${list.length === 1 ? '' : 's'}</b>${years.length ? `<span id="yrRange"> · ${Math.min(...years)}–${Math.max(...years)}</span>` : ''}${ret.length ? ` · ${ret.length} retiring soon` : ''}</p>${by === 'theme' ? `<a class="btn mklink" href="/market?brand=${encodeURIComponent(name)}" data-cta="brand_market">Buy or sell</a>` : ''}${bricksView}${yearSel || jump ? filtBtn() : ''}</div>${yearSel || jump ? filtPanel('Filter sets', yearSel + jump) : ''}
 ${order.map(k => `${order.length > 1 ? `<h2 id="${slug(k || 'other')}">${esc(k || 'Other')}</h2>` : ''}<div class="cards">${groups.get(k).sort(byNewest).map(card).join('')}</div>`).join('\n')}`;
   write(`.${path}.html`, shell({
     path, title: `${crumbName} sets: all ${fmt(list.length)}, with pieces and minifigures | BrickCollect`,
@@ -683,10 +683,10 @@ write('./deals.html', shell({ path: '/deals', title: 'LEGO deals: sets on specia
   const src = readFileSync(new URL('market.html', PUB), 'utf8');
   const css = src.slice(src.indexOf('/* market */'), src.indexOf('</style>'));
   let main = src.slice(src.indexOf('<!-- market:start -->'), src.indexOf('<!-- market:end -->'));
-  const bar = (main.match(/<div class="mkbar">[\s\S]*?<\/div>/) || [''])[0]; main = main.replace(bar, '');
+  const bar = (main.match(/<div class="mkbar">[\s\S]*?<\/div>/) || [''])[0]; main = main.replace(bar, '').replace('<!-- brands -->', ['LEGO', ...[...brands.keys()].sort((a, b) => a.localeCompare(b))].map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''));
   const js = src.slice(src.indexOf('<script src="/market-cart.js">'), src.lastIndexOf('</script>') + 9);
-  write('./market.html', shell({ path: '/market', title: 'BrickCollect Market: buy LEGO and brick sets from collectors | BrickCollect', h1: '', crumbs: [['BrickCollect Market', '/market']],
-    desc: 'Every BrickCollect store with LEGO and brick sets for sale, in one place. Add sets to your cart, see Australia Post postage, and send the seller your request.',
+  write('./market.html', shell({ path: '/market', title: 'Buy and sell used LumiBricks, Pantasy, Mould King and LEGO sets | BrickCollect Market', h1: '', crumbs: [['BrickCollect Market', '/market']],
+    desc: 'Buy and sell new and used LumiBricks, Pantasy, Mould King, CaDA, LEGO and other brick sets, direct from collectors. Add sets to your cart and send the seller your request.',
     head: `<link rel="stylesheet" href="/market-cart.css">\n<style>\n${css}</style>\n`,
     body: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nowhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1.2 -1.2 -1.2 0 3.4"/></filter></svg>\n${bar}\n${main}\n${js}` }));
 }

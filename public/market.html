@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BrickCollect Market · Buy LEGO and brick sets from collectors</title>
-<meta name="description" content="Buy LEGO and other brick sets from collectors. Send the seller your list, pay by PayPal, posted with Australia Post.">
+<title>BrickCollect Market · Buy and sell used brick sets of any brand</title>
+<meta name="description" content="Buy and sell new and used LumiBricks, Pantasy, Mould King, CaDA, LEGO and other brick sets, direct from collectors.">
 <meta property="og:site_name" content="BrickCollect">
 <meta property="og:title" content="BrickCollect Market">
-<meta property="og:description" content="Buy LEGO and other brick sets from collectors. Send the seller your list, pay by PayPal, posted with Australia Post.">
+<meta property="og:description" content="Buy and sell new and used LumiBricks, Pantasy, Mould King, CaDA, LEGO and other brick sets, direct from collectors.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://brickcollect.app/market">
 <meta property="og:url" content="https://brickcollect.app/market">
@@ -177,7 +177,7 @@ footer.bot .grow{flex:1 1 300px}
       </div>
     <button class="btn primary" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button>
   </div>
-  <div class="mkstores" id="storesWrap" hidden><span class="lab">Stores</span><span id="stores"></span><span class="muted" id="none2" hidden></span><div class="chips" id="brands"></div><a class="sell" href="/reports#sell">Sell on the Market</a></div>
+  <div class="mkstores" id="storesWrap" hidden><span class="lab">Stores</span><span id="stores"></span><span class="muted" id="none2" hidden></span><div class="mkfilt"><select id="brandSel" aria-label="Brand"><option value="">All brands</option><!-- brands --></select><select id="condSel" aria-label="Condition"><option value="">New and used</option><option value="new">New</option><option value="used">Used</option></select></div><a class="sell" href="/reports#sell">Sell on the Market</a></div>
   <div class="state" id="state"><img src="/loader.svg?3" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></div>
   <div id="layout" hidden>
     <div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p>
@@ -232,15 +232,18 @@ footer.bot .grow{flex:1 1 300px}
   }
   const lkey = l => `${l.s}|${l.x}|${l.c}|${l.p}`;
   let view = (() => { try { const v = localStorage.getItem('bc-sale-view'); return ['list', 'tile'].includes(v) ? v : 'cards'; } catch { return 'cards'; } })();
-  let data = null, brand = '', sort = 'brand', store = new URLSearchParams(location.search).get('store') || '';
+  const params = new URLSearchParams(location.search);
+  let data = null, brand = params.get('brand') || '', cond = ['new', 'used'].includes(params.get('condition')) ? params.get('condition') : '', sort = 'brand', store = params.get('store') || '';
   const sellerOf = id => data?.sellers.find(x => x.id === id);
   const cart = MarketCart({ box: $('mcBody'), items: () => data?.items || [], seller: sellerOf, onChange: () => { $('cartN').textContent = cart.count(); paintGrid(); } });
 
   async function load() {
     try { const r = await fetch('/api/market/list'); if (!r.ok) throw 0; data = await r.json(); } catch { $('state').textContent = 'Couldn’t load the Market. Check your connection and try again.'; return; }
     if (!data.items.length) { $('state').textContent = 'Nothing for sale right now. Check back soon.'; return; }
-    const brands = [...new Set(data.items.map(x => x.b).filter(Boolean))].sort((a, b) => (a === 'LEGO' ? -1 : b === 'LEGO' ? 1 : a.localeCompare(b)));
-    $('brands').innerHTML = brands.length > 1 ? [`<button class="chip" type="button" data-b="" aria-pressed="true">All brands</button>`, ...brands.map(b => `<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="false">${esc(b)}</button>`)].join('') : '';
+    // Every brand on BrickCollect is in the list (added when the page is built), plus any other brand someone is selling.
+    const bs = $('brandSel'), have = new Set([...bs.options].map(o => o.value));
+    [...new Set(data.items.map(x => x.b).filter(Boolean))].filter(b => !have.has(b)).forEach(b => bs.add(new Option(b, b)));
+    brand = [...bs.options].map(o => o.value).find(v => v.toLowerCase() === brand.toLowerCase()) || ''; bs.value = brand; $('condSel').value = cond;
     const ctys = [...new Set(data.sellers.map(s => s.cty || 'AU'))];
     if (!ctys.includes(cty)) ctys.push(cty);
     $('cty').innerHTML = ctys.map(c => [c, ctyName(c)]).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => `<option value="${esc(c)}" ${c === cty ? 'selected' : ''}>${esc(n)}</option>`).join('');
@@ -266,10 +269,11 @@ footer.bot .grow{flex:1 1 300px}
       year: (a, b) => (b.y || 0) - (a.y || 0) || byNum(a, b), name: (a, b) => (a.nm || '').localeCompare(b.nm || ''),
     }[sort];
     const byNear = (a, b) => near(sellerOf(b.s)) - near(sellerOf(a.s));
-    const rows = data.items.filter(x => inCty(sellerOf(x.s)) && (!store || x.s === store) && (!brand || x.b === brand) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort((a, b) => byNear(a, b) || cmp(a, b));
+    const rows = data.items.filter(x => inCty(sellerOf(x.s)) && (!store || x.s === store) && (!brand || x.b === brand) && (!cond || (x.c === 'new') === (cond === 'new')) && (!q || `${x.nm} ${x.n} ${x.th} ${x.b} ${x.d}`.toLowerCase().includes(q))).sort((a, b) => byNear(a, b) || cmp(a, b));
     const nS = new Set(rows.map(x => x.s)).size;
     $('count').innerHTML = `<b>${rows.length.toLocaleString()}</b> listing${rows.length === 1 ? '' : 's'} · <b>${nS}</b> store${nS === 1 ? '' : 's'}`;
     $('none').hidden = rows.length > 0;
+    $('none').innerHTML = q ? 'Nothing matches. Try a different search.' : `No ${cond ? cond + ' ' : ''}${brand ? esc(brand) + ' ' : ''}sets for sale in ${esc(ctyName(cty))} yet. Got one to sell? <a href="/reports#sell">Be the first to list one</a>.`;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     $('grid').className = view === 'cards' ? 'grid' : view === 'tile' ? 'list tiles' : 'list';
     const pic = x => x.im ? `<img src="${esc(x.im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph">No picture</span>';
@@ -312,10 +316,10 @@ footer.bot .grow{flex:1 1 300px}
   $('reg').addEventListener('change', e => { reg = e.target.value; try { localStorage.setItem('bc-market-reg', reg); } catch { /* ignore */ } paintStores(); paintGrid(); });
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; try { localStorage.setItem('bc-sale-view', view); } catch { /* ignore */ } paintGrid(); }));
   $('sort').addEventListener('change', e => { sort = e.target.value; paintGrid(); });
-  $('brands').addEventListener('click', e => {
-    const b = e.target.closest('[data-b]'); if (!b) return;
-    brand = b.dataset.b; $('brands').querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); paintGrid();
-  });
+  const pick = () => { brand = $('brandSel').value; cond = $('condSel').value; const u = new URL(location.href);
+    brand ? u.searchParams.set('brand', brand) : u.searchParams.delete('brand'); cond ? u.searchParams.set('condition', cond) : u.searchParams.delete('condition');
+    history.replaceState(null, '', u); paintGrid(); track('market_filter', { brand: brand || 'all', condition: cond || 'all' }); };
+  $('brandSel').addEventListener('change', pick); $('condSel').addEventListener('change', pick);
   load();
 })();
 </script>
