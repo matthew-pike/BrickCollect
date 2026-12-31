@@ -487,7 +487,7 @@ const MCU = [['Captain America: The First Avenger', 2011, '1943–45'], ['Captai
 // Picture for a brand or theme: the biggest set with a picture.
 const tilePic = l => { const x = l.filter(y => y.img || imgUrl(y)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0))[0]; return x ? (x.img || imgUrl(x)) : ''; };
 // A brand or theme on Bricks. Same Cards, Tiles and List as My collection (clean.css, .bts); the header row shows in List only.
-const bt = (path, name, l) => { const pic = tilePic(l), y = l.map(x => x.year).filter(Boolean), a = Math.min(...y), z = Math.max(...y);
+const bt = (path, name, l, pic = tilePic(l)) => { const y = l.map(x => x.year).filter(Boolean), a = Math.min(...y), z = Math.max(...y);
   return `<a class="bt" href="${esc(path)}"><span class="bp">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : ''}</span><span class="bn">${esc(name)}</span><span class="bi"><span class="bs">${fmt(l.length)}<i> set${l.length === 1 ? '' : 's'}</i></span>${y.length ? `<span class="by">${a === z ? a : `${a}–${z}`}</span>` : ''}</span></a>`; };
 const btList = (label, list) => `<div class="bts"><div class="bth" aria-hidden="true"><span></span><span>${label}</span><span>Sets</span><span>Years</span></div>${list.join('')}</div>`;
 // Slim banner for the core pages (All sets, Blog, Deals, What's new): title, one line and tags, with the studs.
@@ -500,7 +500,7 @@ write('./sets.html', shell({
   desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
   h1: '', crumbs: [['Bricks', '/sets']],
   body: `<div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${bricksView}${filtBtn()}</div>${brickPanel}
-${brands.size ? `<h2 id="brands">Brands</h2>${btList('Brand', [...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => bt(brandPath(b), b, l)))}` : ''}
+${brands.size ? `<h2 id="brands">Brands</h2>${btList('Brand', [...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => bt(brandPath(b), b, l, (l.find(x => x.img) || {}).img || tilePic(l))))}` : ''}
 <h2>LEGO themes</h2>${btList('Theme', [...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => bt(themePath(t), t, l)))}`,
 }));
 
