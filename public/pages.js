@@ -247,17 +247,48 @@
   document.querySelectorAll('img').forEach(i => { if (i.complete && !i.naturalWidth && i.getAttribute('src')) noPic(i); });
 
   /* clicks worth counting */
-  /* Share: a button beside the title on set pages and blog posts. Phones open their own share sheet; computers get a short menu. */
+  /* Share: a button beside the title on set pages and blog posts, with a short menu. Phones also get "More apps" (their own share sheet).
+     Instagram has no link sharing for websites, so that choice makes a Story picture instead. */
   { const h = document.querySelector('main h1');
     if (h && /^\/(set|news|update)\//.test(location.pathname)) {
       const url = location.origin + location.pathname, title = h.textContent.trim(), q = encodeURIComponent, isSet = location.pathname.startsWith('/set/');
       const pic = (document.querySelector('meta[property="og:image"]') || {}).content || '';
       const to = [['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${q(url)}`], ['WhatsApp', `https://wa.me/?text=${q(`${title} ${url}`)}`], ['Reddit', `https://www.reddit.com/submit?url=${q(url)}&title=${q(title)}`], ['Pinterest', `https://www.pinterest.com/pin/create/button/?url=${q(url)}&media=${q(pic)}&description=${q(title)}`], ['Email', `mailto:?subject=${q(title)}&body=${q(url)}`]];
       const row = document.createElement('div'); row.className = 'sharehead'; h.before(row); row.append(h);
-      row.insertAdjacentHTML('beforeend', `<div class="sharebox"><button type="button" class="btn" id="shareBtn" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.500 4.500M5 12v7.500A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500V12"/></svg><span>Share</span></button><div class="sharemenu" id="shareMenu" hidden><button type="button" data-copy>Copy link</button>${to.map(([n, u]) => `<a href="${u.replace(/&/g, '&amp;')}" data-to="${n}"${n === 'Email' ? '' : ' target="_blank" rel="noopener"'}>${n}</a>`).join('')}</div></div>`);
+      row.insertAdjacentHTML('beforeend', `<div class="sharebox"><button type="button" class="btn" id="shareBtn" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.500 4.500M5 12v7.500A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500V12"/></svg><span>Share</span></button><div class="sharemenu" id="shareMenu" hidden><button type="button" data-copy>Copy link</button><button type="button" data-ig>Instagram</button>${to.map(([n, u]) => `<a href="${u.replace(/&/g, '&amp;')}" data-to="${n}"${n === 'Email' ? '' : ' target="_blank" rel="noopener"'}>${n}</a>`).join('')}${navigator.share && matchMedia('(pointer: coarse)').matches ? '<button type="button" data-more>More apps…</button>' : ''}</div></div>`);
       const b = $('shareBtn'), m = $('shareMenu'), open = v => { m.hidden = !v; b.setAttribute('aria-expanded', String(v)); }, sent = method => track('share', { method, content_type: isSet ? 'set' : 'post', item_id: location.pathname });
-      b.onclick = async () => { if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title, text: title, url }); sent('phone'); return; } catch (x) { if (x.name === 'AbortError') return; } } open(m.hidden); };
+      b.onclick = () => open(m.hidden);
+      // The Story picture (1080×1920), drawn in the browser: photo, name, details and where to find it.
+      const story = async () => {
+        const load = src => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+        const [im, bc] = await Promise.all([pic && !pic.includes('og-image') ? load(pic + (pic.includes('?') ? '&' : '?') + 'story') : null, load('/logo.svg'), document.fonts.load('700 80px Roboto').catch(() => {}), document.fonts.load('400 40px Roboto').catch(() => {})]);
+        const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const g = cv.getContext('2d'), F = (w, px) => `${w} ${px}px Roboto, system-ui, sans-serif`;
+        g.fillStyle = '#0a86b8'; g.fillRect(0, 0, 1080, 1920); g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = 70; g.beginPath(); g.arc(540, 960, 690, 0, 7); g.stroke();
+        const wrap = (t, w, max) => { const L = []; let l = ''; for (const x of t.split(/\s+/)) { if (l && g.measureText(`${l} ${x}`).width > w) { L.push(l); l = x; } else l = l ? `${l} ${x}` : x; } L.push(l); return L.length > max ? null : L; };
+        let px = 84, L; do { g.font = F(700, px); L = wrap(title, 900, 4); px -= 6; } while (!L && px > 40); L = L || [title.slice(0, 34) + '…']; px += 6;
+        const sub = isSet ? (document.querySelector('main .sub') || {}).textContent.replace(/\s*·?\s*(Retired|Retiring soon)\s*$/, '').trim() : 'On the BrickCollect blog';
+        const ph = im ? 760 : 0, th = L.length * px * 1.12, all = 180 + ph + (im ? 70 : 0) + th + 190; let y = (1920 - all) / 2;
+        g.textAlign = 'center'; if (bc) g.drawImage(bc, 475, y, 130, 130); y += 180;
+        if (im) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(90, y, 900, ph, 44); g.fill(); const k = Math.min(820 / im.width, (ph - 80) / im.height), w = im.width * k, h2 = im.height * k; g.drawImage(im, 540 - w / 2, y + (ph - h2) / 2, w, h2); y += ph + 70; }
+        g.fillStyle = '#fff'; g.font = F(700, px); g.textBaseline = 'top'; L.forEach((t, n) => g.fillText(t, 540, y + n * px * 1.12)); y += th + 24;
+        g.globalAlpha = .9; g.font = F(400, 42); g.fillText(sub, 540, y); g.globalAlpha = 1;
+        g.font = F(500, 46); g.fillText('brickcollect.app', 540, y + 110);
+        return new Promise(r => cv.toBlob(r, 'image/png'));
+      };
+      const insta = async () => {
+        let d = $('igDlg'); if (!d) { document.body.insertAdjacentHTML('beforeend', `<dialog id="igDlg" aria-labelledby="igH"><div class="ig-top"><h2 id="igH">Share to Instagram</h2><button type="button" class="icon-btn" data-igx aria-label="Close">✕</button></div><div class="ig-pic"><img id="igImg" alt="A Story picture of ${title.replace(/[&<>"]/g, '')}"></div><p id="igTip"></p><div class="ig-btns"><button type="button" class="btn primary" id="igShare">Share picture</button><button type="button" class="btn" id="igSave">Save picture</button><button type="button" class="btn" id="igLink">Copy link</button></div></dialog>`); d = $('igDlg'); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-igx]')) d.close(); }); }
+        d.showModal(); const blob = await story().catch(() => null); if (!blob) { $('igTip').textContent = 'Couldn’t make the picture here. Copy the link instead.'; $('igShare').hidden = $('igSave').hidden = true; return; }
+        const file = new File([blob], `brickcollect-${location.pathname.split('/').pop()}.png`, { type: 'image/png' }), src = URL.createObjectURL(blob); $('igImg').src = src;
+        let can = false; try { can = matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] }); } catch {}
+        $('igShare').hidden = !can; $('igSave').classList.toggle('primary', !can);
+        $('igTip').textContent = can ? 'Tap Share picture and pick Instagram. To make it tappable, add a Link sticker and paste the link.' : 'Save the picture, then post it from Instagram. Copy the link for a Link sticker.';
+        $('igShare').onclick = async () => { try { await navigator.share({ files: [file] }); sent('instagram'); } catch {} };
+        $('igSave').onclick = () => { const a = document.createElement('a'); a.href = src; a.download = file.name; document.body.append(a); a.click(); a.remove(); sent('instagram_save'); };
+        $('igLink').onclick = async e => { const q2 = e.currentTarget; try { await navigator.clipboard.writeText(url); q2.textContent = 'Link copied'; setTimeout(() => { q2.textContent = 'Copy link'; }, 1500); } catch { prompt('Copy this link', url); } };
+      };
       m.addEventListener('click', async e => { const c = e.target.closest('[data-copy]'), a = e.target.closest('a');
+        if (e.target.closest('[data-ig]')) { open(false); insta(); return; }
+        if (e.target.closest('[data-more]')) { open(false); try { await navigator.share({ title, text: title, url }); sent('phone'); } catch {} return; }
         if (c) { try { await navigator.clipboard.writeText(url); c.textContent = 'Link copied'; sent('copy'); } catch { prompt('Copy this link', url); } setTimeout(() => { c.textContent = 'Copy link'; open(false); }, 1300); } else if (a) { sent(a.dataset.to); open(false); } });
       document.addEventListener('click', e => { if (!e.target.closest('.sharebox')) open(false); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { open(false); b.focus(); } });
