@@ -504,8 +504,10 @@ tr.owner td{color:var(--muted)}
   function paintTop() {
     document.querySelectorAll('[data-top]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.top === topMode)));
     if (!names) { $('top').innerHTML = '<p class="fine" style="text-align:center"><img src="/loader.svg?3" width="40" height="40" alt="Loading" style="display:block;margin:0 auto 6px"></p>'; return; }
-    const owned = Object.entries(U.owned || {}), wanted = Object.entries(U.wantedBy || {});
-    const label = n => { const x = names.get(n); const num = n.replace(/-1$/, ''); return { label: x ? `${num} ${x.name}` : num, html: `${esc(num)} <small>${esc(x?.name || '')}</small>` }; };
+    // The saved counts come back in no set order, so sort them here: highest first, then by set number.
+    const most = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], undefined, { numeric: true }));
+    const owned = most(U.owned), wanted = most(U.wantedBy);
+    const label = n => { const x = names.get(n); const num = n.replace(/-1$/, '').replace(':', ' '); return { label: x ? `${num} ${x.name}` : num, html: `${esc(num)} <small>${esc(x?.name || '')}</small>` }; };
     let list;
     if (topMode === 'themes') {
       // Collectors per theme: count each member once per theme they own something in (sets only).

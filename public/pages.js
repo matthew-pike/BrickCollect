@@ -247,6 +247,21 @@
   document.querySelectorAll('img').forEach(i => { if (i.complete && !i.naturalWidth && i.getAttribute('src')) noPic(i); });
 
   /* clicks worth counting */
+  /* Share: a button beside the title on set pages and blog posts. Phones open their own share sheet; computers get a short menu. */
+  { const h = document.querySelector('main h1');
+    if (h && /^\/(set|news|update)\//.test(location.pathname)) {
+      const url = location.origin + location.pathname, title = h.textContent.trim(), q = encodeURIComponent, isSet = location.pathname.startsWith('/set/');
+      const pic = (document.querySelector('meta[property="og:image"]') || {}).content || '';
+      const to = [['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${q(url)}`], ['WhatsApp', `https://wa.me/?text=${q(`${title} ${url}`)}`], ['Reddit', `https://www.reddit.com/submit?url=${q(url)}&title=${q(title)}`], ['Pinterest', `https://www.pinterest.com/pin/create/button/?url=${q(url)}&media=${q(pic)}&description=${q(title)}`], ['Email', `mailto:?subject=${q(title)}&body=${q(url)}`]];
+      const row = document.createElement('div'); row.className = 'sharehead'; h.before(row); row.append(h);
+      row.insertAdjacentHTML('beforeend', `<div class="sharebox"><button type="button" class="btn" id="shareBtn" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.500 4.500M5 12v7.500A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500V12"/></svg><span>Share</span></button><div class="sharemenu" id="shareMenu" hidden><button type="button" data-copy>Copy link</button>${to.map(([n, u]) => `<a href="${u.replace(/&/g, '&amp;')}" data-to="${n}"${n === 'Email' ? '' : ' target="_blank" rel="noopener"'}>${n}</a>`).join('')}</div></div>`);
+      const b = $('shareBtn'), m = $('shareMenu'), open = v => { m.hidden = !v; b.setAttribute('aria-expanded', String(v)); }, sent = method => track('share', { method, content_type: isSet ? 'set' : 'post', item_id: location.pathname });
+      b.onclick = async () => { if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title, text: title, url }); sent('phone'); return; } catch (x) { if (x.name === 'AbortError') return; } } open(m.hidden); };
+      m.addEventListener('click', async e => { const c = e.target.closest('[data-copy]'), a = e.target.closest('a');
+        if (c) { try { await navigator.clipboard.writeText(url); c.textContent = 'Link copied'; sent('copy'); } catch { prompt('Copy this link', url); } setTimeout(() => { c.textContent = 'Copy link'; open(false); }, 1300); } else if (a) { sent(a.dataset.to); open(false); } });
+      document.addEventListener('click', e => { if (!e.target.closest('.sharebox')) open(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { open(false); b.focus(); } });
+    } }
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-cta]'); if (a) track('set_page_cta', { cta: a.dataset.cta, page: location.pathname }); });
 
   /* Filters (blog): a panel that slides out from the right, the same as My collection's */
