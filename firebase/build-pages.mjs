@@ -435,7 +435,7 @@ for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO
 { const brands = new Map(); for (const x of extras) brands.set(x.brand, (brands.get(x.brand) || 0) + 1);
   const lt = [...new Set(sets.filter(x => x.brand === 'LEGO').map(x => x.theme || 'Other'))], t = [...lt, ...brands.keys()], ti = new Map(t.map((v, i) => [v, i]));
   write('search.json', JSON.stringify({ t, l: lt.length,
-    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5), x.brand !== 'LEGO' && x.img ? x.img : '', x.brand === 'LEGO' ? ti.get(x.theme || 'Other') : lt.length + [...brands.keys()].indexOf(x.brand)]; return r; }),
+    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5), x.brand !== 'LEGO' && x.img ? x.img : '', x.brand === 'LEGO' ? ti.get(x.theme || 'Other') : lt.length + [...brands.keys()].indexOf(x.brand)]; if (x.brand !== 'LEGO') r.push([x.theme, x.sub].filter(Boolean).join(' ')); return r; }),
     g: [...[...legoThemes].map(([t, l]) => [t, themePath(t), l.length]), ...[...brands].map(([b, c]) => [b, brandPath(b), c])] })); }
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 

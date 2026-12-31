@@ -676,16 +676,20 @@
       const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const hi = (t, q) => { const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
       let idx = null, loading = null, items = [], sel = -1, timer;
-      const load = () => loading || (loading = fetch('/search.json?2').then(r => r.json()).then(d => { idx = { g: d.g, s: d.s.map(r => ({ num: r[0], name: r[1], year: r[2], pieces: r[3], path: '/set/' + r[4], img: r[5] || '', lego: r[6] < d.l, th: d.t[r[6]] || 'Other', low: (r[0] + ' ' + r[1]).toLowerCase(), nl: String(r[1]).toLowerCase(), numl: String(r[0]).toLowerCase() })) }; }).catch(() => { loading = null; }));
+      // Every word can match a different thing: brand, theme, name or number ("lumibricks station"). Same rule as the app's hasWords.
+      const words = t => ' ' + String(t).toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}-]+/gu, ' ').trim();
+      const brandWords = b => `${b} ${String(b).replace(/([a-z])([A-Z])/g, '$1 $2')}${b === 'LumiBricks' ? ' FunWhole' : ''}`;
+      const wordsOf = q => { const w = words(q).trim().split(' ').filter(Boolean); return w.length && w.some(x => x !== 'lego') ? w : null; };
+      const load = () => loading || (loading = fetch('/search.json?3').then(r => r.json()).then(d => { idx = { g: d.g, s: d.s.map(r => ({ num: r[0], name: r[1], year: r[2], pieces: r[3], path: '/set/' + r[4], img: r[5] || '', lego: r[6] < d.l, th: d.t[r[6]] || 'Other', low: (r[0] + ' ' + r[1]).toLowerCase(), nl: String(r[1]).toLowerCase(), numl: String(r[0]).toLowerCase(), hay: words(`${r[0]} ${r[1]} ${r[6] < d.l ? 'LEGO ' + d.t[r[6]] : brandWords(d.t[r[6]] || '')} ${r[7] || ''}`) })) }; }).catch(() => { loading = null; }));
       const pic = x => x.img || (x.lego ? `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(x.path.slice(5))}.jpg` : '');
       const close = () => { ul.hidden = true; items = []; sel = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
-      const score = (x, q) => x.numl === q ? 0 : x.numl.startsWith(q) ? 1 : (x.nl.startsWith(q) || x.nl.includes(' ' + q)) ? 2 : x.low.includes(q) ? 3 : null;
+      const score = (x, q, ws) => x.numl === q ? 0 : x.numl.startsWith(q) ? 1 : (x.nl.startsWith(q) || x.nl.includes(' ' + q)) ? 2 : x.low.includes(q) ? 3 : ws && ws.every(w => x.hay.includes(' ' + w)) ? 3.5 : null;
       const open = () => {
         const q = inp.value.trim().toLowerCase();
         if (q.length < 2 || /^[\w-]+([\s,;]+[\w-]+)+$/.test(q) && q.split(/[\s,;]+/).every(t => /^\d{3,7}(-\d+)?$/.test(t))) { close(); return; }
         if (!idx) { load().then(() => { if (document.activeElement === inp) open(); }); return; }
         const g = idx.g.filter(([t]) => t.toLowerCase().includes(q)).sort((a, b) => (a[0].toLowerCase().startsWith(q) ? 0 : 1) - (b[0].toLowerCase().startsWith(q) ? 0 : 1) || b[2] - a[2]).slice(0, 2);
-        const r = []; for (const x of idx.s) { const sc = score(x, q); if (sc != null) r.push([sc, x]); }
+        const r = [], ws = wordsOf(q); for (const x of idx.s) { const sc = score(x, q, ws); if (sc != null) r.push([sc, x]); }
         // Results sit under headings: an exact set number first, then by theme (best match, then most results), newest first.
         const by = new Map(); for (const m of r) { const k = m[0] === 0 && /\d/.test(q) ? 'Best match' : m[1].th, e = by.get(k) || { k, s: 9, l: [] }; e.s = Math.min(e.s, m[0]); e.l.push(m); by.set(k, e); }
         const gs = [...by.values()].sort((a, b) => /^(Gear|Books)$/.test(a.k) - /^(Gear|Books)$/.test(b.k) || (b.k === 'Best match') - (a.k === 'Best match') || b.l.length - a.l.length || a.k.localeCompare(b.k)), top = gs.slice(0, 4), per = top.length > 2 ? 2 : top.length === 2 ? 3 : 6;

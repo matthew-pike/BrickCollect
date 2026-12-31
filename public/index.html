@@ -1900,6 +1900,19 @@ function qNums(q) {
   const t = (q || '').split(/[\s,;]+/).filter(Boolean);
   return t.length > 1 && t.every(x => /^[a-z]{0,3}\d{3,7}(-\d+)?$/.test(x)) ? new Set(t.map(x => x.replace(/-1$/, ''))) : null;
 }
+// Every word typed can match a different thing: brand, theme, subtheme, name, number or tag ("lumibricks station",
+// "star wars tie fighter"). Words match from their start, and the brand's name can be split ("lumi bricks").
+// LumiBricks was called FunWhole before, so that finds it too. Same rule in public/pages.js.
+const plainWords = t => ' ' + String(t).toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}-]+/gu, ' ').trim();
+const wordsOf = q => { const w = plainWords(q).trim().split(' ').filter(Boolean); return w.length && w.some(x => x !== 'lego') ? w : null; };
+const brandWords = b => `${b} ${String(b).replace(/([a-z])([A-Z])/g, '$1 $2')}${b === 'LumiBricks' ? ' FunWhole' : ''}`;
+let hayQ = '', hayW = null;
+function hasWords(s, q) {
+  if (q !== hayQ) { hayQ = q; hayW = wordsOf(q); }
+  if (!hayW || s.k !== 's') return false;
+  if (s.hayFor !== `${s.name}|${s.theme}|${s.sub}|${(s.tags || []).length}`) { s.hayFor = `${s.name}|${s.theme}|${s.sub}|${(s.tags || []).length}`; s.hay = plainWords(`${s.key} ${brandWords(s.brand || '')} ${s.theme || ''} ${s.sub || ''} ${(s.tags || []).join(' ')}`); }
+  return hayW.every(w => s.hay.includes(' ' + w));
+}
 function setPasses(s, q) {
   if (tlFilter) { const fr = TIMELINES.find(f => f.id === tlFilter.fr); if (fr && !tlMatches(fr, fr.entries[tlFilter.i], s)) return false; }
   if (fi.theme.value && s.theme !== fi.theme.value) return false;
@@ -1911,7 +1924,7 @@ function setPasses(s, q) {
   // Several set numbers pasted into search (e.g. from a retiring list) match any of them.
   const nums = qNums(q); if (nums) return nums.has(s.n.toLowerCase()) || nums.has(s.n.toLowerCase().replace(/-1$/, ''));
   // Search matches the set number and name, and also its subtheme and tags (e.g. "battle packs").
-  if (q && !s.key.includes(q) && !(s.sub || '').toLowerCase().includes(q) && !(s.tags || []).some(t => t.toLowerCase().includes(q)) && !myTags(s).some(t => t.toLowerCase().includes(q))) return false;
+  if (q && !s.key.includes(q) && !(s.sub || '').toLowerCase().includes(q) && !(s.tags || []).some(t => t.toLowerCase().includes(q)) && !myTags(s).some(t => t.toLowerCase().includes(q)) && !hasWords(s, q)) return false;
   return true;
 }
 // Sets match the filters directly. Minifigures follow the sets they come in:
@@ -3019,7 +3032,7 @@ function sgClose() { sg.el.hidden = true; sg.items = []; sg.i = -1; $('q').setAt
 function sgScore(x, q) { // lower is better; null = no match
   const num = shownNum(x).toLowerCase(), name = (x.name || '').toLowerCase();
   if (num === q) return 0; if (num.startsWith(q)) return 1; if (name.startsWith(q) || name.includes(' ' + q)) return 2;
-  if (x.key.includes(q)) return 3; return null; }
+  if (x.key.includes(q)) return 3; return hasWords(x, q) ? 3.5 : null; }
 function sgOpen() {
   const q = $('q').value.trim().toLowerCase();
   if (!CAT || q.length < 2 || qNums(q)) { sgClose(); return; }
@@ -4908,6 +4921,7 @@ document.addEventListener('click', e => { if (!e.target.closest?.('[data-import]
 /* ---------- versions and What's new (new features only; newest first) ---------- */
 const RELEASES = [
   { v: '1.0', date: '30 December 2026', title: 'BrickCollect 1.0: out of beta, with a new look', items: [
+    ['Smarter search', 'type words in any order, with a brand or theme: “lumibricks station”, “star wars tie fighter” or “cyberpunk” now find every match.'],
     ['Used prices for other brands', 'LumiBricks, Pantasy, Mould King and the rest can now have a Used price, from what collectors paid or sold for. Add yours with “Bought or sold one used?” on any of their set pages. A price shows once there are 3 sales.'],
     ['Out of beta', 'BrickCollect is now version 1.0. Thank you to everyone who tried it early.'],
     ['Set pages', 'every minifigure now has New and Used tick boxes and a star for your Wanted list, plus buttons to add them all. It saves right there, without leaving the page.'],
