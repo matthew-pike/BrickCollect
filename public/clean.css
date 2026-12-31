@@ -409,3 +409,5 @@ details nav .newtag,nav[aria-label=Menu] .newtag{margin-left:8px;text-transform:
 /* Banner controls: big enough to hit (28px, 36px on phones) */
 .homestrip{margin-bottom:38px}.hs-nav{height:28px;gap:5px}.hs-nav button[data-hs]{width:28px;height:28px}.hs-nav button[data-hs] svg{width:13px;height:13px}.hs-dots{height:28px;padding:0 8px;border-radius:14px}.hs-nav .hs-dots button{width:15px;height:26px}.hs-dots button::before{width:7px;height:7px}
 @media (max-width:760px){.homestrip{margin-bottom:50px}.hs-nav{height:36px;gap:8px}.hs-nav button[data-hs]{width:36px;height:36px}.hs-nav button[data-hs] svg{width:15px;height:15px}.hs-dots{height:36px;padding:0 8px;border-radius:18px}.hs-nav .hs-dots button{width:22px;height:34px}.hs-dots button::before{width:8px;height:8px}}
+/* Brand and theme cards with a photo: plain white, so the photo's own white doesn't show as a box inside a box */
+.tile:has(img){background:var(--panel)}.tile:has(img):hover{border-color:var(--accent)!important}
