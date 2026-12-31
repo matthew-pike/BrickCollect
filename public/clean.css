@@ -396,3 +396,11 @@ details nav .newtag,nav[aria-label=Menu] .newtag{margin-left:8px;text-transform:
 .hs-news .hs-v{order:1;margin:0 0 0 18px}.hs-news .hs-go{order:2}
 @media (max-width:760px){.hs-news .hs-v{margin-left:auto}}
 .sharebox svg{flex:none;width:18px;height:18px}@media (max-width:640px){.sharebox>.btn{padding:0!important}}
+/* Tiles on the Market and in stores: the list's rows as small boxes, picture on the left */
+.list.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;border:0!important;border-radius:0;background:none;overflow:visible}
+.list.tiles .lrow{grid-template-columns:92px minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:8px 12px;align-items:center;padding:12px;border:1px solid var(--tint-line)!important;border-radius:12px;background:var(--panel)}
+.list.tiles .lpic{grid-row:1/3;width:92px;height:80px;align-self:center}.list.tiles .linfo{grid-column:2/4}.list.tiles .lprice{grid-column:2;grid-row:2;text-align:left;align-items:flex-start}.list.tiles .lrow>:is(.lbtn,.lbtns){grid-column:3;grid-row:2;justify-self:end}
+.list.tiles .desc{display:none}.list.tiles .name{font-size:14.5px}
+@media (max-width:640px){.list.tiles{grid-template-columns:1fr}.list.tiles .lrow .btn{justify-self:end}}
+@media (max-width:1240px){.tools .views button{position:relative;padding:0 11px}.tools .views button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.lrow .linfo .line{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}.list.tiles .lprice .q{font-size:12px}
