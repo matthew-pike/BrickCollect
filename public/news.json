@@ -14,14 +14,9 @@
    "Should you save up? Together, the four sets come to 3,090 pieces. If you only want one, the Makytis looks like the centrepiece, but wait for official photos and Australian prices before you decide.",
    "Which one would you build first? In the meantime, catch up with our Star Wars watch-in-order guide."
   ],
-  "sets": [
-   {
-    "n": "75257-1",
-    "name": "Millennium Falcon",
-    "pieces": 1328,
-    "out": "2019"
-   }
-  ],
+  "img": "/img/starfighter-rumoured-sets.png",
+  "imgWide": true,
+  "imgAlt": "Four rumoured Starfighter sets for April 2027, by piece count: 75473 has 1,426, 75472 has 775, 75471 has 717 and 75462 has 172. Not confirmed by LEGO.",
   "cta": {
    "text": "Star Wars in order",
    "url": "/timeline/star-wars"
