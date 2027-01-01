@@ -147,6 +147,7 @@ footer.bot .grow{flex:1}
 .tools.store{margin:8px 0 16px;gap:10px 12px}.store .who{flex:0 1 auto;min-width:0;margin-right:10px}.store h1{margin:0;font-size:20px;font-weight:500;line-height:1.2}.store .meta{margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted)}.store .meta b{color:var(--fg);font-weight:500}
 .store .inp{flex:1 1 200px!important;min-width:160px}.store .contact:empty,.store .chips:empty{display:none}.tools.nothing>:not(.who):not(.contact){display:none}
 @media (max-width:640px){.store .who{order:-2;flex:1 1 60%;margin:0}.store #cartSlot{order:-1}.store .inp{flex:1 1 100%!important}}
+.preview :is(header.top,footer,.crumbs,.promo,.report,#newTip){display:none!important}.preview main{padding-top:6px}
 </style>
 <link rel="stylesheet" href="/market-cart.css">
 </head>
@@ -197,10 +198,13 @@ footer.bot .grow{flex:1}
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const track = (name, p = {}) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, p); } catch { /* ignore */ } };
+  const track = (name, p = {}) => { try { if (!PREVIEW && typeof window.gtag === 'function') window.gtag('event', name, p); } catch { /* ignore */ } };
   const toast = msg => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); };
   const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
   // ?mine=1 (from /selling): show the owner bar, then tidy the address so a copied link doesn't carry it.
+  // ?preview=1 inside My stall's "See what buyers see" window: filled from that page, nothing is fetched, sent or counted.
+  const PREVIEW = (() => { try { return new URLSearchParams(location.search).has('preview') && parent !== window && parent.bcPreview || null; } catch { return null; } })();
+  if (PREVIEW) { document.documentElement.classList.add('preview'); document.addEventListener('click', e => { if (e.target.closest('a,[data-add],[data-ask],#mcHead,#report')) { e.preventDefault(); e.stopPropagation(); toast('This is a preview. Buttons work on your shared page'); } }, true); }
   const MINE = new URLSearchParams(location.search).has('mine');
   if (MINE) { const u = new URLSearchParams(location.search); u.delete('mine'); history.replaceState(null, '', location.pathname + (u.toString() ? `?${u}` : '')); }
   const id = (location.pathname.match(/^\/sale\/([a-z0-9]{6,24})\/?$/) || [])[1] || new URLSearchParams(location.search).get('id') || '';
@@ -230,6 +234,7 @@ footer.bot .grow{flex:1}
   }
 
   async function load() {
+    if (PREVIEW) { shop = PREVIEW; paint(); return; }
     if (!/^[a-z0-9]{6,24}$/.test(id)) { showState('List not found', 'Check the link: it may have been copied only in part.'); return; }
     const fb = (window.BC_CONFIG || {}).firebase || {};
     try {
@@ -301,7 +306,7 @@ footer.bot .grow{flex:1}
   const addBtn = (x, i) => { if (!mc || !(x.p > 0)) return ''; const n = mc.has(cartItem(x)); return `<button class="btn ${n ? '' : 'primary '}mini" type="button" data-add="${i}" ${n >= (x.q || 1) ? 'disabled' : ''}>${n ? `In cart (${n})` : 'Add to cart'}</button>`; };
   async function setupCart() {
     if (!window.MarketCart || mc) return;
-    try { const r = await fetch(`/api/market/store?id=${encodeURIComponent(id)}`); if (r.ok) seller = await r.json(); } catch { /* contact from the page */ }
+    if (!PREVIEW) try { const r = await fetch(`/api/market/store?id=${encodeURIComponent(id)}`); if (r.ok) seller = await r.json(); } catch { /* contact from the page */ }
     seller = seller || { cur: shop.cur || 'AUD', store: shop.store || '', name: shop.name || '', ig: shop.ig || '', email: isMail(shop.contact || '') ? shop.contact : '', link: isUrl(shop.contact || '') ? shop.contact : '' };
     const open = on => { $('mcDrawer').classList.toggle('open', on); $('mcScrim').classList.toggle('open', on); };
     mc = MarketCart({ box: $('mcBody'), items: () => (shop.items || []).filter(x => x.p > 0).map(cartItem), seller: s => (s === id ? seller : null),

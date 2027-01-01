@@ -5,6 +5,7 @@
      (Google's consent mode still sends anonymous, cookie-free pings). Elsewhere it's on, as the privacy page explains.
    - Anyone can change their choice on the privacy page (window.bcAnalytics.set('granted' | 'denied')). */
 (function () {
+  if (window.top !== window && /[?&]preview=1/.test(location.search)) return; // My stall's preview window isn't a visit
   const ID = 'G-M97TY760H1';
   const LIVE = ['brickcollect.app', 'www.brickcollect.app'];
   const KEY = 'bc.analytics';

@@ -2553,9 +2553,15 @@ function paintWantStats(pool, isScoped, noun, sum, nm, all) {
    New and Used show how many you have (changed in My collection, see paintQty). For sale is a stepper, Price each is a box (data-myprice: saved by saveMyPrice). Incomplete copies, listing
    details and trades are under More (the copies panel). Same data as before: qty, sale, saleInfo and sold in setInfo. */
 let stallQ = '', stallNot = location.hash === '#not'; const stallKeep = new Set(); // stallNot: Not for sale. stallKeep: rows changed in this view stay put until you switch view
+const findHit = (x, q) => x.key.includes(q) || shownNum(x).toLowerCase().includes(q) || String(info(x.n).bl || '').toLowerCase().includes(q) || hasWords(x, q);
+// Find: the pill in the toolbar on My collection, Wanted and My stall. It only looks through the list on the page.
+function findSetup(where, name) {
+  where.insertAdjacentHTML('afterend', `<input class="inp" id="stFind" type="search" placeholder="Find" aria-label="Find in ${name} by name or number" autocomplete="off">`);
+  let t; $('stFind').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { stallQ = e.target.value; limit = PAGE; render(); }, 150); });
+}
 function stallRows(k) {
   const kept = x => stallKeep.has(x.n) && owned(x), want = stallNot ? x => owned(x) && (!saleCount(x) || kept(x)) : listView === 'sale' ? x => saleCount(x) > 0 || kept(x) : listView === 'sold' ? x => soldCount(x) > 0 : owned, sc = scopedFor(k), q = stallQ.trim().toLowerCase();
-  return (k === 'sets' ? CAT.sets : CAT.figs).filter(x => want(x) && (!sc || inScope(x)) && (!q || x.key.includes(q) || shownNum(x).toLowerCase().includes(q) || String(info(x.n).bl || '').toLowerCase().includes(q) || hasWords(x, q)));
+  return (k === 'sets' ? CAT.sets : CAT.figs).filter(x => want(x) && (!sc || inScope(x)) && (!q || findHit(x, q)));
 }
 const stallOwn = k => (k === 'sets' ? CAT.sets : CAT.figs).some(owned);
 function stallSum() {
@@ -2621,12 +2627,23 @@ function renderStall() {
   $('more').hidden = rows.length <= limit; $('more').textContent = `Show ${Math.min(PAGE, rows.length - limit)} more`; $('moreAll').hidden = true; $('markAll').hidden = $('unselAll').hidden = true;
 }
 function stallSetup() {
-  $('filtToggle').insertAdjacentHTML('beforebegin', '<a class="btn" href="/selling" id="stView">See what buyers see</a><button class="btn primary" type="button" id="stShare">Share</button>');
+  $('filtToggle').insertAdjacentHTML('beforebegin', '<button class="btn" type="button" id="stView" aria-haspopup="dialog">See what buyers see</button><button class="btn primary" type="button" id="stShare">Share</button>');
   $('stShare').onclick = () => $('shareOpen2').click();
+  // See what buyers see: the real buyers' page (sale.html?preview) in a window, filled from here, so it works before you share.
+  const pv = document.createElement('dialog'); pv.id = 'pvDlg'; pv.setAttribute('aria-labelledby', 'pvH'); document.body.append(pv);
+  pv.innerHTML = '<div class="pv-h"><h2 id="pvH">What buyers see</h2><span class="pv-s"></span><a class="btn" id="pvOpen" target="_blank" rel="noopener" hidden>Open page ↗</a><button class="btn primary" type="button" id="pvShare" hidden>Share</button><button class="icon-btn" type="button" id="pvClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="pv-b"></div>';
+  $('stView').onclick = () => {
+    const on = !!(share?.on && share.id); window.bcPreview = shareBody(share || {});
+    pv.querySelector('.pv-s').textContent = on ? 'Preview' : 'Preview. Not shared yet'; $('pvOpen').hidden = !on; if (on) $('pvOpen').href = shareUrl(share.id); $('pvShare').hidden = on;
+    pv.querySelector('.pv-b').innerHTML = '<iframe src="/sale?preview=1" title="What buyers see"></iframe>'; pv.showModal(); track('stall_preview', { on });
+  };
+  $('pvClose').onclick = () => pv.close(); pv.addEventListener('close', () => { pv.querySelector('.pv-b').innerHTML = ''; });
+  pv.addEventListener('click', e => { if (e.target === pv) pv.close(); });
+  $('pvShare').onclick = () => { pv.close(); $('stShare').click(); };
   const bar = document.querySelector('.toolbar');
-  bar.querySelector('.tabs').insertAdjacentHTML('afterend', '<div class="sellmode st-seg" role="group" aria-label="Show"><button type="button" data-salemode="own" aria-pressed="true">All</button><button type="button" data-salemode="sale" aria-pressed="false">For sale</button><button type="button" data-salemode="not" aria-pressed="false">Not for sale</button><button type="button" data-salemode="sold" aria-pressed="false">Sold</button></div><span class="st-br"></span><input class="inp" id="stFind" type="search" placeholder="Find" aria-label="Find in My stall by name or number" autocomplete="off">');
+  bar.querySelector('.tabs').insertAdjacentHTML('afterend', '<div class="sellmode st-seg" role="group" aria-label="Show"><button type="button" data-salemode="own" aria-pressed="true">All</button><button type="button" data-salemode="sale" aria-pressed="false">For sale</button><button type="button" data-salemode="not" aria-pressed="false">Not for sale</button><button type="button" data-salemode="sold" aria-pressed="false">Sold</button></div><span class="st-br"></span>');
   const pct = document.querySelector('.pct'); pct.classList.add('st-pct'); pct.insertAdjacentHTML('afterbegin', '<label for="sellPct" title="Used for every price you leave empty">Price at</label>'); document.getElementById('sellPct').title = 'Percentage of the going rate, used for every price you leave empty'; $('tbSpacer').after(pct);
-  let t; $('stFind').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { stallQ = e.target.value; limit = PAGE; render(); }, 150); });
+  findSetup(bar.querySelector('.st-br'), 'My stall');
   document.addEventListener('click', e => {
     const m = e.target.closest('[data-salemode]')?.dataset.salemode; if (!m) return; e.stopPropagation(); closeCopies();
     stallNot = m === 'not'; stallKeep.clear(); if (listView === 'sold' && m !== 'sold' && sort.key === 'solddate') sort = { key: 'year', dir: 'desc' };
@@ -2759,6 +2776,7 @@ function render() {
     if (nFs && fsOnly && !figFocus) rows = rows.filter(fsWant); }
   $('cSale').textContent = list.filter(x => saleCount(x) > 0).length.toLocaleString();
   document.querySelectorAll('.pill').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === listView)));
+  const findQ = SUB_PAGE || SEARCH_PAGE ? '' : stallQ.trim().toLowerCase(); if (findQ) rows = rows.filter(x => findHit(x, findQ));
   rows = rows.slice().sort((a, b) => {
     const A = val(a, sort.key), B = val(b, sort.key);
     if (A == null || A === '') return 1; if (B == null || B === '') return -1;
@@ -2881,7 +2899,8 @@ function render() {
     const otherBrands = [...new Set(CAT.sets.filter(x => x.extra).map(x => x.brand))].sort();
     // Start screen: one clear first step (tick a popular set), then themes, brands and import.
     empty.innerHTML = `<h3 class="start-h">Tick New or Used to add to your collection</h3><p>Start with a popular set below, or pick a theme or search above. BrickCollect keeps count of your sets, pieces and minifigures across ${CAT.sets.length.toLocaleString()} sets from ${1 + otherBrands.length} brand${otherBrands.length ? 's' : ''}.</p>${popularHtml()}<h4 class="start-sub">Or jump to a theme</h4><div class="chips">${pop.map(t => `<button class="btn" data-theme="${esc(t)}">${esc(t)}</button>`).join('')}${otherBrands.map(b => `<button class="btn" data-brand="${esc(b)}">${esc(b)}</button>`).join('')}</div>${mine.size < 20 ? '<p class="imp-hint">Already tracking your sets on Rebrickable, Brickset, BrickLink or a spreadsheet? <button class="linkbtn" type="button" data-import>Import them</button></p>' : ''}`;
-  } else if (!rows.length && listView === 'sale') { empty.hidden = false; empty.innerHTML = '<h3>Nothing marked for sale or trade</h3><p>Open My stall and use the For sale column to choose which copies you’re letting go.</p>'; }
+  } else if (!rows.length && findQ) { empty.hidden = false; empty.innerHTML = `<h3>Nothing matches</h3><p>Nothing here matches “${esc(stallQ.trim())}”. To look through every set, use Search at the top.</p>`; }
+  else if (!rows.length && listView === 'sale') { empty.hidden = false; empty.innerHTML = '<h3>Nothing marked for sale or trade</h3><p>Open My stall and use the For sale column to choose which copies you’re letting go.</p>'; }
   else if (!rows.length && listView === 'sold') { empty.hidden = false; empty.innerHTML = '<h3>Nothing sold or traded yet</h3><p>When you let something go, mark the copies for sale on My stall, then click Sold or traded. What you got for them is kept here, even after they leave your collection.</p>'; }
   else if (!rows.length && listView === 'wanted') { empty.hidden = false; empty.innerHTML = '<h3>Your wanted list is empty</h3><p>Tap the star next to any set or minifigure to add it here.</p>'; }
   else if (!rows.length && listView === 'owned') { empty.hidden = false; empty.innerHTML = '<h3>Nothing owned here yet</h3><p>Tick your sets and minifigures to add them to your collection, and they’ll show here.</p>'; }
@@ -3485,7 +3504,7 @@ try {
 } catch {}
 
 /* ---------- Cards, Tiles or List (My collection, Wanted and Search): the same rows, drawn as picture cards by clean.css; remembered in this browser ---------- */
-if (STALL_PAGE) stallSetup();
+if (STALL_PAGE) stallSetup(); else if (!SUB_PAGE && !SEARCH_PAGE) findSetup(document.querySelector('.toolbar .tabs'), WANT_PAGE ? 'Wanted' : 'My collection');
 if (!SUB_PAGE) {
   $('filtToggle').insertAdjacentHTML('beforebegin', '<div class="bview" id="bView" role="group" aria-label="View"><button type="button" data-bv="pic" aria-pressed="false" title="Cards"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Cards</span></button><button type="button" data-bv="tile" aria-pressed="false" title="Tiles"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg><span>Tiles</span></button><button type="button" data-bv="list" aria-pressed="true" title="List"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>List</span></button></div>');
   const v = $('bView'), set = x => { document.body.classList.toggle('cardsview', x !== 'list'); document.body.classList.toggle('tilesview', x === 'tile'); v.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bv === x))); };
@@ -4261,10 +4280,11 @@ function shareItems() {
   }
   return [...out.values()].slice(0, 1000);
 }
+const shareBody = v => ({ store: v.store || '', name: v.name || '', place: v.place || '', ig: v.ig || '', contact: v.contact || '', cur: cur(), idx: !!v.idx, mk: v.mk !== false, items: shareItems() });
 async function sharePublish(force) {
   if (!share?.on || !share.id || !db || !uid || saveMode !== 'cloud') return;
   if (!CAT) { clearTimeout(shareT); shareT = setTimeout(() => sharePublish(force).catch(e => console.warn('share', e)), 2000); return; }
-  const body = { owner: uid, v: 1, store: share.store || '', name: share.name || '', place: share.place || '', ig: share.ig || '', contact: share.contact || '', cur: cur(), idx: !!share.idx, mk: share.mk !== false, items: shareItems() };
+  const body = { owner: uid, v: 1, ...shareBody(share) };
   const sig = JSON.stringify(body);
   if (!force && sig === shareLast) return;
   await db.doc(`shops/${share.id}`).set({ ...body, updatedAt: Date.now() });
