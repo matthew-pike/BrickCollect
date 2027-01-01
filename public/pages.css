@@ -350,6 +350,7 @@ a.stat{color:inherit;text-decoration:none;transition:border-color .15s}a.stat:ho
 /* A post's own poster (in /img): shown whole on its navy background */
 .post-pic:has(img[src^="/img/"]){position:relative;background:#1f5f86}
 .post-pic img[src^="/img/"]{position:absolute;inset:0}
+.post-pic.wide:has(img[src^="/img/"]){background:#fff}
 .post-date{margin:0;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .post h2{margin:0;font-size:22px;line-height:1.25;font-weight:600}
 .post h2 a{color:var(--fg);text-decoration:none}.post h2 a:hover{color:var(--accent)}

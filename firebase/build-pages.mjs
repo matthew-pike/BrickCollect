@@ -557,13 +557,13 @@ const leadImg = a => a.img || ((a.sets || []).length ? newsImg(a.sets[0]) : '');
 // Article page picture: "video" (a YouTube id) → that video; one set → a single picture; several sets → a slideshow of every set's picture
 // (swipe on phones, ‹ › buttons and dots elsewhere; a picture that fails to load drops out of the show).
 const articlePics = a => { const sets = a.sets || []; if (a.video) return `<div class="article-pic video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(a.video)}" title="${esc(a.videoTitle || a.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
-  if (a.img) return `<div class="article-pic own"><img src="${esc(a.img)}" alt="${esc(a.imgAlt || '')}" width="640" height="960"></div>`; if (!sets.length) return '';
+  if (a.img) return `<div class="article-pic${a.imgWide ? '' : ' own'}"><img src="${esc(a.img)}" alt="${esc(a.imgAlt || '')}" width="640" height="${a.imgWide ? 480 : 960}"></div>`; if (!sets.length) return '';
   if (sets.length === 1) return `<div class="article-pic"><img src="${esc(newsImg(sets[0]))}" alt="${esc(sets[0].name)}" width="640" height="480" onerror="this.parentNode.remove()"></div>`;
   return `<div class="slides" data-slides aria-roledescription="carousel" aria-label="Pictures of the sets"><div class="slides-track" tabindex="0">${sets.map((x, i) => `<figure class="slide" data-cap="${esc(`${x.name} (${x.n.replace(/-1$/, '')})`)}"><img src="${esc(newsImg(x))}" alt="${esc(x.name)}" width="640" height="480"${i ? ' loading="lazy"' : ''} onerror="var s=this.closest('.slide'),w=s.closest('[data-slides]');s.remove();w&&w.dispatchEvent(new Event('slideschange'))"></figure>`).join('')}</div>
 <button type="button" class="slides-btn prev" aria-label="Previous picture">‹</button><button type="button" class="slides-btn next" aria-label="Next picture">›</button>
 <p class="slides-cap"><span class="slides-name"></span><span class="slides-dots"></span></p></div>`; };
 const newsCard = a => { const pic = leadImg(a);
-  return `<article class="post${pic ? '' : ' nopic'}">${pic ? `<a class="post-pic" href="${esc(a.path)}" tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" loading="lazy" width="360" height="270" ${NOIMG}></a>` : ''}
+  return `<article class="post${pic ? '' : ' nopic'}">${pic ? `<a class="post-pic${a.imgWide ? ' wide' : ''}" href="${esc(a.path)}" tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" loading="lazy" width="360" height="270" ${NOIMG}></a>` : ''}
 <div class="post-body"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><h2><a href="${esc(a.path)}">${esc(a.title)}</a></h2><p class="post-intro">${esc(a.intro.replace(/\.$/, ''))}</p>${tagList(a.tags, 6)}
 ${(a.sets || []).length > 1 ? `<div class="post-thumbs">${a.sets.slice(1, 11).map(x => `<a href="${esc(a.path)}" title="${esc(`${x.n.replace(/-1$/, '')} ${x.name}`)}"><img src="${esc(newsImg(x))}" alt="${esc(x.name)}" loading="lazy" width="64" height="48" ${NOIMG}></a>`).join('')}</div>` : ''}
 <a class="btn post-more" href="${esc(a.path)}">Read more${ARR_RING}</a></div></article>`; };
@@ -669,7 +669,7 @@ if (UPDATES.length) {
   }
   for (const a of NEWS) {
     const lead = leadImg(a);
-    write(`.${a.path}.html`, shell({ path: a.path, title: `${a.title} | BrickCollect`, h1: esc(a.title), img: lead, crumbs: [['Blog', '/blog'], [a.title, a.path]],
+    write(`.${a.path}.html`, shell({ path: a.path, title: `${a.title} | BrickCollect`, h1: esc(a.title), img: lead[0] === '/' ? `https://brickcollect.app${lead}` : lead, crumbs: [['Blog', '/blog'], [a.title, a.path]],
       desc: a.intro,
       body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${ctaLink(a, esc(a.intro.replace(/\.$/, '')))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${ctaLink(a, esc(p))}</p>`).join('')}${a.cta ? `<p><a class="btn primary" href="${esc(a.cta.url)}"${a.cta.url[0] === '/' ? '' : ' target="_blank" rel="noopener"'} data-cta="news">${esc(a.cta.text)}${a.cta.url[0] === '/' ? '' : ' ↗'}</a></p>` : ''}</div></div>
 ${a.guides ? `<section class="hsec"><div class="hhead"><h2>Watch in order</h2></div><ul class="guides">${TL.TIMELINES.map(f => `<li><a href="${tlPath(f)}"><b>${esc(f.name)}</b><span>Starts with ${esc(f.entries[0].t)}</span></a></li>`).join('')}</ul></section>` : ''}
