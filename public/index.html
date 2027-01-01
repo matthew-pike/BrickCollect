@@ -2352,7 +2352,7 @@ const TIMELINES = [
     { t: 'Blade Runner 2099', k: 'Series', y: '2026', era: '2099', match: ['Blade Runner 2099'], d: 'Fifty years after 2049, a fugitive posing as a Blade Runner teams up with a replicant near the end of her life.', kw: /2099/i },
   ] },
   { id: 'terminator', name: 'Terminator', themes: [], brandKw: /terminator|t-800|skynet/i, entries: [
-    { t: 'The Terminator', k: 'Film', y: '1984', era: '1984', match: ['The Terminator'], d: 'A cyborg assassin is sent back to 1984 to kill Sarah Connor.', kw: /the terminator\b|tech noir/i },
+    { t: 'The Terminator', k: 'Film', y: '1984', era: '1984', match: ['The Terminator'], d: 'A cyborg assassin is sent back to 1984 to kill Sarah Connor.', kw: /the terminator\b|tech noir|^(?!.*(terminator [2-9]|judgment day|salvation|genisys|dark fate)).*\bt-?800\b/i },
     { t: 'Terminator 2: Judgment Day', k: 'Film', y: '1991', era: '1995', match: ['Terminator 2', 'Judgment Day'], d: 'A reprogrammed T-800 protects young John Connor from the T-1000.', kw: /terminator 2|judgment day|t-1000/i },
     { t: 'Later films', k: 'Films', y: '2003–2019', era: '2004 onward', match: ['Terminator 3', 'Terminator Salvation', 'Terminator Genisys', 'Terminator: Dark Fate'], d: 'Rise of the Machines, Salvation, Genisys and Dark Fate.', kw: /salvation|genisys|dark fate|rise of the machines/i },
   ] },
