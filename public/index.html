@@ -639,8 +639,8 @@ body:has(#saveNudge) .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))
 .ttile.tlead small{font-size:11px;color:var(--muted);text-align:left}
 button.ttile.tlead{cursor:pointer}button.ttile.tlead:hover{border-style:solid}
 @media (max-width:640px){.ttile{height:46px;gap:7px;padding-right:10px}.ttile .tpic{width:40px;height:34px}.ttile .tname{font-size:12px;max-width:92px}}
+.figsets{white-space:normal}.figsets a,.figsets .linkbtn{color:var(--accent);font-size:inherit;text-decoration:none}.figsets a:hover,.figsets .linkbtn:hover{text-decoration:underline}
 #tfoot td{padding:10px 12px;border-top:1px solid var(--line-2);font-size:12.5px;white-space:nowrap}
-#tfoot .totrow + .totrow td{border-top:1px dashed var(--line)}
 #tfoot td.num{font-weight:600;color:var(--fg)}
 @media (max-width:640px){#tfoot tr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 12px}#tfoot td{padding:0;border:0;white-space:normal}#tfoot td:first-child{flex-basis:100%}#tfoot td:last-child{display:none}#tfoot td.num::before{content:attr(data-l) ' ';font-weight:400;color:var(--muted)}}
 .home{color:inherit;text-decoration:none}
@@ -1913,6 +1913,17 @@ function hasWords(s, q) {
   if (s.hayFor !== `${s.name}|${s.theme}|${s.sub}|${(s.tags || []).length}`) { s.hayFor = `${s.name}|${s.theme}|${s.sub}|${(s.tags || []).length}`; s.hay = plainWords(`${s.key} ${brandWords(s.brand || '')} ${s.theme || ''} ${s.sub || ''} ${(s.tags || []).join(' ')}`); }
   return hayW.every(w => s.hay.includes(' ' + w));
 }
+// BrickLink's minifigure numbers (sw0977). The list is only fetched when a search looks like one, then each number
+// joins its minifigure's search text. On /search, a number that only matches minifigures opens their tab.
+const BL_FIG = /^[a-z]{1,8}\d{2,4}[a-z]{0,2}$/;
+let blFigs = null, blTab = '';
+function blSearch() {
+  const q = $('q').value.trim().toLowerCase();
+  if (!CAT || !q.split(/[\s,;]+/).some(w => BL_FIG.test(w))) return;
+  if (!blNums) { blNumbers().then(() => { render(); if (document.activeElement === $('q')) sgOpen(); }); return; }
+  if (blFigs !== CAT.figs) { blFigs = CAT.figs; for (const x of CAT.figs) { const b = blId(x, blNums).toLowerCase(); if (b && x.bl !== b) { x.bl = b; x.key += ' ' + b; } } }
+  if (SEARCH_PAGE && searchReady && kind === 'sets' && blTab !== q && !CAT.sets.some(inScope) && CAT.figs.some(inScope)) { blTab = q; kind = 'figs'; themeOptions(); filmOptions(); }
+}
 function setPasses(s, q) {
   if (tlFilter) { const fr = TIMELINES.find(f => f.id === tlFilter.fr); if (fr && !tlMatches(fr, fr.entries[tlFilter.i], s)) return false; }
   if (fi.theme.value && s.theme !== fi.theme.value) return false;
@@ -1934,6 +1945,7 @@ function inScope(x) {
   if (fi.brand.value && x.brand !== fi.brand.value) return false;
   if (x.k === 's') return setPasses(x, q);
   if (focus) return x.sets.has(focus);
+  { const nums = x.bl && qNums(q); if (nums && nums.has(x.bl)) return true; }
   // A minifigure's own collection tag (or one of your own tags) matches the Tag filter and search directly.
   if (fi.film.value.startsWith('me:') && myTags(x).includes(fi.film.value.slice(3))) return !q || x.key.includes(q);
   if (q && !fi.film.value && myTags(x).some(t => t.toLowerCase().includes(q))) return true;
@@ -2012,6 +2024,13 @@ function valueOf(x) {
   let v = 0, priced = false;
   for (const c of CONDS) if (q[c]) { const p = valueOne(i, c); if (p != null) { v += p * q[c]; priced = true; } }
   return priced ? v : null;
+}
+// The same, but a minifigure that came with your sets is valued in those sets' condition. For lists of minifigures only:
+// its value is already part of the sets' value, so never add the two together.
+function worthOf(x) {
+  if (!fromSet(x)) return valueOf(x) || 0;
+  const i = info(x.n), q = setCopiesOf(x);
+  return CONDS.reduce((v, c) => v + (q[c] ? (valueOne(i, c) || 0) * q[c] : 0), 0);
 }
 function valueOne(i, c) {
   if (c === 'new') return newOr(i);
@@ -2529,6 +2548,7 @@ function render() {
   if (REPORT_PAGE) { document.body.classList.toggle('salelist', listView === 'sale' || listView === 'sold'); }
   if (sort.key === 'myprice' && listView !== 'sale') sort = { key: 'year', dir: 'desc' }; // Your price is only a column in the Sale or trade list
   if ((sort.key === 'soldprice' || sort.key === 'solddate') && listView !== 'sold') sort = { key: 'year', dir: 'desc' }; // and Sold price only in Sold
+  blSearch();
   paintSortSel();
   if (!CAT) return;
   $('tabSets').setAttribute('aria-selected', !tlOpen && kind === 'sets');
@@ -2617,9 +2637,9 @@ function render() {
     $('sumLine').hidden = !isScoped; $('sumText').innerHTML = `<b>${n(c[0])}</b> set${c[0] === 1 ? '' : 's'} · <b>${n(c[1])}</b> minifigure${c[1] === 1 ? '' : 's'}`;
     const u = q ? `?q=${encodeURIComponent(q)}${kind === 'figs' ? '&kind=figs' : ''}` : ''; if (searchReady && location.search !== u) history.replaceState(null, '', location.pathname + u);
   } else if (!WANT_PAGE && !SUB_PAGE) {
-    const n = v => v.toLocaleString(), show = !tlOpen && (hasIn.length || isScoped);
+    const n = v => v.toLocaleString(), show = !tlOpen && (hasIn.length || isScoped), worth = isScoped ? hasIn.reduce((t, x) => t + worthOf(x), 0) : 0;
     $('sumLine').hidden = !show;
-    if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}` : (() => { const one = (v, w) => `<b>${n(v)}</b> ${w}${v === 1 ? '' : 's'}`; return `${one(ownSets, 'set')} · ${one(figsAlone(), 'minifigure')}${figsInSets() ? ` · <span title="Minifigures that came in your sets, counting each copy"><b>${n(figsInSets())}</b> in sets</span>` : ''}`; })();
+    if (show) $('sumText').innerHTML = isScoped ? `<b>${n(hasIn.length)}</b> of <b>${n(scope.length)}</b> ${noun}${needed.length ? ` · <b>${n(needed.length)}</b> to go` : ''}${worth ? ` · <span title="What the copies you own are worth, at their New or Used price"><b>${money(worth)}</b></span>` : ''}` : (() => { const one = (v, w) => `<b>${n(v)}</b> ${w}${v === 1 ? '' : 's'}`; return `${one(ownSets, 'set')} · ${one(figsAlone(), 'minifigure')}${figsInSets() ? ` · <span title="Minifigures that came in your sets, counting each copy"><b>${n(figsInSets())}</b> in sets</span>` : ''}`; })();
   }
 
   if (REPORT_PAGE) { renderInsights(); renderDash(); }
@@ -2742,7 +2762,7 @@ function render() {
     <tr class="${owned(x) ? 'owned' : fromSet(x) ? 'fromset' : ''}${x.k === 's' && x.n === focus ? ' picked' : ''}"${x.k === 's' ? ` data-row="${esc(x.n)}"` : ''}>
       <td class="c-own"><div class="ownc">${ownBoxes(x)}${has(x) ? '' : `<button class="star" data-want="${esc(x.n)}" aria-pressed="${wanted(x)}" title="${wanted(x) ? 'Remove from wanted' : 'Add to wanted'}" aria-label="${wanted(x) ? 'Remove' : 'Add'} ${esc(x.name)} ${wanted(x) ? 'from' : 'to'} wanted"><svg width="16" height="16" viewBox="0 0 24 24" fill="${wanted(x) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button>`}</div></td>
       <td class="c-img">${thumb(x)}</td>
-      <td class="nm c-nm">${x.k === 's' ? (setPage(x) ? `<a class="pick" href="${esc(setPage(x))}" title="Open the set page">${esc(x.name)}</a>` : `<button class="pick" data-focus="${esc(x.n)}" title="Select this set to see its minifigures" aria-pressed="${x.n === focus}">${esc(x.name)}</button>`) : esc(x.name)}${fsIdx ? fsBadge(x) : ''}${WANT_PAGE && x.k === 's' ? dealBadge(x) : ''}${x.k === 'm' && focus && x.qIn.get(focus) > 1 ? ` <b class="qin" title="${x.qIn.get(focus)} of this minifigure in the selected set">×${x.qIn.get(focus)}</b>` : ''}${x.k === 'm' && x.inSets ? `<small>In ${x.inSets} set${x.inSets > 1 ? 's' : ''}${x.firstSet ? ` · first ${esc(x.firstSet)}` : ''}</small>` : ''}</td>
+      <td class="nm c-nm">${x.k === 's' ? (setPage(x) ? `<a class="pick" href="${esc(setPage(x))}" title="Open the set page">${esc(x.name)}</a>` : `<button class="pick" data-focus="${esc(x.n)}" title="Select this set to see its minifigures" aria-pressed="${x.n === focus}">${esc(x.name)}</button>`) : esc(x.name)}${fsIdx ? fsBadge(x) : ''}${WANT_PAGE && x.k === 's' ? dealBadge(x) : ''}${x.k === 'm' && focus && x.qIn.get(focus) > 1 ? ` <b class="qin" title="${x.qIn.get(focus)} of this minifigure in the selected set">×${x.qIn.get(focus)}</b>` : ''}${x.k === 'm' && x.inSets ? `<small class="figsets">${figSets(x)}</small>` : ''}</td>
       ${WANT_PAGE ? '' : `<td class="c-cond">${condCell(x)}</td>`}
       <td class="sub c-sub">${subCell(x)}${x.sub || x.brand !== 'LEGO' ? `<small>${esc([x.brand !== 'LEGO' ? x.brand : '', x.sub ? x.theme : ''].filter(Boolean).join(' · '))}</small>` : ''}${tagCell(x)}</td>
       <td class="mono c-num">${esc(shownNum(x))}${retBadge(x)}${numSub(x)}</td>${x.k === 'm' ? `<td class="c-bl">${blCell(x)}</td>` : ''}
@@ -2756,7 +2776,7 @@ function render() {
   // A first-time visitor with nothing ticked: hide the empty stat cards and selling box, and shorten
   // Getting started on phones, so "Tick the sets you own" and the popular sets are near the top.
   document.body.classList.toggle('fresh', !SEARCH_PAGE && !showRows && ![...mine.values()].some(v => v && (v.owned || v.wanted || (Array.isArray(v.sold) && v.sold.length))));
-  if (SEARCH_PAGE && !isScoped) { empty.hidden = false; empty.innerHTML = '<h3>What are you looking for?</h3><p>Type a name, set number, subtheme or tag in the search box, or open Filters. You can paste several set numbers at once.</p>'; }
+  if (SEARCH_PAGE && !isScoped) { empty.hidden = false; empty.innerHTML = '<h3>What are you looking for?</h3><p>Type a name, set number, BrickLink minifigure number, subtheme or tag in the search box, or open Filters. You can paste several set numbers at once.</p>'; }
   else if (!showRows) {
     empty.hidden = false;
     const pop = ['Star Wars', 'Technic', 'Harry Potter', 'Icons', 'Ideas', 'Ninjago'].filter(t => [...fi.theme.options].some(o => o.value === t));
@@ -2774,20 +2794,14 @@ function render() {
   document.querySelector('thead').hidden = !page.length;
   $('timeline').hidden = !tlOpen; $('tableScroll').hidden = tlOpen; if (tlOpen) { empty.hidden = true; renderTimeline(); }
   $('footCount').textContent = `${page.length.toLocaleString()} of ${rows.length.toLocaleString()} shown`;
-  // Totals of the Used and New columns for the whole list (not just the rows on screen), and for the ones you own.
+  // Wanted only: what the whole list would cost (Used, New and Best), not just the rows on screen.
+  // Elsewhere the counts and value are in the title row, so the table has no totals.
   { const cols = COLS(), ir = cols.findIndex(c => c.key === 'rrp'), iu0 = cols.findIndex(c => c.key === 'used'), iu = ir >= 0 ? ir : iu0, tf = $('tfoot');
-    if (!page.length || tlOpen || iu < 0) tf.innerHTML = '';
+    if (!WANT_PAGE || !page.length || tlOpen || iu < 0) tf.innerHTML = '';
     else {
-      const tot = list => list.reduce((t, x) => { const i = info(x.n); if (i.rrp != null) t.r += i.rrp; if (i.used != null) t.u += i.used; if (i.new != null) t.n += i.new; if (i.used == null && i.new == null && i.rrp == null) t.miss++; return t; }, { r: 0, u: 0, n: 0, miss: 0 });
-      const noun = c => `${c.toLocaleString()} ${kind === 'sets' ? (c === 1 ? 'set' : 'sets') : (c === 1 ? 'minifigure' : 'minifigures')}`;
-      // Same terms as the cards above: Yours (and its value by condition and copies, like Collection value),
-      // Still to get (like To complete), then everything listed.
-      const line = (label, list, note = '') => { const t = tot(list); return `<tr class="totrow"><td colspan="${iu}"><b>${label}</b> <span class="muted">${noun(list.length)}${note}${t.miss ? ` · ${t.miss.toLocaleString()} without a price` : ''}</span></td>${ir >= 0 ? `<td class="num" data-l="RRP">${money(t.r)}</td>` : ''}<td class="num" data-l="Used">${money(t.u)}</td><td class="num" data-l="New">${money(t.n)}</td>${WANT_PAGE ? `<td class="num c-best" data-l="Best">${money(list.reduce((a, x) => a + ((bestOf(x) || {}).v || 0), 0))}</td>` : ''}<td colspan="${cols.length - iu - (ir >= 0 ? 3 : 2) - (WANT_PAGE ? 1 : 0)}"></td></tr>`; };
-      const mineRows = rows.filter(has), getRows = rows.filter(x => !has(x));
-      const val = mineRows.reduce((t, x) => t + (valueOf(x) || 0), 0);
-      tf.innerHTML = (mineRows.length ? line('Yours', mineRows, ` · worth ${money(val)} ${cur()} by condition`) : '')
-        + (mineRows.length && getRows.length ? line('Still to get', getRows) : '')
-        + line(mineRows.length && getRows.length ? 'All' : 'Total', rows);
+      const t = rows.reduce((t, x) => { const i = info(x.n); if (i.rrp != null) t.r += i.rrp; if (i.used != null) t.u += i.used; if (i.new != null) t.n += i.new; if (i.used == null && i.new == null && i.rrp == null) t.miss++; return t; }, { r: 0, u: 0, n: 0, miss: 0 });
+      const best = rows.reduce((a, x) => a + ((bestOf(x) || {}).v || 0), 0), one = kind === 'sets' ? 'set' : 'minifigure';
+      tf.innerHTML = `<tr class="totrow"><td colspan="${iu}"><b>Total</b> <span class="muted">${rows.length.toLocaleString()} ${one}${rows.length === 1 ? '' : 's'}${t.miss ? ` · ${t.miss.toLocaleString()} without a price` : ''}</span></td>${ir >= 0 ? `<td class="num" data-l="RRP">${money(t.r)}</td>` : ''}<td class="num" data-l="Used">${money(t.u)}</td><td class="num" data-l="New">${money(t.n)}</td><td class="num c-best" data-l="Best">${money(best)}</td><td colspan="${cols.length - iu - (ir >= 0 ? 3 : 2) - 1}"></td></tr>`;
     } }
   { const left = rows.length - limit;
     $('more').hidden = left <= 0; $('more').textContent = `Show ${Math.min(PAGE, Math.max(left, 0))} more`;
@@ -2821,6 +2835,14 @@ let zoomFrom = null;
 /* Each set's own page (brickcollect.app/set/…, built by firebase/build-pages.mjs with the same addresses). */
 const pageSlug = t => String(t).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
 const setPage = x => x && x.k === 's' && (x.extra || x.pieces > 0 || (x.year >= new Date().getFullYear() - 1 && /^\d{4,6}-\d+$/.test(x.n))) ? `/set/${x.brand === 'LEGO' ? pageSlug(x.n) : `${pageSlug(x.brand)}-${pageSlug(x.disp || x.n)}`}` : '';
+// The sets a minifigure comes in, as links to their pages: the earliest three, and a button for the rest.
+const figSetsOpen = new Set();
+function figSets(x) {
+  const all = x.so.slice().sort((a, b) => (b.n === x.firstSet) - (a.n === x.firstSet) || (a.year || 9999) - (b.year || 9999)), list = figSetsOpen.has(x.n) || all.length <= 4 ? all : all.slice(0, 3);
+  return `In ${x.inSets} set${x.inSets > 1 ? 's' : ''}${list.length ? ' · ' : ''}` + list.map(s => { const u = setPage(s), t = esc(shownNum(s)); return u ? `<a href="${esc(u)}" title="${esc(s.name)}${s.year ? ` (${s.year})` : ''}">${t}</a>` : `<span title="${esc(s.name)}">${t}</span>`; }).join(', ')
+    + (list.length < all.length ? ` <button type="button" class="linkbtn" data-figsets="${esc(x.n)}" aria-label="Show all ${all.length} sets">+${all.length - list.length} more</button>` : '');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-figsets]'); if (!b) return; const x = CAT.figs.find(f => f.n === b.dataset.figsets); if (!x) return; figSetsOpen.add(x.n); b.closest('.figsets').innerHTML = figSets(x); });
 const setPageLink = x => { const u = setPage(x); return u ? `<a class="spage" href="${esc(u)}" title="Open the set page" aria-label="Open the page for ${esc(x.name)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>` : ''; };
 function openZoom(btn) {
   const pic = btn.querySelector('img'); if (!pic) return;
@@ -3031,11 +3053,12 @@ function sgHi(t, q) { const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t
 function sgClose() { sg.el.hidden = true; sg.items = []; sg.i = -1; $('q').setAttribute('aria-expanded', 'false'); $('q').removeAttribute('aria-activedescendant'); }
 function sgScore(x, q) { // lower is better; null = no match
   const num = shownNum(x).toLowerCase(), name = (x.name || '').toLowerCase();
-  if (num === q) return 0; if (num.startsWith(q)) return 1; if (name.startsWith(q) || name.includes(' ' + q)) return 2;
+  if (num === q || x.bl === q) return 0; if (num.startsWith(q) || (x.bl && x.bl.startsWith(q))) return 1; if (name.startsWith(q) || name.includes(' ' + q)) return 2;
   if (x.key.includes(q)) return 3; return hasWords(x, q) ? 3.5 : null; }
 function sgOpen() {
   const q = $('q').value.trim().toLowerCase();
   if (!CAT || q.length < 2 || qNums(q)) { sgClose(); return; }
+  blSearch();
   const th = sgThemes().filter(([t]) => t.toLowerCase().includes(q)).sort((a, b) => (a[0].toLowerCase().startsWith(q) ? 0 : 1) - (b[0].toLowerCase().startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 2).map(([t, c]) => ({ t: 'theme', v: t, c }));
   const found = list => { const r = []; for (const x of list) { if (fi.brand.value && x.brand !== fi.brand.value) continue; const s = sgScore(x, q); if (s != null) r.push([s, x]); } return r; };
   // Results sit under headings: an exact set number first, then by theme (best match, then most results), newest first. Minifigures have their own.
