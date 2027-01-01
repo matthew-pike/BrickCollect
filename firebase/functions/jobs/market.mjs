@@ -172,7 +172,7 @@ async function countryOf(shop, sh) {
   return c && c !== 'ZZ' ? c : CUR_CTY[shop.cur || 'AUD'] || '';
 }
 
-// Every shared store with items for sale (any country and currency), unless the seller turned off "List my store on BrickCollect Market".
+// Every shared store with items for sale (any country and currency), unless the seller turned off "List my stall on BrickCollect Market".
 let cache = null;
 async function list() {
   if (cache && Date.now() - cache.at < 60e3) return cache.v;
@@ -194,9 +194,9 @@ async function list() {
 }
 // One store's contact, for the cart on its own page (/sale/<id>), listed on the Market or not.
 async function store(id) {
-  if (!/^[a-z0-9]{6,24}$/.test(id)) throw new Oops(400, 'bad_id', 'Unknown store.');
+  if (!/^[a-z0-9]{6,24}$/.test(id)) throw new Oops(400, 'bad_id', 'Unknown stall.');
   const shop = (await fs.doc(`shops/${id}`).get()).data();
-  if (!shop) throw new Oops(404, 'bad_id', 'Unknown store.');
+  if (!shop) throw new Oops(404, 'bad_id', 'Unknown stall.');
   return { id, cur: shop.cur || 'AUD', cty: await countryOf(shop), ...contactOf(id, shop, await config()) };
 }
 
@@ -205,7 +205,7 @@ const auStore = async shop => (shop.cur || 'AUD') === 'AUD' && ['AU', ''].includ
 async function postage(body) {
   const cart = cartOf(body), cfg = await config();
   const shop = (await fs.doc(`shops/${cart[0].s}`).get()).data();
-  if (!shop) throw new Oops(404, 'seller', 'This store isn’t shared any more.');
+  if (!shop) throw new Oops(404, 'seller', 'This stall isn’t shared any more.');
   if (!await auStore(shop)) return { options: [{ code: 'TBC', name: 'Postage confirmed by the seller', price: 0 }] };
   const to = postcodeOf(body);
   const entries = live((await fs.doc('private/market-ledger').get()).data()?.e);
@@ -297,14 +297,14 @@ async function request(body, ip) {
   if (!isMail(buyer.email)) throw new Oops(400, 'email', 'Please add a valid email so the seller can reply.');
   if (limited(buyer.email) || limited(ip || '?')) throw new Oops(429, 'slow', 'You’ve sent a few requests already. Please wait a while and try again.');
   const shop = (await fs.doc(`shops/${sid}`).get()).data();
-  if (!shop) throw new Oops(404, 'seller', 'This store isn’t shared any more.');
+  if (!shop) throw new Oops(404, 'seller', 'This stall isn’t shared any more.');
   const au = await auStore(shop), to = au ? postcodeOf(body) : clean(body.postcode, 12), cur = shop.cur || 'AUD';
   const entries = live((await fs.doc('private/market-ledger').get()).data()?.e);
   const lines = priced(cart, available(shop, sid, entries));
   const opts = au ? await postageOptions(cfg.sellers[sid] || {}, cfg.flat, to, lines) : [{ code: 'TBC', name: 'Postage confirmed by the seller', price: 0 }];
   const ship = opts.find(o => o.code === body.service) || opts[0], tbc = ship.code === 'TBC';
   const items = lines.reduce((t, l) => t + l.p * l.q, 0);
-  const storeName = shop.store || (shop.name ? `${shop.name}’s store` : 'your BrickCollect store');
+  const storeName = shop.store || (shop.name ? `${shop.name}’s stall` : 'your BrickCollect stall');
   const COND = { new: 'New', used: 'Used', 'used-inc': 'Used, incomplete' };
   const m = c => new Intl.NumberFormat('en-AU', { style: 'currency', currency: cur }).format(c / 100);
   const rows = lines.map(l => `${l.q} × ${l.n} ${l.nm} (${COND[l.c] || l.c}) at ${m(l.p)}`);
@@ -320,7 +320,7 @@ async function request(body, ip) {
   const sellerTo = process.env.GMAIL_APP_PASSWORD ? await sellerEmail(sid, shop, cfg) : '';
   if (sellerTo) {
     const text = [`New request from BrickCollect Market for ${storeName}.`, '', ...rows, '', ...sum, '', `From: ${buyer.name} <${buyer.email}>`, buyer.address ? `Postal address: ${buyer.address}` : '', buyer.message ? `Message: ${buyer.message}` : '', '',
-      'Reply to this email to answer the buyer. Confirm what’s available and the final postage, then send them a payment request.', '', `Your store: https://brickcollect.app/sale/${sid}`].join('\n');
+      'Reply to this email to answer the buyer. Confirm what’s available and the final postage, then send them a payment request.', '', `Your stall: https://brickcollect.app/sale/${sid}`].join('\n');
     const html = t => `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${t.split('\n').map(l => l ? htmlEsc(l) : '&nbsp;').join('<br>')}</div>`;
     try {
       await mail().sendMail({ from: `BrickCollect Market <${FROM}>`, to: sellerTo, replyTo: `${buyer.name} <${buyer.email}>`, subject: `BrickCollect Market request: ${rows.length === 1 ? `${lines[0].n} ${lines[0].nm}` : `${rows.length} items`} from ${buyer.name}`, text, html: html(text) });

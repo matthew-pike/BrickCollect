@@ -23,11 +23,11 @@
   function mail(o) {
     const st = o.st || 'new', items = lines(o).join('\n');
     const body = {
-      new: `Hi ${o.buyer.name},\n\nThanks for your request from my BrickCollect store:\n\n${items}\n\n${o.tbc ? 'I’ll let you know the postage.' : 'Postage estimate: ' + money(o, o.postage) + '\nEstimated total: ' + money(o, o.items + o.postage)}\n\n`,
+      new: `Hi ${o.buyer.name},\n\nThanks for your request from my BrickCollect stall:\n\n${items}\n\n${o.tbc ? 'I’ll let you know the postage.' : 'Postage estimate: ' + money(o, o.postage) + '\nEstimated total: ' + money(o, o.items + o.postage)}\n\n`,
       confirmed: `Hi ${o.buyer.name},\n\nGood news: everything is available.\n\n${items}\n\nTotal: ${o.tbc ? money(o, o.items) + ' + postage' : money(o, o.items + o.postage)}\n\nI’ll send you a payment request now.\n\n`,
       paid: `Hi ${o.buyer.name},\n\nThanks, your payment has arrived. I’ll post your order soon and send you the tracking number.\n\n`,
       posted: `Hi ${o.buyer.name},\n\nYour order is on its way.${o.tr ? `\n\nTracking number: ${o.tr}\nTrack it: ${trackUrl(o.tr)}` : ''}\n\n`,
-      done: `Hi ${o.buyer.name},\n\nThanks for buying from my BrickCollect store. Enjoy your build!\n\n`,
+      done: `Hi ${o.buyer.name},\n\nThanks for buying from my BrickCollect stall. Enjoy your build!\n\n`,
       declined: `Hi ${o.buyer.name},\n\nSorry, I can’t fill this request:\n\n${items}\n\n`,
     }[st];
     return `mailto:${encodeURIComponent(o.buyer.email)}?subject=${encodeURIComponent('Your BrickCollect order: ' + label[st])}&body=${encodeURIComponent(body)}`;
@@ -90,7 +90,7 @@
         <td><input class="inp" data-note maxlength="200" value="${esc(o.note || '')}" placeholder="Only you see this"></td>
         <td class="oacts"><div><button class="btn primary mini" type="button" data-view>View</button></div></td>
       </tr>`;
-    }).join('') : `<tr><td colspan="8" class="oempty">${orders.length ? 'No orders match these filters.' : 'No orders yet. When a buyer sends a request from your store or BrickCollect Market, it shows up here.'}</td></tr>`;
+    }).join('') : `<tr><td colspan="8" class="oempty">${orders.length ? 'No orders match these filters.' : 'No orders yet. When a buyer sends a request from your stall or BrickCollect Market, it shows up here.'}</td></tr>`;
   }
 
   // View: the whole order in a window, with every action (status, tracking, note, Email, Mark sold, Archive, Delete).
@@ -105,7 +105,7 @@
   <section><h3>Items</h3><ul>${lines(o).map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="ovtot"><b>${esc(o.tbc ? money(o, o.items) : money(o, o.items + o.postage))}</b> <span class="ovinc">${esc(o.tbc ? '+ postage to be confirmed' : `incl. ${money(o, o.postage)} postage${o.ship ? ' (' + o.ship + (o.postcode ? ' to ' + o.postcode : '') + ')' : ''}`)}</span></p></section>
   <section class="ovf"><label>Status<select class="inp" data-v="st">${ST.map(([k, t]) => `<option value="${k}" ${k === st ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Tracking number<span class="ovtr"><input class="inp" data-v="tr" maxlength="40" value="${esc(o.tr || '')}" placeholder="—">${o.tr ? `<a class="btn mini" href="${esc(trackUrl(o.tr))}" target="_blank" rel="noopener">Track</a>` : ''}</span></label><label class="wide">Note (only you see this)<textarea class="inp" data-v="note" maxlength="200" rows="2">${esc(o.note || '')}</textarea></label></section>
 </div>
-<div class="ovacts"><a class="btn primary" href="${esc(mail(o))}" target="_blank" rel="noopener">Email buyer</a>${st === 'paid' ? '<a class="btn" href="/collection#sell" title="Take these off your store">Mark sold</a>' : ''}<button class="btn" type="button" data-varch>${o.arch ? 'Unarchive' : 'Archive'}</button><button class="btn warn" type="button" data-vdel>Delete</button><span class="ovsp"></span><button class="btn" type="button" data-vclose>Close</button></div>`;
+<div class="ovacts"><a class="btn primary" href="${esc(mail(o))}" target="_blank" rel="noopener">Email buyer</a>${st === 'paid' ? '<a class="btn" href="/collection#sell" title="Take these off your stall">Mark sold</a>' : ''}<button class="btn" type="button" data-varch>${o.arch ? 'Unarchive' : 'Archive'}</button><button class="btn warn" type="button" data-vdel>Delete</button><span class="ovsp"></span><button class="btn" type="button" data-vclose>Close</button></div>`;
     if (!dlg.open) dlg.showModal();
   }
   dlg.addEventListener('close', () => { viewId = null; });

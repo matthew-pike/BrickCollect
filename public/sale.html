@@ -157,7 +157,7 @@ footer.bot .grow{flex:1}
 </div></header>
 
 <main class="wrap" id="main">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/market">BrickCollect Market</a><span class="sep">›</span><span id="crumbName">Store</span></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/market">BrickCollect Market</a><span class="sep">›</span><span id="crumbName">Stall</span></nav>
   <div class="state" id="state"><img src="/loader.svg?3" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></div>
   <div id="list" hidden>
     <div class="tools store">
@@ -181,7 +181,7 @@ footer.bot .grow{flex:1}
     </div>
     <div class="grid" id="grid"></div>
     <p class="empty" id="none" hidden>Nothing matches. Try a different search.</p>
-    <div class="promo"><span><b>Collect bricks too?</b> Track your sets free in BrickCollect, find out their value, and open your own store like this one.</span><a class="btn" href="/" id="ctaBottom">Try BrickCollect</a></div>
+    <div class="promo"><span><b>Collect bricks too?</b> Track your sets free in BrickCollect, find out their value, and open your own stall like this one.</span><a class="btn" href="/" id="ctaBottom">Try BrickCollect</a></div>
   </div>
 </main>
 <div class="mc-scrim" id="mcScrim"></div>
@@ -267,7 +267,7 @@ footer.bot .grow{flex:1}
   }
   // "Ask about this": copies a ready message, then opens the seller's contact (Instagram can't pre-fill a message).
   async function ask(it) {
-    const msg = `Hi! Is ${it.nm} (${it.n}, ${COND[it.c] || it.c}) from your BrickCollect store still available, and what's your price?`;
+    const msg = `Hi! Is ${it.nm} (${it.n}, ${COND[it.c] || it.c}) from your BrickCollect stall still available, and what's your price?`;
     const c = (shop.contact || '').trim();
     track('sale_contact', { how: shop.ig ? 'instagram' : isMail(c) ? 'email' : isUrl(c) ? 'link' : 'text', from: 'item' });
     if (!shop.ig && isMail(c)) { location.href = `mailto:${c}?subject=${encodeURIComponent(`${it.nm} (${it.n})`)}&body=${encodeURIComponent(msg)}`; return; }
@@ -279,8 +279,8 @@ footer.bot .grow{flex:1}
 
   function paint() {
     const items = Array.isArray(shop.items) ? shop.items : [];
-    document.title = `${shop.store || (shop.name ? shop.name + '’s store' : 'My Store')} · BrickCollect`;
-    $('sTitle').textContent = shop.store || 'My Store'; $('crumbName').textContent = $('sTitle').textContent;
+    document.title = `${shop.store || (shop.name ? shop.name + '’s stall' : 'My stall')} · BrickCollect`;
+    $('sTitle').textContent = shop.store || 'My stall'; $('crumbName').textContent = $('sTitle').textContent;
     $('sContact').innerHTML = contactHtml();
     $('sContact').onclick = e => { const a = e.target.closest('[data-how]'); if (a) track('sale_contact', { how: a.dataset.how, from: 'header' }); };
     const brands = [...new Set(items.map(x => x.b).filter(Boolean))].sort((a, b) => (a === 'LEGO' ? -1 : b === 'LEGO' ? 1 : a.localeCompare(b)));

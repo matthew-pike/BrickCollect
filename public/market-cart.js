@@ -48,7 +48,7 @@
       if (sent) { box.innerHTML = `<div class="mc-done"><h3>Request sent</h3><p>${esc(sent.to)} has your request and will reply to <b>${esc(sent.email)}</b> to confirm what’s available and the final postage, then send you a payment request. Nothing is paid until then.</p></div>`; return; }
       if (!cart.length) { box.innerHTML = '<p class="mc-empty">Your cart is empty. Add a set to get started.</p>'; return; }
       const sum = cart.reduce((t, l) => t + l.p * l.q, 0), opt = options?.find(o => o.code === service), ok = cart.every(itemOf), s = store();
-      box.innerHTML = `${s.store || s.name ? `<p class="mc-store">From <b>${esc(s.store || s.name + '’s store')}</b></p>` : ''}` + cart.map(l => {
+      box.innerHTML = `${s.store || s.name ? `<p class="mc-store">From <b>${esc(s.store || s.name + '’s stall')}</b></p>` : ''}` + cart.map(l => {
         const x = itemOf(l);
         return `<div class="mc-line${x ? '' : ' bad'}"><span>${esc(x ? `${x.n} ${x.nm}` : l.x)}<br><span class="mc-meta">${esc(COND[l.c] || l.c)}${x ? '' : ' · no longer available'}</span></span><span>${esc(fmt(l.p * l.q))}</span>
           <span class="mc-qty"><button type="button" data-dec="${esc(key(l))}" aria-label="One fewer">−</button>${l.q}<button type="button" data-inc="${esc(key(l))}" aria-label="One more" ${x && l.q < (x.avail || x.q || 1) ? '' : 'disabled'}>+</button><button class="mc-rm" type="button" data-rm="${esc(key(l))}">Remove</button></span></div>`;
@@ -78,7 +78,7 @@
           const r = await fetch('/api/market/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cart, postcode: isAU() ? postcode : '', service, buyer: v }) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(j.message || 'Couldn’t send your request. Try again.');
-          const s = store(); sent = { to: s.store || (s.name ? `${s.name}’s store` : 'The seller'), email: v.email.trim() };
+          const s = store(); sent = { to: s.store || (s.name ? `${s.name}’s stall` : 'The seller'), email: v.email.trim() };
           track('market_request', { how: 'form', lines: cart.length });
           cart = []; options = null; save(); paint();
         } catch (err) { say(err.message); btn.disabled = false; btn.textContent = 'Send request to the seller'; }
@@ -107,7 +107,7 @@
     return {
       add(x) {
         if (cart.length && cart[0].s !== x.s) {
-          if (!confirm(`Your cart has items from another store. Empty it and start a cart for ${seller(x.s)?.name ? seller(x.s).name + '’s store' : 'this store'}?`)) return false;
+          if (!confirm(`Your cart has items from another stall. Empty it and start a cart for ${seller(x.s)?.name ? seller(x.s).name + '’s stall' : 'this stall'}?`)) return false;
           cart = [];
         }
         const l = cart.find(y => key(y) === key(x)), max = x.avail || x.q || 1;
