@@ -18,7 +18,8 @@ const BRANDS = [
     ['road-trip', 'Road Trip'], ['vacation', 'Vacation'], ['farm-life', 'Farm Life'],
     ['x-series', 'X Series'], ['vehicle', 'Vehicle'],
   ] },
-  { brand: 'Pantasy', shop: 'https://pantasy.com' },
+  // Pantasy: licensed lines its store doesn't name as a product type (pantasyLine), otherwise the store's product type.
+  { brand: 'Pantasy', shop: 'https://pantasy.com', themeOf: p => pantasyLine(p) || String(p.product_type || '').trim() || null },
   // Set numbers that aren't at the end of the product address are found in the address, title or SKU with numRe.
   { brand: 'CaDA', shop: 'https://decadastore.com', numRe: /\b(C\d{5}[A-Z]?)\b/i },
   { brand: 'Mould King', shop: 'https://mouldkingcorp.com', numRe: /\b(\d{5})\b/ },
@@ -53,6 +54,9 @@ const BRICKCRAFT_LINES = {
   HID: 'Mo Willems', JSN: 'Friday the 13th', KOH: 'King of the Hill', MTV: 'MTV', NCK: 'Nickelodeon',
   PPT: 'Poppy Playtime', RUD: 'Rudolph', SAN: 'Sanrio', SUS: 'Dr. Seuss', TYT: 'Toyota', YS: 'Yellowstone',
 };
+
+// Pantasy: the Terminator sets are only called "T-800" in the store (87502 bust, 87503 figure).
+export const pantasyLine = p => /\bterminator\b|\bt-?800\b/i.test(`${p.title || ''} ${p.handle || ''}`) ? 'Terminator' : null;
 
 // Mattel Brick Shop: the theme is the line named in the title; names lose the line (it's the theme) and the store's "Building Toy Kit"-style endings.
 export const mattelLine = t => /masters of the universe|\bmotu\b|he-man|skeletor/i.test(t || '') ? 'Masters of the Universe'
