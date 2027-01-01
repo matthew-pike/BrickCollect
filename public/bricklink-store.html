@@ -16,7 +16,8 @@ main{display:flex;align-items:center;gap:44px;padding:18px 24px 18px}
 .logo{width:180px;height:180px;flex:none;display:block}
 h1{font-size:36px;line-height:1.2;font-weight:500}
 .lead{margin:8px 0 20px;font-size:18px;color:#4A5566}
-.btn{display:inline-block;padding:13px 30px;background:#1D1D1F;color:#fff;text-decoration:none;font-weight:500;border-radius:4px}
+.cta{display:flex;align-items:center;gap:20px}.gift{max-width:44ch;font-size:15px;line-height:1.4;color:#9C3322}.gift strong{font-weight:500}
+.btn{flex:none;display:inline-block;padding:13px 30px;background:#1D1D1F;color:#fff;text-decoration:none;font-weight:500;border-radius:4px}
 .btn:hover{background:#4A5566}.btn:focus-visible{outline:3px solid #6B7888;outline-offset:3px}
 .panels{display:grid;gap:12px;padding-bottom:12px}
 .panels a{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 16px;border:1px solid #CBD3DE;border-radius:4px;background:#fff;color:#1D1D1F;text-decoration:none}
@@ -25,7 +26,8 @@ h1{font-size:36px;line-height:1.2;font-weight:500}
 .panels svg{width:26px;height:26px;flex:none}
 .panels a:hover{border-color:currentColor}.panels a:focus-visible{outline:3px solid #6B7888;outline-offset:2px}
 @media(max-width:860px){.shop,.links{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.panels{margin:0 16px}.panels .top{padding:14px 10px}.panels .top b{font-size:17px}.links{grid-template-columns:1fr}main{flex-direction:column;gap:20px;padding:24px 16px;text-align:center}.logo{width:160px;height:160px}h1{font-size:24px}.lead{font-size:16px}.bulk strong{display:block;margin:0}}
+@media(max-width:860px){.cta{flex-direction:column;align-items:flex-start;gap:12px}}
+@media(max-width:640px){.cta{align-items:center}.panels{margin:0 16px}.panels .top{padding:14px 10px}.panels .top b{font-size:17px}.links{grid-template-columns:1fr}main{flex-direction:column;gap:20px;padding:24px 16px;text-align:center}.logo{width:160px;height:160px}h1{font-size:24px}.lead{font-size:16px}.bulk strong{display:block;margin:0}}
 </style>
 <script src="https://cache.bricklink.info/vendor/iframeResizer.contentWindow.3.5.3.min.js"></script>
 </head>
@@ -36,7 +38,10 @@ h1{font-size:36px;line-height:1.2;font-weight:500}
 <div>
 <h1>Welcome to The Art of Bricks</h1>
 <p class="lead">Sets - New and Used | Minifigures</p>
+<div class="cta">
 <a class="btn" href="https://store.bricklink.com/TheArtofBricks#/shop" target="_top">Browse the store</a>
+<p class="gift"><strong>Free gift:</strong> spend $50 or more, excluding shipping, and get a bonus minifigure or equivalent, while stocks last.</p>
+</div>
 </div>
 </main>
 <nav class="panels" aria-label="Shop and follow">
