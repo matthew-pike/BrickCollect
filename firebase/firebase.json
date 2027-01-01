@@ -50,7 +50,7 @@
         ]
       },
       {
-        "source": "/@(collection|wanted|reports|timeline|sets|about|bricklink-store)",
+        "source": "/@(collection|stall|wanted|reports|timeline|sets|about|bricklink-store)",
         "headers": [
           {
             "key": "Cache-Control",
