@@ -1080,7 +1080,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
     </div>
     <ol class="steps">
       <li><b>Pick a brand or theme</b><span>Open Filters, browse Bricks, or search by name, set number, subtheme or tag.</span></li>
-      <li><b>Tick what you own</b><span>Tick New or Used on a set to add it to your collection. More than one copy, or selling some? That’s on My stall.</span></li>
+      <li><b>Tick what you own</b><span>Tick New or Used on a set to add it to your collection. Got more than one? Click the number beside it. Selling some? That’s on My stall.</span></li>
       <li><b>Star what you want</b><span>Starred sets go on your Wanted list with prices and Buy buttons. Export any list as a spreadsheet.</span></li>
     </ol>
     <div class="welcome-foot"><span class="hint">Open Timeline to see sets from your favourite films and shows in story order. Selling? My stall is where you choose what’s for sale and the price. Reports shows what your collection is worth. Already tracking your sets somewhere else? <button class="linkbtn" type="button" data-import>Import them</button>.</span><button class="btn primary" type="button" id="gotIt">Got it</button></div>
@@ -2208,7 +2208,7 @@ $('themeStrip').addEventListener('mousedown', e => { if (e.target.closest('.ttil
 const underBox = (x, c) => { const q = copiesOf(x); return c === 'new' ? q.new : q.used + q['used-inc']; };
 // New and Used boxes for a table row. A minifigure that came with a set shows that set's condition, greyed out.
 const ownBoxes = x => { const fs = fromSet(x), q = fs ? setCopiesOf(x) : null, on = c => fs ? (c === 'new' ? q.new : q.used + q['used-inc']) > 0 : underBox(x, c) > 0;
-  return ['new', 'used'].map(c => `<label class="ob"><input type="checkbox" class="chk" data-owncond="${esc(x.n)}" data-c="${c}" ${on(c) ? 'checked' : ''} ${fs ? 'disabled title="Comes with a set you own"' : ''} aria-label="I own ${esc(x.name)}, ${c}"><span>${c === 'new' ? 'New' : 'Used'}</span>${!fs && underBox(x, c) > 1 ? `<b class="obn" title="${underBox(x, c)} copies. Change how many on My stall">×${underBox(x, c)}</b>` : ''}</label>`).join(''); };
+  return ['new', 'used'].map(c => `<label class="ob"><input type="checkbox" class="chk" data-owncond="${esc(x.n)}" data-c="${c}" ${on(c) ? 'checked' : ''} ${fs ? 'disabled title="Comes with a set you own"' : ''} aria-label="I own ${esc(x.name)}, ${c}"><span>${c === 'new' ? 'New' : 'Used'}</span>${!fs && !WANT_PAGE && underBox(x, c) ? `<button type="button" class="obn${underBox(x, c) > 1 ? ' many' : ''}" data-qty="${esc(x.n)}" data-c="${c}" title="Change how many you have" aria-haspopup="dialog" aria-label="${underBox(x, c)} ${c} ${underBox(x, c) > 1 ? 'copies' : 'copy'} of ${esc(x.name)}. Change how many">×${underBox(x, c)}</button>` : ''}</label>`).join(''); };
 function popularHtml() {
   if (!popCache) { const want = new Set(POPULAR); popCache = CAT.sets.filter(x => want.has(x.n)).sort((a, b) => POPULAR.indexOf(a.n) - POPULAR.indexOf(b.n)); }
   if (!popCache.length) return '';
@@ -2550,7 +2550,7 @@ function paintWantStats(pool, isScoped, noun, sum, nm, all) {
 }
 
 /* ---------- My stall (/stall): one row per set or minifigure, New and Used side by side ----------
-   I have and For sale are steppers, Price each is a box (data-myprice: saved by saveMyPrice). Incomplete copies, listing
+   New and Used show how many you have (changed in My collection, see paintQty). For sale is a stepper, Price each is a box (data-myprice: saved by saveMyPrice). Incomplete copies, listing
    details and trades are under More (the copies panel). Same data as before: qty, sale, saleInfo and sold in setInfo. */
 let stallQ = '', stallNot = location.hash === '#not'; const stallKeep = new Set(); // stallNot: Not for sale. stallKeep: rows changed in this view stay put until you switch view
 function stallRows(k) {
@@ -2568,6 +2568,25 @@ function stallStep(x, k, c, v, max) {
   const what = `${k === 'sale' ? 'for sale' : 'owned'}, ${COND[c]}, ${x.name}`, b = (d, off, t) => `<button type="button" data-st="${k}" data-n="${esc(x.n)}" data-c="${c}" data-d="${d}" aria-label="One ${d < 0 ? 'fewer' : 'more'} ${esc(what)}"${off ? ' disabled' : ''}>${t}</button>`;
   return `<span class="stepper">${b(-1, !v, '−')}<span class="n">${v}</span>${b(1, max != null && v >= max, '+')}</span>`;
 }
+const stepFocus = (root, { st, n, c, d }) => { const all = [...root.querySelectorAll(`[data-st="${st}"][data-n="${CSS.escape(n)}"][data-c="${c}"]:not(:disabled)`)]; (all.find(e => e.dataset.d === d) || all[0])?.focus({ preventScroll: true }); };
+// How many you have: click the number beside New or Used (My collection, search). Used also has Incomplete.
+const qtyEl = document.createElement('div'); qtyEl.id = 'qtyPop'; qtyEl.hidden = true; qtyEl.setAttribute('role', 'dialog'); qtyEl.setAttribute('aria-label', 'How many you have'); document.body.append(qtyEl);
+let qtyFor = null;
+function paintQty() {
+  const x = findItem(qtyFor.n), q = copiesOf(x), all = q.new + q.used + q['used-inc'];
+  qtyEl.innerHTML = (qtyFor.c === 'new' ? [['new', 'New']] : [['used', 'Used'], ['used-inc', 'Incomplete']]).map(([c, l]) => `<div><span>${l}</span>${stallStep(x, 'copy', c, q[c]).replace('data-d="-1"', all < 2 ? 'data-d="-1" disabled title="Untick the box to remove it"' : 'data-d="-1"')}</div>`).join('');
+}
+function closeQty(back) { if (!qtyFor) return; const { n, c } = qtyFor; qtyFor = null; qtyEl.hidden = true; if (back) document.querySelector(`[data-qty="${CSS.escape(n)}"][data-c="${c}"]`)?.focus(); }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-qty]');
+  if (o) { e.preventDefault(); e.stopPropagation(); if (qtyFor && qtyFor.n === o.dataset.qty && qtyFor.c === o.dataset.c) return closeQty(true);
+    qtyFor = { n: o.dataset.qty, c: o.dataset.c }; paintQty(); qtyEl.hidden = false; const r = o.getBoundingClientRect(), w = qtyEl.offsetWidth, h = qtyEl.offsetHeight;
+    qtyEl.style.left = `${Math.max(8, Math.min(r.left - 12, innerWidth - w - 8)) + scrollX}px`; qtyEl.style.top = `${(r.bottom + h + 12 > innerHeight ? r.top - h - 6 : r.bottom + 6) + scrollY}px`; qtyEl.querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); return; }
+  const b = e.target.closest('#qtyPop [data-st=copy]');
+  if (b) { e.stopPropagation(); if (b.disabled) return; const { n, c, d } = b.dataset, q = copiesOf({ n }); q[c] += Number(d); if (q[c] < 0 || !(q.new + q.used + q['used-inc'])) return; setInfo(n, { qty: q }); track('qty_step', { d: Number(d) }); paintQty(); stepFocus(qtyEl, b.dataset); return; }
+  if (qtyFor && !e.target.closest('#qtyPop')) closeQty();
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && qtyFor) { e.stopPropagation(); closeQty(true); } }, true);
 function stallPrice(x, c, sold) {
   const sug = lstSuggest(x, c), rateTxt = sug == null ? '—' : money(sug / rate());
   if (!sold) return `<span class="st-rate" title="${sug == null ? 'No going rate yet' : 'The going rate'}">${rateTxt}</span>`;
@@ -2584,13 +2603,11 @@ function renderStall() {
     const A = val(a, sort.key), B = val(b, sort.key); if (A == null || A === '') return 1; if (B == null || B === '') return -1;
     const r = typeof A === 'number' && typeof B === 'number' ? A - B : String(A).localeCompare(String(B), undefined, { numeric: true }); return sort.dir === 'asc' ? r : -r; });
   const page = rows.slice(0, limit), one = kind === 'sets' ? 'Set' : 'Minifigure';
-  let g = $('stGroup'); if (!g) { g = document.createElement('tr'); g.id = 'stGroup'; $('headRow').before(g); }
-  g.hidden = soldV; g.innerHTML = '<th></th><th colspan="3" class="st-g">New</th><th colspan="3" class="st-g">Used</th><th></th>';
-  $('headRow').innerHTML = soldV ? `<th>${one}</th><th class="st-sh">Sold for (${cur()})</th>` : `<th>${one}</th>${'<th class="st-l">I have</th><th>For sale</th><th>Price each</th>'.repeat(2)}<th><span class="sr">More</span></th>`;
+  $('headRow').innerHTML = soldV ? `<th>${one}</th><th class="st-sh">Sold for (${cur()})</th>` : `<th>${one}</th>${['New', 'Used'].map(c => `<th class="st-l">${c}</th><th>For sale</th><th>Price each</th>`).join('')}<th><span class="sr">More</span></th>`;
   const item = x => `<td class="st-it"><div class="st-iw">${thumb(x)}<div>${x.k === 's' && setPage(x) ? `<a href="${esc(setPage(x))}">${esc(x.name)}</a>` : `<b>${esc(x.name)}</b>`}<small>${esc([x.brand !== 'LEGO' ? x.brand : '', shownNum(x), x.year].filter(Boolean).join(' · '))}</small></div></div></td>`;
   $('rows').innerHTML = page.map(x => { if (soldV) return `<tr class="st-sold">${item(x)}<td class="st-sc">${soldCell(x)}</td></tr>`;
     const q = copiesOf(x), s = saleOf(x), ns = saleCount(x);
-    return `<tr class="${ns ? 'st-on' : ''}">${item(x)}${['new', 'used'].map(c => `<td class="st-l" data-c="${c === 'new' ? 'New' : 'Used'}"><span class="st-cap">I have</span>${stallStep(x, 'copy', c, q[c])}${c === 'used' && q['used-inc'] ? `<small>+${q['used-inc']} incomplete</small>` : ''}</td><td><span class="st-cap">For sale</span>${q[c] ? stallStep(x, 'sale', c, s[c], q[c]) : none}</td><td class="st-p"><span class="st-cap">Price each</span>${q[c] ? stallPrice(x, c, s[c]) : none}</td>`).join('')}<td class="st-more">${ns ? `<button type="button" class="btn mini" data-stsold="${esc(x.n)}" title="Record a sale or trade">Sold</button>` : ''}<button type="button" class="btn mini" data-condmenu="${esc(x.n)}" aria-haspopup="dialog" aria-label="More options for ${esc(x.name)}">More</button></td></tr>`; }).join('');
+    return `<tr class="${ns ? 'st-on' : ''}">${item(x)}${['new', 'used'].map(c => `<td class="st-l${q[c] ? '' : ' st-0'}${c === 'used' && !q.used && q['used-inc'] ? ' st-inc' : ''}"><span class="st-cap">${c === 'new' ? 'New' : 'Used'}</span>${q[c] ? `<b class="st-n">${q[c]}</b>` : none}${c === 'used' && q['used-inc'] ? `<small>+${q['used-inc']} incomplete</small>` : ''}</td><td class="${q[c] ? '' : 'st-0'}"><span class="st-cap">For sale</span>${q[c] ? stallStep(x, 'sale', c, s[c], q[c]) : none}</td><td class="st-p${q[c] ? '' : ' st-0'}"><span class="st-cap">Price each</span>${q[c] ? stallPrice(x, c, s[c]) : none}</td>`).join('')}<td class="st-more">${ns ? `<button type="button" class="btn mini" data-stsold="${esc(x.n)}" title="Record a sale or trade">Sold</button>` : ''}<button type="button" class="btn mini" data-condmenu="${esc(x.n)}" aria-haspopup="dialog" aria-label="More options for ${esc(x.name)}">More</button></td></tr>`; }).join('');
   document.querySelector('thead').hidden = !page.length; $('tfoot').innerHTML = ''; $('timeline').hidden = true; $('tableScroll').hidden = false;
   document.body.classList.remove('fresh');
   const e = $('empty'), anyOwn = [...CAT.sets, ...CAT.figs].some(owned); e.hidden = !!rows.length;
@@ -2607,8 +2624,8 @@ function stallSetup() {
   $('filtToggle').insertAdjacentHTML('beforebegin', '<a class="btn" href="/selling" id="stView">See what buyers see</a><button class="btn primary" type="button" id="stShare">Share</button>');
   $('stShare').onclick = () => $('shareOpen2').click();
   const bar = document.querySelector('.toolbar');
-  bar.querySelector('.tabs').insertAdjacentHTML('afterend', '<div class="sellmode st-seg" role="group" aria-label="Show"><button type="button" data-salemode="own" aria-pressed="true">All</button><button type="button" data-salemode="sale" aria-pressed="false">For sale</button><button type="button" data-salemode="not" aria-pressed="false">Not for sale</button><button type="button" data-salemode="sold" aria-pressed="false">Sold</button></div><span class="st-br"></span><input class="inp" id="stFind" type="search" placeholder="Find by name or number" aria-label="Find in My stall" autocomplete="off">');
-  const pct = document.querySelector('.pct'); pct.classList.add('st-pct'); pct.insertAdjacentHTML('afterbegin', '<label for="sellPct" title="Used for every price you leave empty">Price at</label>'); pct.insertAdjacentHTML('beforeend', '<span>of the going rate</span>'); $('tbSpacer').after(pct);
+  bar.querySelector('.tabs').insertAdjacentHTML('afterend', '<div class="sellmode st-seg" role="group" aria-label="Show"><button type="button" data-salemode="own" aria-pressed="true">All</button><button type="button" data-salemode="sale" aria-pressed="false">For sale</button><button type="button" data-salemode="not" aria-pressed="false">Not for sale</button><button type="button" data-salemode="sold" aria-pressed="false">Sold</button></div><span class="st-br"></span><input class="inp" id="stFind" type="search" placeholder="Find in My stall" aria-label="Find in My stall by name or number" autocomplete="off">');
+  const pct = document.querySelector('.pct'); pct.classList.add('st-pct'); pct.insertAdjacentHTML('afterbegin', '<label for="sellPct" title="Used for every price you leave empty">Price at</label>'); pct.insertAdjacentHTML('beforeend', '<span>of going rate</span>'); $('tbSpacer').after(pct);
   let t; $('stFind').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { stallQ = e.target.value; limit = PAGE; render(); }, 150); });
   document.addEventListener('click', e => {
     const m = e.target.closest('[data-salemode]')?.dataset.salemode; if (!m) return; e.stopPropagation(); closeCopies();
@@ -2618,10 +2635,7 @@ function stallSetup() {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-st],[data-stsold]'); if (!b || b.disabled) return;
     if (b.dataset.stsold) { e.stopPropagation(); copiesFor = b.dataset.stsold; soldConfirm = true; placeCopies(); copiesEl.querySelector('[data-soldin]')?.focus(); return; }
-    const { n, c, st: k } = b.dataset, x = findItem(n), d = Number(b.dataset.d), q = k === 'sale' ? saleOf({ n }) : copiesOf({ n }); q[c] += d;
-    if (k === 'copy' && !(q.new + q.used + q['used-inc']) && !confirm(`That’s your last copy. Remove ${x ? x.name : 'it'} from My collection?`)) return;
-    stallKeep.add(n); setInfo(n, k === 'sale' ? { sale: q } : { qty: q }); track('stall_step', { what: k, d });
-    const f = ['1', '-1'].includes(String(d)) && document.querySelector(`[data-st="${k}"][data-n="${CSS.escape(n)}"][data-c="${c}"][data-d="${d}"]`); (f && !f.disabled ? f : document.querySelector(`[data-st="${k}"][data-n="${CSS.escape(n)}"][data-c="${c}"]:not(:disabled)`))?.focus({ preventScroll: true });
+    if (b.dataset.st === 'sale') { const { n, c } = b.dataset, d = Number(b.dataset.d), q = saleOf({ n }); q[c] += d; stallKeep.add(n); setInfo(n, { sale: q }); track('stall_step', { what: 'sale', d }); stepFocus(document, b.dataset); }
   });
 }
 
@@ -5035,7 +5049,7 @@ document.addEventListener('click', e => { if (!e.target.closest?.('[data-import]
 /* ---------- versions and What's new (new features only; newest first) ---------- */
 const RELEASES = [
   { v: '1.0', date: '30 December 2026', title: 'BrickCollect 1.0: out of beta, with a new look', items: [
-    ['My stall', 'selling has its own page. Each set and minifigure has one row with how many you have, how many are for sale and your price, New and Used side by side. Grey prices are the going rate, or type your own. My collection is now just what you own.'],
+    ['My stall', 'selling has its own page. Each set and minifigure has one row with how many are for sale and your price, New and Used side by side. Grey prices are the going rate, or type your own. My collection is now just what you own: tick New or Used, and click the number to change how many.'],
     ['Stores are now stalls', 'your spot on BrickCollect Market is now called your stall, like at a real market. Your link, listings and settings haven’t changed.'],
     ['Smarter search', 'type words in any order, with a brand or theme: “lumibricks station”, “star wars tie fighter” or “cyberpunk” now find every match.'],
     ['Used prices for other brands', 'LumiBricks, Pantasy, Mould King and the rest can now have a Used price, from what collectors paid or sold for. Add yours with “Bought or sold one used?” on any of their set pages. A price shows once there are 3 sales.'],
@@ -5474,7 +5488,7 @@ function linkAction() {
     themeOptions(); subOptions(''); filmOptions('');
     $('q').value = x.brand === 'LEGO' ? x.n : shownNum(x); limit = PAGE;
     if (add === 'own' && !has(x)) setInfo(x.n, { owned: true, ...(CONDS.includes(cond) ? { cond } : {}) });
-    else if (add === 'own') toast(`${x.name} is already in your collection. Add more copies on My stall.`, 4000);
+    else if (add === 'own') toast(`${x.name} is already in your collection. Click the number beside New or Used to add a copy.`, 4000);
     else if (add === 'want' && !has(x) && !wanted(x)) { setInfo(x.n, { wanted: true }); toast(`Added ${x.name} to your Wanted list`); }
     track('set_link', { add: add || 'view', brand: x.brand });
     render();
