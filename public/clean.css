@@ -485,3 +485,4 @@ img[src*="1_18740fff-da92"]{clip-path:polygon(49% 0,100% 0,100% 100%,0 100%,0 30
 .stallpage #tableScroll table{min-width:0}
 @media (max-width:1100px) and (min-width:761px){.stallpage .stepper button{width:24px}.stallpage .stepper .n{min-width:20px}.stallpage #rows td{padding:10px 3px}.stallpage #rows .myin{width:66px;padding:0 6px}.stallpage #tableScroll th{padding-left:3px;padding-right:3px;letter-spacing:0}.stallpage .st-iw .thumb{flex:none}}
 @media (max-width:900px) and (min-width:761px){.stallpage .st-iw>:first-child{display:none}#stFind{width:180px}.stallpage .toolbar #exportMenuWrap{margin:0}}
+@media (max-width:760px){.stallpage #rows tr{align-items:start}.stallpage #rows .st-l::before{grid-row:2;align-self:center}.stallpage #rows .st-l .st-cap{grid-row:1}}

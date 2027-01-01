@@ -2552,11 +2552,12 @@ function paintWantStats(pool, isScoped, noun, sum, nm, all) {
 /* ---------- My stall (/stall): one row per set or minifigure, New and Used side by side ----------
    I have and For sale are steppers, Price each is a box (data-myprice: saved by saveMyPrice). Incomplete copies, listing
    details and trades are under More (the copies panel). Same data as before: qty, sale, saleInfo and sold in setInfo. */
-let stallQ = '';
+let stallQ = '', stallNot = location.hash === '#not'; const stallKeep = new Set(); // stallNot: Not for sale. stallKeep: rows changed in this view stay put until you switch view
 function stallRows(k) {
-  const want = listView === 'sale' ? x => saleCount(x) > 0 : listView === 'sold' ? x => soldCount(x) > 0 : owned, sc = scopedFor(k), q = stallQ.trim().toLowerCase();
+  const kept = x => stallKeep.has(x.n) && owned(x), want = stallNot ? x => owned(x) && (!saleCount(x) || kept(x)) : listView === 'sale' ? x => saleCount(x) > 0 || kept(x) : listView === 'sold' ? x => soldCount(x) > 0 : owned, sc = scopedFor(k), q = stallQ.trim().toLowerCase();
   return (k === 'sets' ? CAT.sets : CAT.figs).filter(x => want(x) && (!sc || inScope(x)) && (!q || x.key.includes(q) || shownNum(x).toLowerCase().includes(q) || String(info(x.n).bl || '').toLowerCase().includes(q) || hasWords(x, q)));
 }
+const stallOwn = k => (k === 'sets' ? CAT.sets : CAT.figs).some(owned);
 function stallSum() {
   let copies = 0, ask = 0, unp = 0, sold = 0;
   for (const x of [...CAT.sets, ...CAT.figs]) { if (!mine.has(x.n)) continue; if (saleCount(x)) for (const { c, d } of listingsOf(x)) { copies++; const v = lstPrice(d) ?? lstSuggest(x, c); if (v == null) unp++; else ask += v; } for (const s of soldOf(x)) sold += s.q; }
@@ -2577,7 +2578,7 @@ function stallPrice(x, c, sold) {
 function renderStall() {
   const rows = stallRows(kind), soldV = listView === 'sold', none = '<span class="st-none">—</span>';
   $('cSets').textContent = stallRows('sets').length.toLocaleString(); $('cFigs').textContent = stallRows('figs').length.toLocaleString(); $('tabIn').hidden = true;
-  document.querySelectorAll('[data-salemode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.salemode === (listView === 'all' ? 'own' : listView))));
+  document.querySelectorAll('[data-salemode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.salemode === (stallNot ? 'not' : listView === 'all' ? 'own' : listView))));
   stallSum();
   rows.sort((a, b) => { if (soldV && sort.key === 'solddate') return String(soldLast(b) || '').localeCompare(String(soldLast(a) || ''));
     const A = val(a, sort.key), B = val(b, sort.key); if (A == null || A === '') return 1; if (B == null || B === '') return -1;
@@ -2594,8 +2595,9 @@ function renderStall() {
   document.body.classList.remove('fresh');
   const e = $('empty'), anyOwn = [...CAT.sets, ...CAT.figs].some(owned); e.hidden = !!rows.length;
   if (!rows.length) e.innerHTML = stallQ || scopedFor(kind) ? '<h3>Nothing matches</h3><p>Try a different name or number, or clear the filters.</p>'
-    : listView === 'sale' ? '<h3>Nothing for sale yet</h3><p>Under Everything I own, press + in the For sale column next to anything you’re letting go.</p><button class="btn primary" type="button" data-salemode="own">Everything I own</button>'
+    : listView === 'sale' ? '<h3>Nothing for sale yet</h3><p>Under Not for sale, press + in the For sale column next to anything you’re letting go.</p><button class="btn primary" type="button" data-salemode="not">Show what’s not for sale</button>'
     : soldV ? '<h3>Nothing sold yet</h3><p>When something sells, press Sold on its row. What you got for it is kept here.</p>'
+    : stallNot && stallOwn(kind) ? '<h3>Everything here is for sale</h3><p>You’ve put something up for sale on every row.</p>'
     : anyOwn ? `<h3>No ${kind === 'sets' ? 'sets' : 'minifigures on their own'} yet</h3><p>Add them to My collection and they’ll show here.</p>`
     : '<h3>Add what you own first</h3><p>Tick New or Used on a set or minifigure. Then come back here to choose what’s for sale.</p><a class="btn primary" href="/sets">Find your sets</a>';
   $('foot').hidden = !page.length; $('footCount').textContent = `${page.length.toLocaleString()} of ${rows.length.toLocaleString()} shown`;
@@ -2605,15 +2607,20 @@ function stallSetup() {
   $('filtToggle').insertAdjacentHTML('beforebegin', '<a class="btn" href="/selling" id="stView">See what buyers see</a><button class="btn primary" type="button" id="stShare">Share</button>');
   $('stShare').onclick = () => $('shareOpen2').click();
   const bar = document.querySelector('.toolbar');
-  bar.querySelector('.tabs').insertAdjacentHTML('afterend', '<div class="sellmode st-seg" role="group" aria-label="Show"><button type="button" data-salemode="own" aria-pressed="true">Everything I own</button><button type="button" data-salemode="sale" aria-pressed="false">For sale</button><button type="button" data-salemode="sold" aria-pressed="false">Sold</button></div><span class="st-br"></span><input class="inp" id="stFind" type="search" placeholder="Find by name or number" aria-label="Find in My stall" autocomplete="off">');
+  bar.querySelector('.tabs').insertAdjacentHTML('afterend', '<div class="sellmode st-seg" role="group" aria-label="Show"><button type="button" data-salemode="own" aria-pressed="true">All</button><button type="button" data-salemode="sale" aria-pressed="false">For sale</button><button type="button" data-salemode="not" aria-pressed="false">Not for sale</button><button type="button" data-salemode="sold" aria-pressed="false">Sold</button></div><span class="st-br"></span><input class="inp" id="stFind" type="search" placeholder="Find by name or number" aria-label="Find in My stall" autocomplete="off">');
   const pct = document.querySelector('.pct'); pct.classList.add('st-pct'); pct.insertAdjacentHTML('afterbegin', '<label for="sellPct" title="Used for every price you leave empty">Price at</label>'); pct.insertAdjacentHTML('beforeend', '<span>of the going rate</span>'); $('tbSpacer').after(pct);
   let t; $('stFind').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { stallQ = e.target.value; limit = PAGE; render(); }, 150); });
+  document.addEventListener('click', e => {
+    const m = e.target.closest('[data-salemode]')?.dataset.salemode; if (!m) return; e.stopPropagation(); closeCopies();
+    stallNot = m === 'not'; stallKeep.clear(); if (listView === 'sold' && m !== 'sold' && sort.key === 'solddate') sort = { key: 'year', dir: 'desc' };
+    listView = m === 'sale' || m === 'sold' ? m : 'all'; if (m === 'sold') sort = { key: 'solddate', dir: 'desc' }; limit = PAGE; render(); track('stall_view', { view: m });
+  }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-st],[data-stsold]'); if (!b || b.disabled) return;
     if (b.dataset.stsold) { e.stopPropagation(); copiesFor = b.dataset.stsold; soldConfirm = true; placeCopies(); copiesEl.querySelector('[data-soldin]')?.focus(); return; }
     const { n, c, st: k } = b.dataset, x = findItem(n), d = Number(b.dataset.d), q = k === 'sale' ? saleOf({ n }) : copiesOf({ n }); q[c] += d;
     if (k === 'copy' && !(q.new + q.used + q['used-inc']) && !confirm(`That’s your last copy. Remove ${x ? x.name : 'it'} from My collection?`)) return;
-    setInfo(n, k === 'sale' ? { sale: q } : { qty: q }); track('stall_step', { what: k, d });
+    stallKeep.add(n); setInfo(n, k === 'sale' ? { sale: q } : { qty: q }); track('stall_step', { what: k, d });
     const f = ['1', '-1'].includes(String(d)) && document.querySelector(`[data-st="${k}"][data-n="${CSS.escape(n)}"][data-c="${c}"][data-d="${d}"]`); (f && !f.disabled ? f : document.querySelector(`[data-st="${k}"][data-n="${CSS.escape(n)}"][data-c="${c}"]:not(:disabled)`))?.focus({ preventScroll: true });
   });
 }
