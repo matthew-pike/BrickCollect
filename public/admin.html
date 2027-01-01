@@ -202,6 +202,7 @@ tr.owner td{color:var(--muted)}
 .dbtn,.more{min-height:32px;border-radius:8px;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 42%,var(--panel));background:var(--panel)}:root .dbtn.go{color:#fff}.links a{min-height:38px;display:inline-flex;align-items:center;border-color:var(--fg);color:var(--fg);background:var(--panel)}
 .box.flat .mscroll{margin:0;padding:0}main{padding-bottom:0!important}#page{position:relative}@media (min-width:641px){.statusrow{margin-top:-36px;padding-left:96px;min-height:38px}}@media (max-width:640px){.sync{position:absolute;right:0;top:-40px;min-height:34px;padding:4px 12px;font-size:13px}}
 @media (max-width:900px){.cards{grid-template-columns:1fr 1fr}}@media (max-width:520px){.cards{gap:8px}.card{min-height:100px;padding:11px 12px}.card .v{font-size:22px}.atabs{gap:16px}.atabs button{font-size:13px}}
+a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:hover,a.card:focus-visible{border-color:var(--accent,#0a86b8)}
 </style>
 </head>
 <body>
@@ -357,10 +358,10 @@ tr.owner td{color:var(--muted)}
   /* ---------- cards ---------- */
   function paintCards() {
     const T = U.totals || {};
-    const card = (k, v, s) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+    const card = (k, v, s, to) => `<${to ? `a href="#${to}"` : 'div'} class="card"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</${to ? 'a' : 'div'}>`; // to: the tab it opens
     const avg = T.collectors ? Math.round(T.sets / T.collectors) : 0;
     $('cards').innerHTML = [
-      card('Accounts', fmt(T.accounts), `<b>+${fmt(T.new7)}</b> this week · +${fmt(T.new1)} today`),
+      card('Accounts', fmt(T.accounts), `<b>+${fmt(T.new7)}</b> this week · +${fmt(T.new1)} today`, 'members'),
       card('Collectors', fmt(T.collectors), 'accounts with something ticked'),
       card('Active this week', fmt(T.active7), `${fmt(T.active30)} in the last 30 days`),
       card('Sets tracked', fmt(T.sets), `${fmt(T.copies)} copies · about ${fmt(avg)} per collector`),
@@ -533,6 +534,8 @@ tr.owner td{color:var(--muted)}
   const TABS = ['dashboard', 'members', 'top', 'deals', 'used', 'settings'];
   const openTab = t => { const p = $('page'); t = TABS.includes(t) ? t : 'dashboard'; p.dataset.a = t; $('aTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.a === t))); if (U && t === 'dashboard') paintPerDay(); };
   $('aTabs').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; history.replaceState(null, '', b.dataset.a === 'dashboard' ? location.pathname : `#${b.dataset.a}`); openTab(b.dataset.a); };
+  // The Accounts card opens Members, from the top of the page (a plain #members link would jump down to its table).
+  $('cards').addEventListener('click', e => { const a = e.target.closest('a.card'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); $('aTabs').querySelector(`[data-a=${a.hash.slice(1)}]`).click(); scrollTo(0, 0); });
   window.addEventListener('hashchange', () => openTab(location.hash.slice(1))); openTab(location.hash.slice(1));
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (U) paintPerDay(); }, 150); });
   document.querySelectorAll('[data-top]').forEach(b => b.onclick = () => { topMode = b.dataset.top; paintTop(); });
