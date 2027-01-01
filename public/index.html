@@ -1571,7 +1571,7 @@ function buildCatalog(raw) {
   const sets = raw.sets.map(([n, name, year, tid, pieces]) => {
     let p = place.get(tid) || { theme: 'Other', sub: '' };
     if (CUUSOO_SETS.has(n) && !p.sub) p = { theme: p.theme, sub: 'CUUSOO' };
-    return { n, name, year, pieces, theme: p.theme, sub: p.sub, rbSub: p.sub, brand: 'LEGO', k: 's', key: (n + ' ' + name).toLowerCase() };
+    return { n, name, year, pieces, theme: p.theme, sub: p.sub, rbSub: p.sub, brand: 'LEGO', k: 's', pic: (raw.pics || {})[n] || '', key: (n + ' ' + name).toLowerCase() };
   });
   const figs = raw.figs.map(([n, name, pieces, si, multi]) => {
     const in_ = si.map(i => sets[i]);
@@ -2086,7 +2086,7 @@ function buyHref(x) {
 
 /* ---------- thumbnails ---------- */
 const PAL = ['#e3000b', '#0057a8', '#f2c200', '#00852b', '#ff7e14', '#a83d99', '#069d9f', '#7c5a3a'];
-const imgUrl = x => x.img || (x.brand === 'LEGO' ? `https://cdn.rebrickable.com/media/${x.k === 's' ? 'sets' : 'sets'}/${encodeURIComponent(x.n.toLowerCase())}.jpg` : '');
+const imgUrl = x => x.img || x.pic || (x.brand === 'LEGO' ? `https://cdn.rebrickable.com/media/${x.k === 's' ? 'sets' : 'sets'}/${encodeURIComponent(x.n.toLowerCase())}.jpg` : '');
 const brokenImg = new Set();
 document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset.n) { brokenImg.add(t.dataset.n); const z = t.closest('[data-zoom]'); if (z) { z.removeAttribute('data-zoom'); z.removeAttribute('title'); z.style.cursor = 'default'; } t.remove(); if (mcp && hostOk && imgs.get(t.dataset.n) === undefined && t.dataset.lego === '1') { imgWant.add(t.dataset.n); pumpImages(); } } }, true);
 // Popular sets on the start screen, so a first tick takes seconds. Only those in the catalog are shown.

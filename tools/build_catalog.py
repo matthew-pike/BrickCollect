@@ -34,9 +34,19 @@ data = {
   'sets': [[s['set_num'], s['name'], int(s['year']), int(s['theme_id']), int(s['num_parts'])] for s in sets],
   'figs': [fig_row(f) for f in figs],
 }
-old = {}
-try: old = {s[0] for s in json.load(open(out, encoding='utf-8'))['sets']}
+old, pics = {}, {}
+try:
+    prev = json.load(open(out, encoding='utf-8'))
+    old = {s[0] for s in prev['sets']}; pics = prev.get('pics') or {}
 except Exception: pass
+# The site works out a set's picture as sets/<number>.jpg. Rebrickable keeps some elsewhere (e.g. sets/75343-1/98376.jpg):
+# 'pics' lists those. An address already listed stays unless Rebrickable's file gives another one.
+BASE = 'https://cdn.rebrickable.com/media/sets/'
+for s in sets:
+    u = (s.get('img_url') or '').split('?')[0]
+    if u.startswith(BASE) and u.lower() != f"{BASE}{s['set_num']}.jpg".lower(): pics[s['set_num']] = u
+data['pics'] = {n: u for n, u in sorted(pics.items()) if n in set_idx}
+print(f"{len(data['pics'])} sets with their picture at another address")
 json.dump(data, open(out, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
 # BrickLink numbers from Rebrickable's set_mappings file (optional): every minifigure, plus sets whose
 # BrickLink number differs from Rebrickable's. The hourly minifig-numbers job copies them into the database.

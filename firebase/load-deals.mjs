@@ -67,7 +67,7 @@ export function readDeals(file, catalog) {
 export async function loadCatalog(fs) {
   const m = new Map();
   const raw = JSON.parse(readFileSync(new URL('../public/catalog.json', import.meta.url), 'utf8'));
-  for (const [n, name, year, , pieces] of raw.sets) m.set(n, { name, year, pieces, img: `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(n.toLowerCase())}.jpg`, path: `/set/${slug(n)}` });
+  for (const [n, name, year, , pieces] of raw.sets) m.set(n, { name, year, pieces, img: (raw.pics || {})[n] || `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(n.toLowerCase())}.jpg`, path: `/set/${slug(n)}` });
   if (fs) {
     const snap = await fs.collection('catalog').get();
     for (const d of snap.docs) { const v = d.data() || {}; for (const [num, it] of Object.entries(v.items || {})) m.set(`${d.id}:${num}`, { name: it.name || num, year: it.year, pieces: it.pieces, img: it.img || '', path: `/set/${slug(v.brand || d.id)}-${slug(num)}` }); }

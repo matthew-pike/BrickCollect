@@ -83,10 +83,11 @@ for (const id of themes.keys()) {
   while (t && themes.has(t) && g++ < 8) { chain.unshift(themes.get(t).name); t = themes.get(t).parent; }
   place.set(id, { theme: chain[0], sub: chain[1] || '' });
 }
+// pic: the picture's address when Rebrickable keeps it somewhere other than sets/<number>.jpg (catalog.json's pics).
 const lego = raw.sets.map(([n, name, year, tid, pieces]) => {
   let p = place.get(tid) || { theme: 'Other', sub: '' };
   if (CUUSOO_SETS.has(n) && !p.sub) p = { theme: p.theme, sub: 'CUUSOO' };
-  return { n, name, year, pieces, theme: p.theme, sub: p.sub, brand: 'LEGO', figs: [] };
+  return { n, name, year, pieces, theme: p.theme, sub: p.sub, brand: 'LEGO', figs: [], pic: (raw.pics || {})[n] || '' };
 });
 // q: how many of this minifigure come in the set (catalog's optional 5th item, {set index: count} when more than one).
 for (const [fn, name, , si, multi] of raw.figs) for (const i of si) if (lego[i]) lego[i].figs.push({ n: fn, name, q: (multi && multi[i]) || 1 });
@@ -133,7 +134,7 @@ for (const x of sets) {
 }
 { const dup = sets.filter(x => /-\d+$/.test(x.path) && x.brand !== 'LEGO' && !x.path.endsWith(slug(x.disp))); if (dup.length) console.warn(`::warning title=Set pages::${dup.length} other-brand sets share an address with another set and got a -2 ending; My collection's link for them goes to the first one: ${dup.slice(0, 5).map(x => x.n).join(', ')}`); }
 const shownNum = x => x.disp || (x.brand === 'LEGO' ? x.n.replace(/-1$/, '') : x.n);
-const imgUrl = x => x.img || (x.brand === 'LEGO' ? `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(x.n.toLowerCase())}.jpg` : '');
+const imgUrl = x => x.img || x.pic || (x.brand === 'LEGO' ? `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(x.n.toLowerCase())}.jpg` : '');
 const figImg = f => `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(f.n.toLowerCase())}.jpg`;
 function retState(x) {
   const sh = shared.get(x.n) || {};
@@ -438,7 +439,7 @@ for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO
   const sc = new Map(); for (const x of sets) if (x.sub && x.sub !== x.theme) sc.set(x.sub, (sc.get(x.sub) || 0) + 1);
   const u = [...sc], ui = new Map(u.map(([v], i) => [v, i]));
   write('search.json', JSON.stringify({ t, l: lt.length, u,
-    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5), x.brand !== 'LEGO' && x.img ? x.img : '', x.brand === 'LEGO' ? ti.get(x.theme || 'Other') : lt.length + [...brands.keys()].indexOf(x.brand)]; if (x.brand !== 'LEGO') r.push([x.theme, x.sub].filter(Boolean).join(' ')); else if (ui.has(x.sub)) r.push(ui.get(x.sub)); return r; }),
+    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5), x.brand !== 'LEGO' && x.img ? x.img : x.pic || '', x.brand === 'LEGO' ? ti.get(x.theme || 'Other') : lt.length + [...brands.keys()].indexOf(x.brand)]; if (x.brand !== 'LEGO') r.push([x.theme, x.sub].filter(Boolean).join(' ')); else if (ui.has(x.sub)) r.push(ui.get(x.sub)); return r; }),
     g: [...[...legoThemes].map(([t, l]) => [t, themePath(t), l.length]), ...[...brands].map(([b, c]) => [b, brandPath(b), c])] })); }
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 

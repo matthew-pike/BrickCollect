@@ -345,7 +345,7 @@ tr.owner td{color:var(--muted)}
     const themes = new Map(raw.themes.map(([id, name, parent]) => [id, { name: THEME_NAMES[name] || name, parent }]));
     const top = id => { let t = id, last = 'Other', g = 0; while (t && themes.has(t) && g++ < 8) { last = themes.get(t).name; t = themes.get(t).parent; } return last; };
     const m = new Map();
-    for (const [n, name, , tid] of raw.sets) m.set(n, { name, theme: top(tid), brand: 'LEGO' });
+    for (const [n, name, , tid] of raw.sets) m.set(n, { name, theme: top(tid), brand: 'LEGO', pic: (raw.pics || {})[n] || '' });
     for (const [n, name] of raw.figs) m.set(n, { name, theme: 'Minifigures', brand: 'LEGO' });
     try {
       const snap = await firebase.firestore().collection('catalog').get();
@@ -678,7 +678,7 @@ ${editing ? dealForm(d) : `<ul>${(d.sets || []).map(s => setLine(s, ccOf(d))).jo
       if (!(price > 0) || (w && !(was > 0)) || (!c && !old)) { bad.push(line); continue; }
       const brand = c ? c.brand : 'LEGO', isLego = brand === 'LEGO';
       sets.push({ n, name: c ? c.name : old.name, pieces: old ? old.pieces || null : null,
-        img: old && old.img ? old.img : isLego ? `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(n.toLowerCase())}.jpg` : '',
+        img: old && old.img ? old.img : c && c.pic ? c.pic : isLego ? `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(n.toLowerCase())}.jpg` : '',
         path: old && old.path ? old.path : isLego ? `/set/${dslug(n)}` : `/set/${dslug(brand)}-${dslug(n.split(':').slice(1).join(':'))}`,
         price: Math.round(price * 100) / 100, was: was && was > price ? Math.round(was * 100) / 100 : null });
     }
