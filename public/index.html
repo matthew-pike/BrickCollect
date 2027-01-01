@@ -3049,6 +3049,9 @@ function clearFilters() {
 // Predictive search: suggests themes, sets and minifigures as you type. Arrow keys + Enter, or tap, to pick.
 const sg = { el: $('qSugg'), items: [], i: -1, themes: null, n: 0 };
 function sgThemes() { if (!sg.themes || sg.n !== CAT.sets.length) { const c = new Map(); CAT.sets.forEach(x => c.set(x.theme, (c.get(x.theme) || 0) + 1)); sg.themes = [...c]; sg.n = CAT.sets.length; } return sg.themes; }
+// Subthemes across every theme and brand (Helmet Collection is in Star Wars, Marvel and DC), counted again when they change.
+let sgSubList = null;
+function sgSubs() { if (!sgSubList || sgSubList.n !== CAT.sets.length) { const c = new Map(); CAT.sets.forEach(x => { if (x.sub && x.sub !== x.theme) c.set(x.sub, (c.get(x.sub) || 0) + 1); }); sgSubList = { n: CAT.sets.length, l: [...c] }; } return sgSubList.l; }
 function sgHi(t, q) { const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); }
 function sgClose() { sg.el.hidden = true; sg.items = []; sg.i = -1; $('q').setAttribute('aria-expanded', 'false'); $('q').removeAttribute('aria-activedescendant'); }
 function sgScore(x, q) { // lower is better; null = no match
@@ -3060,16 +3063,18 @@ function sgOpen() {
   if (!CAT || q.length < 2 || qNums(q)) { sgClose(); return; }
   blSearch();
   const th = sgThemes().filter(([t]) => t.toLowerCase().includes(q)).sort((a, b) => (a[0].toLowerCase().startsWith(q) ? 0 : 1) - (b[0].toLowerCase().startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 2).map(([t, c]) => ({ t: 'theme', v: t, c }));
+  const su = sgSubs().filter(([t]) => t.toLowerCase().includes(q) && !th.some(x => x.v === t)).sort((a, b) => (a[0].toLowerCase().startsWith(q) ? 0 : 1) - (b[0].toLowerCase().startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3).map(([t, c]) => ({ t: 'sub', v: t, c }));
   const found = list => { const r = []; for (const x of list) { if (fi.brand.value && x.brand !== fi.brand.value) continue; const s = sgScore(x, q); if (s != null) r.push([s, x]); } return r; };
   // Results sit under headings: an exact set number first, then by theme (best match, then most results), newest first. Minifigures have their own.
   const by = new Map(); for (const m of found(CAT.sets)) { const k = m[0] === 0 && /\d/.test(q) ? 'Best match' : m[1].brand === 'LEGO' ? m[1].theme || 'Other' : m[1].brand, e = by.get(k) || { k, s: 9, l: [] }; e.s = Math.min(e.s, m[0]); e.l.push(m); by.set(k, e); }
   const gs = [...by.values()].sort((a, b) => /^(Gear|Books)$/.test(a.k) - /^(Gear|Books)$/.test(b.k) || (b.k === 'Best match') - (a.k === 'Best match') || b.l.length - a.l.length || a.k.localeCompare(b.k)).slice(0, kind === 'figs' ? 2 : 4), per = gs.length > 2 || kind === 'figs' ? 2 : gs.length === 2 ? 3 : 6;
   const newest = l => l.sort((a, b) => a[0] - b[0] || has(b[1]) - has(a[1]) || (b[1].year || 0) - (a[1].year || 0) || (b[1].pieces || 0) - (a[1].pieces || 0));
   const fl = found(CAT.figs), figs = fl.length ? { k: 'Minifigures', l: fl, max: kind === 'figs' ? 5 : 2 } : null;
-  sg.items = []; sg.i = -1; if (!th.length && !gs.length && !figs) { sgClose(); return; }
+  sg.items = []; sg.i = -1; if (!th.length && !su.length && !gs.length && !figs) { sgClose(); return; }
   const row = (it, html, cls = '') => `<li role="option"${cls} id="sg${sg.items.push(it) - 1}" data-sg="${sg.items.length - 1}" aria-selected="false">${html}</li>`, head = (t, c) => `<li class="sg-h" role="presentation">${esc(t)}${c ? `<b>${c.toLocaleString()}</b>` : ''}</li>`;
   const item = x => row({ t: 'item', x }, `${imgUrl(x) ? `<img src="${esc(imgUrl(x))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="sg-ic">${x.k === 's' ? 'SET' : 'FIG'}</span>`}<span class="sg-t">${sgHi(x.name || '', q)}</span><span class="sg-m">${esc(shownNum(x))}${x.year ? ' · ' + x.year : ''}${has(x) ? ' · Owned' : ''}</span>`);
-  sg.el.innerHTML = (th.length ? head('Themes') + th.map(it => row(it, `<span class="sg-t">${sgHi(it.v, q)}</span><span class="sg-m">${it.c.toLocaleString()} sets</span>`)).join('') : '')
+  const group = (t, l) => l.length ? head(t) + l.map(it => row(it, `<span class="sg-t">${sgHi(it.v, q)}</span><span class="sg-m">${it.c.toLocaleString()} set${it.c === 1 ? '' : 's'}</span>`)).join('') : '';
+  sg.el.innerHTML = group('Themes', th) + group('Subthemes', su)
     + (kind === 'figs' && figs ? [figs, ...gs] : figs ? [...gs, figs] : gs).map((e, i) => head(e.k, e.k === 'Best match' ? 0 : e.l.length) + newest(e.l).slice(0, e.max || (per === 2 && !i && kind !== 'figs' ? 4 : per)).map(([, x]) => item(x)).join('')).join('')
     + row({ t: 'all' }, `<span class="sg-t">See all results for “${esc($('q').value.trim())}”</span>`, ' class="sg-all"');
   sg.el.hidden = false; $('q').setAttribute('aria-expanded', 'true'); }
@@ -3081,7 +3086,8 @@ function sgPick(i) {
   if (it.t === 'all') { track('search_suggest', { pick: 'all' }); if (!SEARCH_PAGE) { location.href = `/search?q=${encodeURIComponent($('q').value.trim())}`; return; } clearFilters(); if (kind === 'sets') focus = null; limit = PAGE; savePrefs(); render(); $('q').blur(); return; }
   // A theme or set opens its own page; minifigures (and anything without a page) open in Search.
   const x = it.x; let href;
-  if (it.t === 'theme') { track('search_suggest', { pick: 'theme' }); href = CAT.sets.some(y => y.brand === 'LEGO' && y.theme === it.v && y.pieces > 0) ? `/theme/${pageSlug(it.v)}` : `/search?q=${encodeURIComponent(it.v)}`; }
+  if (it.t === 'sub') { track('search_suggest', { pick: 'subtheme' }); href = `/search?q=${encodeURIComponent(it.v)}`; }
+  else if (it.t === 'theme') { track('search_suggest', { pick: 'theme' }); href = CAT.sets.some(y => y.brand === 'LEGO' && y.theme === it.v && y.pieces > 0) ? `/theme/${pageSlug(it.v)}` : `/search?q=${encodeURIComponent(it.v)}`; }
   else { track('search_suggest', { pick: x.k === 's' ? 'set' : 'minifig' }); href = setPage(x) || `/search?q=${encodeURIComponent(x.k === 's' ? shownNum(x) : x.name)}${x.k === 's' ? '' : '&kind=figs'}`; }
   location.href = href; }
 let sgT; $('q').addEventListener('input', () => { clearTimeout(sgT); sgT = setTimeout(sgOpen, 90); });
@@ -3214,7 +3220,7 @@ function applyOverrides() {
   for (const x of CAT.sets) if (isXmas(x) && !x.tags.includes('Christmas')) x.tags.push('Christmas');
   // Minifigures: their own collection tags first, then the tags of the sets they come in.
   for (const f of CAT.figs) { f.subs = [...new Set(f.so.map(x => x.sub).filter(Boolean))]; f.sub = f.subs[0] || ''; f.ctags = tags.get(f.n) || []; f.tags = [...new Set([...f.ctags, ...f.so.flatMap(x => x.tags)])]; f.films = f.tags; }
-  subOptions(fi.sub.value); filmOptions(fi.film.value);
+  sgSubList = null; subOptions(fi.sub.value); filmOptions(fi.film.value);
 }
 let subQueue = Promise.resolve();
 function saveSubDoc(theme) {

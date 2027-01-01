@@ -431,11 +431,14 @@ for (const x of sets) {
 for (const [t, list] of legoThemes) listPage(themePath(t), t, list, 'sub', `LEGO ${t}`, `Collect LEGO ${t}?`);
 // Search suggestions for the static pages' search box (pages.js loads it the first time someone types).
 // Sets: [number shown, name, year, pieces, page path without /set/, picture if not the usual LEGO one, heading (index in t)];
+// A LEGO set's 8th value is its subtheme (index in u); other brands' is their theme and subtheme as text. u: [subtheme, sets].
 // t: headings results are grouped under (LEGO themes, then the other brands; l is how many are LEGO); groups: [name, path, sets].
 { const brands = new Map(); for (const x of extras) brands.set(x.brand, (brands.get(x.brand) || 0) + 1);
   const lt = [...new Set(sets.filter(x => x.brand === 'LEGO').map(x => x.theme || 'Other'))], t = [...lt, ...brands.keys()], ti = new Map(t.map((v, i) => [v, i]));
-  write('search.json', JSON.stringify({ t, l: lt.length,
-    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5), x.brand !== 'LEGO' && x.img ? x.img : '', x.brand === 'LEGO' ? ti.get(x.theme || 'Other') : lt.length + [...brands.keys()].indexOf(x.brand)]; if (x.brand !== 'LEGO') r.push([x.theme, x.sub].filter(Boolean).join(' ')); return r; }),
+  const sc = new Map(); for (const x of sets) if (x.sub && x.sub !== x.theme) sc.set(x.sub, (sc.get(x.sub) || 0) + 1);
+  const u = [...sc], ui = new Map(u.map(([v], i) => [v, i]));
+  write('search.json', JSON.stringify({ t, l: lt.length, u,
+    s: sets.map(x => { const r = [shownNum(x), x.name, x.year || 0, x.pieces || 0, x.path.slice(5), x.brand !== 'LEGO' && x.img ? x.img : '', x.brand === 'LEGO' ? ti.get(x.theme || 'Other') : lt.length + [...brands.keys()].indexOf(x.brand)]; if (x.brand !== 'LEGO') r.push([x.theme, x.sub].filter(Boolean).join(' ')); else if (ui.has(x.sub)) r.push(ui.get(x.sub)); return r; }),
     g: [...[...legoThemes].map(([t, l]) => [t, themePath(t), l.length]), ...[...brands].map(([b, c]) => [b, brandPath(b), c])] })); }
 for (const [b, list] of brands) listPage(brandPath(b), b, list, 'theme', b, `Collect ${b}?`);
 
