@@ -12,14 +12,14 @@
 <meta property="og:title" content="Sale or trade list on BrickCollect">
 <meta property="og:description" content="Sets and minifigures a collector is selling or trading. LEGO and other brick brands.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://brickcollect.app/og-image.png?v=3">
+<meta property="og:image" content="https://brickcollect.app/og-image.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a1120">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?2" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?2">
 <script>
   // Same colour theme as the main page (Dark / Mid Dark / Mid Light / Light), if this browser has chosen one.
   try { const t = (JSON.parse(localStorage.getItem('bc-prefs') || '{}') || {}).theme; const d = document.documentElement; if (t === 'midlight') { d.dataset.theme = 'light'; d.dataset.shade = 'mid'; } else if (t === 'dark' || t === 'mid' || t === 'light') d.dataset.theme = t; } catch { /* ignore */ }
@@ -152,13 +152,13 @@ footer.bot .grow{flex:1}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/"><img src="/logo.svg" alt="">BrickCollect</a>
+  <a class="brand" href="/"><img src="/logo.svg?2" alt="">BrickCollect</a>
   <a class="btn primary cta" href="/" id="ctaTop">Track your collection free</a>
 </div></header>
 
 <main class="wrap" id="main">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/market">BrickCollect Market</a><span class="sep">›</span><span id="crumbName">Stall</span></nav>
-  <div class="state" id="state"><img src="/loader.svg?3" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></div>
+  <div class="state" id="state"><img src="/loader.svg?4" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></div>
   <div id="list" hidden>
     <div class="tools store">
       <div class="who"><h1 id="sTitle"></h1><div class="meta"><span id="count"></span></div></div>

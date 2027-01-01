@@ -11,14 +11,14 @@
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://brickcollect.app/market">
 <meta property="og:url" content="https://brickcollect.app/market">
-<meta property="og:image" content="https://brickcollect.app/og-image.png?v=3">
+<meta property="og:image" content="https://brickcollect.app/og-image.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a1120">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?2" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?2">
 <script>
   // Same colour theme as the main page (Dark / Mid Dark / Mid Light / Light), if this browser has chosen one.
   try { const t = (JSON.parse(localStorage.getItem('bc-prefs') || '{}') || {}).theme; const d = document.documentElement; if (t === 'midlight') { d.dataset.theme = 'light'; d.dataset.shade = 'mid'; } else if (t === 'dark' || t === 'mid' || t === 'light') d.dataset.theme = t; } catch { /* ignore */ }
@@ -148,7 +148,7 @@ footer.bot .grow{flex:1 1 300px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/"><img src="/logo.svg" alt=""><span>BrickCollect <span class="mk">Market</span></span></a>
+  <a class="brand" href="/"><img src="/logo.svg?2" alt=""><span>BrickCollect <span class="mk">Market</span></span></a>
 </div></header>
 
 <main class="wrap">
@@ -178,7 +178,7 @@ footer.bot .grow{flex:1 1 300px}
     <button class="btn primary" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button>
   </div>
   <div class="mkstores" id="storesWrap" hidden><span class="lab">Stalls</span><span id="stores"></span><span class="muted" id="none2" hidden></span><div class="mkfilt"><select id="brandSel" aria-label="Brand"><option value="">All brands</option><!-- brands --></select><select id="condSel" aria-label="Condition"><option value="">New and used</option><option value="new">New</option><option value="used">Used</option></select></div><a class="sell" href="/reports#sell">Sell on the Market</a></div>
-  <div class="state" id="state"><img src="/loader.svg?3" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></div>
+  <div class="state" id="state"><img src="/loader.svg?4" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></div>
   <div id="layout" hidden>
     <div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p>
   </div>
