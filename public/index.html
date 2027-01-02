@@ -1484,7 +1484,7 @@ if (REPORT_PAGE) {
   // One report at a time: Dashboard (totals and highlights) and Insights (the ring). Selling is on /stall.
   const row = document.createElement('div'); row.className = 'rtabs';
   row.innerHTML = '<div class="tabs" role="tablist" aria-label="Reports">' + [['dashboard', 'Dashboard'], ['insights', 'Insights']].map(([k, l]) => `<button class="tab" role="tab" data-rt="${k}">${l}</button>`).join('') + '</div>';
-  tabs.classList.add('rkind'); row.append(tabs); st.before(row); { const n = document.createElement('p'); n.className = 'innote'; n.textContent = 'These came with your sets, so they’re already part of your sets’ value.'; st.before(n); } { const d = document.createElement('div'); d.id = 'dash'; st.after(d); }
+  tabs.classList.add('rkind'); row.append(tabs); row.insertAdjacentHTML('beforeend', '<button type="button" class="btn wg-edit" data-wgedit aria-pressed="false">Customise</button>'); st.before(row); { const n = document.createElement('p'); n.className = 'innote'; n.textContent = 'These came with your sets, so they’re already part of your sets’ value.'; st.before(n); } { const d = document.createElement('div'); d.id = 'dash'; st.after(d); }
   row.addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { reportTab(b.dataset.rt); history.replaceState(null, '', location.pathname + location.search + (b.dataset.rt === 'dashboard' ? '' : '#' + b.dataset.rt)); track('report_tab', { tab: b.dataset.rt }); } });
   reportTab({ '#insights': 'insights' }[location.hash] || 'dashboard');
 }
@@ -3792,13 +3792,15 @@ function renderInsights() {
     const n = pairs.filter(p => p.b === br.b).reduce((t, p) => t + p.n, 0), c = figs ? n : metric === 'sets' ? br.v : n, what = metric === 'sets' ? '' : `${esc(insFmt(br.v))} · `;
     return `<button type="button" class="insbr" data-insbrand="${esc(br.b)}" title="Show ${esc(br.b)}"><span class="nm">${esc(br.b)}</span><b>${pct(br.v)}</b><span class="wg-split one"><i style="width:${br.v / brands[0].v * 100}%"></i></span><span class="ct">${what}${c.toLocaleString()} ${word}${c === 1 ? '' : 's'}</span></button>`; }).join('');
 }
-/* Reports → Dashboard: a grid of widgets about the sets you own (Filters narrow them). Each one can be turned off under
-   Customise; the choice is kept in this browser (bc-widgets: ids turned off). */
+/* Reports → Dashboard: a grid of widgets about the sets you own (Filters narrow them). Under Customise
+   they can be dragged into any order, taken off and added back; kept in this browser (bc-widgets: ids off, bc-widget-order: ids in order). */
 const WIDGETS = [['value', 'Collection value'], ['count', 'Your collection'], ['themes', 'Top themes'], ['brands', 'Brands'], ['close', 'Closest to complete'], ['top', 'Most valuable'], ['big', 'Biggest set'], ['ret', 'Retired'], ['want', 'Wanted'], ['day', 'Set of the day']];
 let dashEdit = false;
+let dashDrag = null, dashLate = false; // the widget being dragged; a repaint asked for meanwhile
 const dashOff = () => new Set(lsGet('bc-widgets') || []);
+const dashOrder = () => { const all = WIDGETS.map(w => w[0]), o = (lsGet('bc-widget-order') || []).filter(id => all.includes(id)); return [...o, ...all.filter(id => !o.includes(id))]; };
 function renderDash() {
-  const el = $('dash'); if (!el) return;
+  const el = $('dash'); if (!el) return; if (dashDrag) { dashLate = true; return; }
   const sc = scopedFor('sets'), pool = sc ? CAT.sets.filter(inScope) : CAT.sets, own = pool.filter(owned), n = v => Math.round(v).toLocaleString();
   const off = dashOff(), pct = v => `${Math.max(0, Math.min(100, Math.round(v * 100)))}%`;
   const pic = x => { const u = imgs.get(x.n) || (!brokenImg.has(x.n) && imgUrl(x)); return u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''; };
@@ -3836,14 +3838,47 @@ function renderDash() {
     want: () => box('want', `${big(n(want.length), `set${want.length === 1 ? '' : 's'} on your list`)}<span class="wg-s wg-leg"><span class="${wSoon ? 'soon' : ''}"><b>${n(wSoon)}</b> retiring soon</span><span><b>${n(deals)}</b> on special</span></span>`, '/wanted'),
     day: () => dx ? setBox('day', dx, esc(dx.name), `${shownNum(dx)}${dx.year ? ` · ${dx.year}` : ''}`) : none('day', 'A set from your collection, a new one each day.'),
   };
-  el.innerHTML = `<div class="wgs">${WIDGETS.filter(([id]) => !off.has(id)).map(([id]) => made[id]()).join('') || '<p class="muted">Every widget is off. Pick some under Customise.</p>'}</div>
-    <div class="wg-foot"><button type="button" class="linkbtn" data-wgedit aria-expanded="${dashEdit}">${dashEdit ? 'Done' : 'Customise'}</button>${dashEdit ? `<div class="wg-opts">${WIDGETS.map(([id, t]) => `<label><input type="checkbox" class="chk" data-wgon="${id}" ${off.has(id) ? '' : 'checked'}> ${t}</label>`).join('')}</div>` : ''}</div>`;
+  const order = dashOrder(), on = order.filter(id => !off.has(id)), left = order.filter(id => off.has(id)), nameOf = id => WIDGETS.find(w => w[0] === id)[1];
+  el.innerHTML = `${dashEdit ? `<div class="wg-tray"><span>${matchMedia('(pointer:coarse)').matches ? 'Drag a card by its handle to move it.' : 'Drag a card to move it.'}</span>${left.length ? `<span class="wg-adds"><b>Add</b>${left.map(id => `<button type="button" class="btn" data-wgadd="${id}">+ ${nameOf(id)}</button>`).join('')}</span>` : ''}<button type="button" class="linkbtn" data-wgreset>Reset</button></div>` : ''}
+    <div class="wgs${dashEdit ? ' edit' : ''}">${on.map(id => made[id]()).join('') || '<p class="muted">No cards yet. Add some under Customise.</p>'}</div><span class="wg-say" role="status" id="wgSay"></span>`;
+  if (dashEdit) el.querySelectorAll('.wg').forEach(w => { w.removeAttribute('href'); w.insertAdjacentHTML('beforeend', `<span class="wg-tools"><button type="button" data-wggrip aria-label="Move ${nameOf(w.dataset.wg)}: use the arrow keys" title="Drag to move"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.8"/><circle cx="15" cy="5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="19" r="1.8"/><circle cx="15" cy="19" r="1.8"/></svg></button><button type="button" data-wgoff aria-label="Remove ${nameOf(w.dataset.wg)}" title="Remove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>`); });
+  const eb = document.querySelector('.wg-edit'); if (eb) { eb.textContent = dashEdit ? 'Done' : 'Customise'; eb.setAttribute('aria-pressed', String(dashEdit)); }
+}
+const wgSaveOrder = () => { const shown = [...document.querySelectorAll('#dash .wgs .wg')].map(w => w.dataset.wg); lsSet('bc-widget-order', [...shown, ...dashOrder().filter(id => !shown.includes(id))]); };
+// Moves a card in the grid and slides the others to their new places.
+function wgPlace(w, ref, skip) {
+  const all = [...document.querySelectorAll('#dash .wg')], was = new Map(all.map(x => [x, x.getBoundingClientRect()]));
+  w.parentNode.insertBefore(w, ref);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (const x of all) { if (x === skip) continue; const a = was.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (dx || dy) x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }); }
 }
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-wgedit]')) { dashEdit = !dashEdit; renderDash(); return; }
-  const t = e.target.closest('a.wg[href="#insights"]'); if (t) { e.preventDefault(); document.querySelector('.rtabs [data-rt="insights"]').click(); }
+  const q = s => e.target.closest(s); let b;
+  if (q('[data-wgedit]')) { dashEdit = !dashEdit; renderDash(); return; }
+  if ((b = q('[data-wgadd]'))) { const off = dashOff(), id = b.dataset.wgadd; off.delete(id); lsSet('bc-widgets', [...off]); lsSet('bc-widget-order', [...dashOrder().filter(x => x !== id), id]); renderDash(); document.querySelector(`#dash .wg[data-wg="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); track('dashboard_widget', { widget: id, on: true }); return; }
+  if ((b = q('[data-wgoff]'))) { e.preventDefault(); const off = dashOff(), id = b.closest('.wg').dataset.wg; off.add(id); lsSet('bc-widgets', [...off]); renderDash(); document.querySelector(`[data-wgadd="${id}"]`)?.focus({ preventScroll: true }); track('dashboard_widget', { widget: id, on: false }); return; }
+  if (q('[data-wgreset]')) { lsSet('bc-widgets', []); lsSet('bc-widget-order', []); renderDash(); return; }
+  if (dashEdit && q('#dash .wg')) { e.preventDefault(); return; }
+  const t = q('a.wg[href="#insights"]'); if (t) { e.preventDefault(); document.querySelector('.rtabs [data-rt="insights"]').click(); }
 });
-document.addEventListener('change', e => { const id = e.target.dataset?.wgon; if (!id) return; const off = dashOff(); if (e.target.checked) off.delete(id); else off.add(id); lsSet('bc-widgets', [...off]); renderDash(); document.querySelector(`[data-wgon="${id}"]`)?.focus(); track('dashboard_widget', { widget: id, on: e.target.checked }); });
+// Drag: anywhere on a card with a mouse, by the handle on a touch screen (so the page can still be scrolled).
+document.addEventListener('pointerdown', e => {
+  const w = dashEdit && e.target.closest('#dash .wg'); if (!w || e.button || e.target.closest('[data-wgoff]') || (e.pointerType !== 'mouse' && !e.target.closest('[data-wggrip]'))) return;
+  const r = w.getBoundingClientRect(), d = { w, id: e.pointerId, x: e.clientX, y: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, on: false, raf: 0 };
+  const follow = () => { w.style.transform = 'none'; const b = w.getBoundingClientRect(); w.style.transform = `translate(${d.x - d.gx - b.left}px,${d.y - d.gy - b.top}px)`; };
+  const over = () => { const o = document.elementsFromPoint(d.x, d.y).map(n => n.closest && n.closest('#dash .wg')).find(n => n && n !== w); if (!o || o === d.last) { if (!o) d.last = null; return; } d.last = o; const list = [...w.parentNode.children]; wgPlace(w, list.indexOf(w) < list.indexOf(o) ? o.nextSibling : o, w); };
+  const tick = () => { const m = 70, v = d.y < m + 60 ? -(m + 60 - d.y) / 8 : d.y > innerHeight - m ? (d.y - innerHeight + m) / 6 : 0; if (v) { scrollBy(0, v); over(); follow(); } d.raf = requestAnimationFrame(tick); };
+  const move = ev => { if (ev.pointerId !== d.id) return; d.x = ev.clientX; d.y = ev.clientY; if (!d.on) { if (Math.hypot(d.x - e.clientX, d.y - e.clientY) < 6) return; d.on = true; dashDrag = w; w.classList.add('drag'); document.body.classList.add('wgdrag'); d.raf = requestAnimationFrame(tick); } over(); follow(); };
+  const end = ev => { if (ev.pointerId !== d.id) return; removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); cancelAnimationFrame(d.raf); if (!d.on) return; dashDrag = null; w.classList.remove('drag'); document.body.classList.remove('wgdrag'); w.style.transform = ''; wgSaveOrder(); track('dashboard_move', { widget: w.dataset.wg }); if (dashLate) { dashLate = false; renderDash(); } };
+  addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  if (e.pointerType === 'mouse' && !e.target.closest('button')) e.preventDefault();
+});
+document.addEventListener('dragstart', e => { if (dashEdit && e.target.closest?.('#dash')) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  const g = e.target.closest?.('[data-wggrip]'), by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!g || !by) return; e.preventDefault();
+  const w = g.closest('.wg'), list = [...w.parentNode.children], k = list.indexOf(w) + by; if (k < 0 || k >= list.length) return;
+  wgPlace(w, by < 0 ? list[k] : list[k].nextSibling); g.focus(); wgSaveOrder(); $('wgSay').textContent = `Moved to place ${k + 1} of ${list.length}`;
+});
 function paintIns() { const open = !!prefs.insOpen; $('insBody').hidden = !open; $('insToggle').setAttribute('aria-expanded', open); }
 $('insToggle').onclick = () => { prefs.insOpen = !prefs.insOpen; savePrefs(); paintIns(); if (prefs.insOpen) track('open_insights'); };
 paintIns();
