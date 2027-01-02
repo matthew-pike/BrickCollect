@@ -91,6 +91,8 @@ const lego = raw.sets.map(([n, name, year, tid, pieces]) => {
 });
 // q: how many of this minifigure come in the set (catalog's optional 5th item, {set index: count} when more than one).
 for (const [fn, name, , si, multi] of raw.figs) for (const i of si) if (lego[i]) lego[i].figs.push({ n: fn, name, q: (multi && multi[i]) || 1 });
+// The larger-picture pop-up (opened by anything with data-zoom, see pages.js).
+const ZOOM = `<dialog class="dlg zoomdlg" id="zoomDlg" aria-label="Larger picture"><div class="dhead"><div><b id="zoomCap"></b><span id="zoomMeta" class="cm"></span></div><button type="button" class="icon-btn" data-close aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="zoombody"><img id="zoomImg" alt=""></div></dialog>`;
 // Minifigures of brand new sets, typed in until Rebrickable lists them (the catalog's own list then takes over).
 const newFigs = JSON.parse(readFileSync(new URL('./data/new-figs.json', import.meta.url), 'utf8'));
 const figCount = figs => figs.reduce((t, f) => t + (f.q || 1), 0);
@@ -389,7 +391,7 @@ ${figTotal(figs)}
 ${soon.length ? `<h2 id="minifigures">Minifigures in this set (${figCount(soon)})</h2>
 <div class="figs newfigs">${soon.map(f => `<button type="button" class="fig" data-zoom="${esc(f.img)}" data-cap="${esc(f.name)}" title="See a larger picture">${f.q > 1 ? `<span class="fq" title="${f.q} of this minifigure in the set">×${f.q}</span>` : ''}<img src="${esc(f.img)}" alt="" loading="lazy" width="160" height="160"><span class="cn">${esc(f.name)}</span></button>`).join('')}</div>
 <p class="fine">This set is brand new, so its minifigures aren’t in the LEGO catalog yet. Once they are, you can add them one by one and see their prices. Pictures: the LEGO Group.</p>` : ''}
-<dialog class="dlg zoomdlg" id="zoomDlg" aria-label="Larger picture"><div class="dhead"><div><b id="zoomCap"></b><span id="zoomMeta" class="cm"></span></div><button type="button" class="icon-btn" data-close aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="zoombody"><img id="zoomImg" alt=""></div></dialog>
+${ZOOM}
 ${AD('set')}
 ${versions.length ? `<section class="hsec" id="similar"><div class="hhead"><h2>Similar sets</h2></div>
 <div class="cards">${versions.map(card).join('')}</div></section>` : ''}
@@ -560,11 +562,11 @@ const leadImg = a => a.img || ((a.sets || []).length ? newsImg(a.sets[0]) : '');
 // Article page picture: "video" (a YouTube id) → that video; one set → a single picture; several sets → a slideshow of every set's picture
 // (swipe on phones, ‹ › buttons and dots elsewhere; a picture that fails to load drops out of the show).
 const articlePics = a => { const sets = a.sets || []; if (a.video) return `<div class="article-pic video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(a.video)}" title="${esc(a.videoTitle || a.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
-  if (a.img) return `<div class="article-pic${a.imgWide ? '' : ' own'}"><img src="${esc(a.img)}" alt="${esc(a.imgAlt || '')}" width="640" height="${a.imgWide ? 480 : 960}"></div>`; if (!sets.length) return '';
-  if (sets.length === 1) return `<div class="article-pic"><img src="${esc(newsImg(sets[0]))}" alt="${esc(sets[0].name)}" width="640" height="480" onerror="this.parentNode.remove()"></div>`;
-  return `<div class="slides" data-slides aria-roledescription="carousel" aria-label="Pictures of the sets"><div class="slides-track" tabindex="0">${sets.map((x, i) => `<figure class="slide" data-cap="${esc(`${x.name} (${x.n.replace(/-1$/, '')})`)}"><img src="${esc(newsImg(x))}" alt="${esc(x.name)}" width="640" height="480"${i ? ' loading="lazy"' : ''} onerror="var s=this.closest('.slide'),w=s.closest('[data-slides]');s.remove();w&&w.dispatchEvent(new Event('slideschange'))"></figure>`).join('')}</div>
+  if (a.img) return `<div class="article-pic${a.imgWide ? '' : ' own'}"><button type="button" class="zoompic" data-zoom="${esc(a.img)}" data-cap="${esc(a.title)}" title="See a larger picture"><img src="${esc(a.img)}" alt="${esc(a.imgAlt || '')}" width="640" height="${a.imgWide ? 480 : 960}"></button></div>${ZOOM}`; if (!sets.length) return '';
+  if (sets.length === 1) return `<div class="article-pic"><button type="button" class="zoompic" data-zoom="${esc(newsImg(sets[0]))}" data-cap="${esc(sets[0].name)}" title="See a larger picture"><img src="${esc(newsImg(sets[0]))}" alt="${esc(sets[0].name)}" width="640" height="480" onerror="this.closest('.article-pic').remove()"></button></div>${ZOOM}`;
+  return `<div class="slides" data-slides aria-roledescription="carousel" aria-label="Pictures of the sets"><div class="slides-track" tabindex="0">${sets.map((x, i) => `<figure class="slide" data-cap="${esc(`${x.name} (${x.n.replace(/-1$/, '')})`)}"><img data-zoom="${esc(newsImg(x))}" data-cap="${esc(x.name)}" title="See a larger picture" src="${esc(newsImg(x))}" alt="${esc(x.name)}" width="640" height="480"${i ? ' loading="lazy"' : ''} onerror="var s=this.closest('.slide'),w=s.closest('[data-slides]');s.remove();w&&w.dispatchEvent(new Event('slideschange'))"></figure>`).join('')}</div>
 <button type="button" class="slides-btn prev" aria-label="Previous picture">‹</button><button type="button" class="slides-btn next" aria-label="Next picture">›</button>
-<p class="slides-cap"><span class="slides-name"></span><span class="slides-dots"></span></p></div>`; };
+<p class="slides-cap"><span class="slides-name"></span><span class="slides-dots"></span></p></div>${ZOOM}`; };
 const newsCard = a => { const pic = leadImg(a);
   return `<article class="post${pic ? '' : ' nopic'}">${pic ? `<a class="post-pic${a.imgWide ? ' wide' : ''}" href="${esc(a.path)}" tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" loading="lazy" width="360" height="270" ${NOIMG}></a>` : ''}
 <div class="post-body"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><h2><a href="${esc(a.path)}">${esc(a.title)}</a></h2><p class="post-intro">${esc(a.intro.replace(/\.$/, ''))}</p>${tagList(a.tags, 6)}
