@@ -254,7 +254,7 @@ footer.bot .grow{flex:1 1 300px}
 
   function paintStores() {
     const here = data.sellers.filter(inCty).sort((a, b) => near(b) - near(a));
-    $('none2').hidden = here.length > 0; $('none2').textContent = `No stalls in ${ctyName(cty)} yet. Pick another country, or open your own stall from My collection.`;
+    $('none2').hidden = here.length > 0; $('none2').textContent = `No stalls in ${ctyName(cty)} yet. Pick another country, or open your own on My stall.`;
     $('stores').innerHTML = here.map(s => `<a class="mkst" href="/sale/${esc(s.id)}">${esc(s.store || (s.name ? `${s.name}’s stall` : 'A collector’s stall'))} <b>${data.items.filter(x => x.s === s.id).length.toLocaleString()}</b>${s.reg ? ` <small>${esc(norm(s.reg))}</small>` : ''}${near(s) ? ' <small class="nearyou">Near you</small>' : ''}</a>`).join('')
       + (store ? '<button type="button" class="linkbtn" data-allstores>Show all stalls</button>' : '');
   }
