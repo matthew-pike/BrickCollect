@@ -521,3 +521,10 @@ img[src*="1_18740fff-da92"]{clip-path:polygon(49% 0,100% 0,100% 100%,0 100%,0 30
 @media (prefers-reduced-motion:reduce){.homestrip .hs-dots button,.homestrip .hs-dots button::before{transition:none}}
 @media (min-width:761px){.homestrip{margin-bottom:30px}.homestrip .hs-nav{top:calc(100% + 5px);height:24px;padding:0 2px;border-radius:12px}.homestrip .hs-nav button[data-hs]{width:24px;height:22px}.homestrip .hs-nav button[data-hs] svg{width:11px;height:11px}.homestrip .hs-dots{height:22px}.homestrip .hs-nav .hs-dots button{width:12px;height:22px}.homestrip .hs-nav .hs-dots button[aria-current]{width:22px}.homestrip .hs-dots button::before{width:6px;height:6px}.homestrip .hs-dots button[aria-current]::before{width:16px}.hs-sep{height:12px;margin:0 2px}}
 @media (max-width:760px){.homestrip{margin-bottom:42px}.homestrip .hs-nav{top:calc(100% + 5px);height:32px;border-radius:16px}.homestrip .hs-nav button[data-hs]{width:34px;height:30px}.homestrip .hs-nav button[data-hs] svg{width:13px;height:13px}.homestrip .hs-dots{height:30px}.homestrip .hs-nav .hs-dots button{width:18px;height:30px}.homestrip .hs-nav .hs-dots button[aria-current]{width:28px}}
+/* Stall and Market: the same small Find pill as My collection, Wanted and My stall */
+.tools.tools #q.inp[type=search]{flex:0 0 auto!important;width:104px;min-width:0;padding:0 12px 0 38px;cursor:pointer;transition:width .2s}.tools.tools #q::placeholder{color:var(--fg);font-weight:500;opacity:1}
+.tools.tools #q.inp[type=search]:is(:focus,:not(:placeholder-shown)){width:230px;cursor:text;border-color:var(--accent);background-color:var(--panel);box-shadow:none}.tools.tools #q:focus::placeholder{color:var(--muted);font-weight:400}
+@media (min-width:761px){.tools.tools .who{margin-right:auto}}
+@media (max-width:760px){.tools.tools #q.inp[type=search],.tools.tools #q.inp[type=search]:is(:focus,:not(:placeholder-shown)){flex:1 1 120px!important;width:auto}}
+@media (prefers-reduced-motion:reduce){.tools.tools #q.inp[type=search]{transition:none}}
+@media (min-width:761px){.tools.tools :is(#mcHead,#cartBtn){margin-left:0!important}}
