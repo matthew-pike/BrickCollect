@@ -532,3 +532,4 @@ img[src*="1_18740fff-da92"]{clip-path:polygon(49% 0,100% 0,100% 100%,0 100%,0 30
 .homestrip .hs-nav.hs-nav{border:0;background:none}.hs-sep{display:none}@media (min-width:761px){.homestrip{margin-bottom:26px}.homestrip .hs-nav.hs-nav{top:calc(100% + 3px)}}@media (max-width:760px){.homestrip{margin-bottom:36px}.homestrip .hs-nav.hs-nav{top:calc(100% + 2px)}}
 /* Every switch is pale cyan when on, so solid cyan is only for main actions */
 :is(.seg,.sellmode) button[aria-pressed="true"],:is(.seg,.sellmode) button[aria-pressed="true"]:hover{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent)}
+@media (min-width:761px){body:not(.cardsview):not(.tilesview) #tableScroll .c-own .ownc .star{align-self:flex-start;margin-top:6px}}
