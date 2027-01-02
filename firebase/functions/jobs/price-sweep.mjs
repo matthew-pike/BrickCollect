@@ -4,6 +4,7 @@
 //   Round 2: US, UK, EU and Canada.
 // After that it switches to small top-ups: a much lower daily cap, re-pricing only sets not checked for 6 months
 // (sets people own or want are already refreshed every few days by the 3am/3pm job).
+// This year's sets are the exception: checked every week.
 // Stays under a daily cap of BrickLink requests (BrickLink allows about 5,000 a day, shared with the
 // twice-daily refresh, the minifigure job and Sync Prices). Never touches prices the site owner typed in.
 // Off switch: set priceSweep: false in private/settings. Progress is kept in private/sweep.
@@ -14,10 +15,12 @@ const TOPUP_CAP = 600;           // and per day once every set has prices
 const TOPUP_FRESH = 180 * 24 * 3600 * 1000;
 const PER_RUN = 200;             // and per hourly run, so it spreads across the day
 const FRESH = 30 * 24 * 3600 * 1000;
+const NEW_FRESH = 7 * 24 * 3600 * 1000; // this year's sets: prices move fast after release, so check them weekly
 const MIN_PIECES = 25;           // skips keyrings, magnets, books and other extras
 const ROUNDS = { 1: ['AU'], 2: ['US', 'UK', 'EU', 'CA'] };
 const CATALOG_URL = 'https://brickcollect.app/catalog.json';
 
+let newSets = new Set();
 let catalog = null; // cached for the life of the instance
 // How many sets the sweep works through (for the owner's Usage page); null until the catalog has loaded.
 export const sweepTotal = () => (catalog ? catalog.length : null);
@@ -27,7 +30,10 @@ async function loadQueue() {
   if (!res.ok) throw new Error(`catalog HTTP ${res.status}`);
   const raw = await res.json();
   // sets: [number, name, year, themeId, pieces]
-  catalog = raw.sets.filter(s => Number(s[4]) >= MIN_PIECES)
+  const year = Number(sydneyDay().slice(0, 4));
+  newSets = new Set(raw.sets.filter(s => s[2] >= year).map(s => s[0]));
+  // Brand new sets often have no piece count yet (0), so those are kept too.
+  catalog = raw.sets.filter(s => Number(s[4]) >= MIN_PIECES || (s[2] >= year && !Number(s[4])))
     .sort((a, b) => (b[2] || 0) - (a[2] || 0) || String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true }))
     .map(s => s[0]);
   return catalog;
@@ -44,7 +50,7 @@ export default async ({ room = PER_RUN } = {}) => {
   const st = { round: 1, cursor: 0, day: '', used: 0, loops: 0, ...((await ref.get()).data() || {}) };
   const today = sydneyDay();
   if (st.day !== today) { st.day = today; st.used = 0; }
-  const topUp = (st.loops || 0) >= 1, cap = topUp ? TOPUP_CAP : DAILY_CAP, fresh = topUp ? TOPUP_FRESH : FRESH;
+  const topUp = (st.loops || 0) >= 1, cap = topUp ? TOPUP_CAP : DAILY_CAP, baseFresh = topUp ? TOPUP_FRESH : FRESH;
   const budget = Math.min(PER_RUN, room, cap - st.used);
   if (budget <= 0) { console.log(`sweep: no room this hour (today ${st.used}/${cap})`); return; }
 
@@ -54,7 +60,7 @@ export default async ({ room = PER_RUN } = {}) => {
 
   const locs = ROUNDS[st.round] || ROUNDS[1];
   const needs = n => {
-    const e = shared.get(n);
+    const e = shared.get(n), fresh = newSets.has(n) ? NEW_FRESH : baseFresh;
     if (e?.manualPrice) return false;
     if (e?.sweepMissAt && Date.now() - Date.parse(e.sweepMissAt) < fresh) return false;
     if (st.round === 1) return !(isFresh(e, fresh) && locFresh(e, 'AU', fresh));

@@ -1,0 +1,209 @@
+# LEGO RRPs in AUD, read from LEGO.com Australia (Star Wars, and new sets) on 2 January 2027. Full price, not the sale price.
+10371 29.99  # Cozy Plants
+10425 29.99  # Train Tunnel and Tracks Expansion Set
+10426 59.99  # Train Bridge and Tracks Expansion Set
+10477 14.99  # 3 in 1 Creative Cute Pets
+11026 12.99  # White Baseplate
+11046 39.99  # Creative Flower Garden with Animals
+11088 44.99  # Princess Belle in the Enchanted Castle
+11223 29.99  # Spidey Helicopter, Hulk & Electro's Car
+11227 29.99  # Gabby's Dollhouse and Doozie's Doghouse
+11229 22.99  # Creative Flowers
+11388 799.99  # Venetian Neighborhood
+11390 249.99  # Dragon Ball: Shenron & Goku
+11391 399.99  # Clock Tower
+11392 229.99  # Dune: Shai-Hulud - Sandworm of Arrakis
+11394 199.99  # French Bulldog Puppy
+11515 99.99  # Peony Bouquet
+11516 49.99  # Cherry Blossom Branches
+11518 29.99  # Lovely Plants
+11519 99.99  # Wild Orchid
+11532 7.99  # Buttercup Flowers
+11533 7.99  # Malva Flowers
+11534 7.99  # Bluebell Flowers
+11535 7.99  # Sweet Pea Flowers
+11536 7.99  # Nasturtium Flowers
+11537 7.99  # Chicory Flowers
+21065 1299.99  # Sagrada Família
+21375 649.99  # Godzilla
+21599 14.99  # The Forest Attack
+21600 22.99  # The Jungle Fort Skeleton Attack
+21601 29.99  # The Baby Wolf House
+21602 29.99  # The Blaze Battle Arena
+21603 44.99  # The Mineshaft Cave Expedition
+21604 59.99  # The Pig
+21605 79.99  # The Nether Fortress
+21606 89.99  # The Castle Joust
+31222 349.99  # Vincent van Gogh – Almond Blossom
+31392 64.99  # Music Decor Piano with Cat
+31395 22.99  # Cute Animals: Baby Penguins
+31397 44.99  # Kawaii Style Bento Box
+31398 22.99  # Mecha Super Robot
+31401 44.99  # Wild Animals: Tropical Macaw Parrot
+31404 59.99  # Music Decor: Beautiful Pink Guitar
+34101 27.99  # Melodii - Music Unicorn
+34102 27.99  # Sunnii – Flower Bunny
+34103 27.99  # Charlii – Trendy Cat
+34104 27.99  # Swiftii - Adventure Puppy
+34105 27.99  # Yummii - Picnic Panda
+34106 27.99  # Spriinkles - Birthday Party Elephant
+40795 19.99  # Luke Skywalker (Rebel Pilot)
+40806 99.99  # Gingerbread AT-AT Walker
+40856 59.99  # The Mandalorian and Grogu: Allies & Villains
+40862 19.99  # Holiday Ornament Selection 2
+40922 19.99  # Lilo & Stitch: Angel
+40976 44.99  # Prosperity Lion
+40977 19.99  # Hearts of Love
+40992 39.99  # Harry, Draco & Hagrid Figures
+40993 39.99  # Hula Stitch & Experiment 626
+40995 59.99  # The Lord of the Rings: Heroes & Villains Figures
+42245 14.99  # Blue Helicopter
+42246 44.99  # Monster Jam Classroom Crusher Pull-Back
+42247 44.99  # Monster Jam DinoSPIKE Pull-Back
+42248 429.99  # Ferrari F80
+42249 79.99  # Monster Jam Grave Digger Wheelie
+42250 119.99  # BMW M 1000 RR Motorcycle
+42254 149.99  # Solar System Planets in Orbit
+42688 129.99  # Horse Stable and Riding Academy
+42706 14.99  # Baby Panda Playground
+42709 79.99  # Pet Care & Play Center
+42712 29.99  # Dog Fashion Show
+42713 29.99  # Yummy Donut Truck
+42718 89.99  # Friendship Party Bus
+42719 149.99  # Heartlake City Shopping Mall
+42726 44.99  # Birthday Pajama Party
+43012 49.99  # Cristiano Ronaldo – Football Highlights
+43057 139.99  # F1 Race Week Calendar 2027
+43058 139.99  # Ferrari SF-26 F1 Car
+43059 139.99  # Cadillac MAC-26 F1 Car
+43308 14.99  # Twirling Elsa & Snowgies
+43309 14.99  # Twirling Olaf & Bruni
+43313 44.99  # Ariel's Magical Underwater Palace
+43314 59.99  # Cats and Dogs Magical Castle Fun
+43315 29.99  # Elsa and The Nokk's Adventure
+43324 119.99  # Lady and the Tramp
+43340 149.99  # Sulley, Mike & Boo
+60304 32.99  # Road Plates
+60451 29.99  # Emergency Ambulance
+60517 44.99  # Dump Truck, Bulldozer & Cement Mixer
+60519 29.99  # Ice Cream Truck
+60520 49.99  # Panda Tour Bus
+60526 29.99  # F1 Alpine & Cadillac Race Cars
+60527 89.99  # F1 Pit Wall & Williams & Aston Martin F1 Race Cars
+60530 19.99  # F1 Driver with Mercedes-AMG Race Car
+60533 29.99  # Police Helicopter Prison Break
+60535 149.99  # Modular Police Station with Police Car
+60536 279.99  # High Speed Electric Passenger Train
+67001 14.99  # Spider-Man vs. Demogoblin
+67002 22.99  # Scarlet Spider Mech vs. Lasher
+67003 44.99  # Mech Battle: Doctor Doom vs. Thor
+67004 44.99  # Epic Battle: Spider-Man vs Green Goblin
+67005 149.99  # Marvel What if...? Doctor Strange Supreme
+67006 149.99  # The Marvel Skyline
+67012 259.99  # The Joker Wall Art Comic Cover
+67021 229.99  # Doctor Doom Collectors' Edition
+67022 89.99  # Spider-Man 3 Logo: 2in1
+67023 79.99  # Marvel Rivals: Jeff the Land Shark
+71873 14.99  # Cole vs. Evil Cole Spinner
+71876 29.99  # Kai's Red Fire Dragon
+71877 59.99  # Jay's Transforming Jet
+71881 99.99  # Kai's Dual Pull-Back Racers
+71882 139.99  # Gardoz the Transforming Dragon
+71883 219.99  # Destiny's Bounty
+71888 429.99  # Ivo's Ninja Dojo
+71889 109.99  # Earth Mech Battle Unit
+72051 279.99  # Donkey Kong Arcade
+72054 22.99  # Mario Kart – Racing with Mario
+72055 29.99  # Mario's Beach Adventures
+72056 44.99  # Mario Kart – Luigi & Bowser Jr.'s Race
+72057 59.99  # Yoshi at Mario's House
+72058 89.99  # Mario Kart – Bowser's Rumbling Race
+72060 149.99  # Fire Mario & Bowser's Castle
+72061 44.99  # Fire Luigi vs. Koopa Troopa Battle
+75328 99.99  # The Mandalorian Helmet
+75337 229.99  # AT-TE Walker
+75373 34.99  # Ambush on Mandalore Battle Pack
+75375 149.99  # Millennium Falcon
+75379 199.99  # R2-D2
+75382 349.99  # TIE Interceptor
+75394 299.99  # Imperial Star Destroyer
+75397 799.99  # Jabba's Sail Barge
+75399 109.99  # Rebel U-Wing Starfighter
+75402 109.99  # ARC-170 Starfighter
+75403 149.99  # Grogu with Hover Pram
+75406 109.99  # Kylo Ren's Command Shuttle
+75407 109.99  # Brick-Built Star Wars Logo
+75408 129.99  # Jango Fett Helmet
+75409 499.99  # Jango Fett's Firespray-Class Starship
+75410 49.99  # Mando and Grogu's N-1 Starfighter
+75411 24.99  # Darth Maul Mech
+75412 29.99  # Death Trooper & Night Trooper Battle Pack
+75414 79.99  # The Force Burner Snowspeeder
+75415 109.99  # Kylo Ren Helmet
+75416 179.99  # Chopper (C1-10P) Astromech Droid
+75417 299.99  # AT-ST Walker
+75419 1499.99  # Death Star
+75420 59.99  # Luke's Landspeeder
+75421 99.99  # Darth Vader’s TIE Fighter
+75422 99.99  # Yoda's Hut and Jedi Training
+75423 149.99  # Luke's Red Five X-wing
+75424 79.99  # AT-ST Attack on Endor
+75425 129.99  # Mos Eisley Cantina
+75426 149.99  # Millennium Falcon
+75427 249.99  # Throne Room Duel & A-Wing
+75428 199.99  # Battle Droid with STAP
+75429 129.99  # AT-AT Driver Helmet
+75431 59.99  # 327th Star Corps Clone Troopers Battle Pack
+75432 99.99  # V-19 Torrent Starfighter
+75433 109.99  # Jango Fett's Starship
+75434 149.99  # K-2SO
+75436 14.99  # The Mandalorian & Grogu's Speeder Bike
+75437 44.99  # Cobb Vanth's Speeder
+75438 69.99  # Yoda Bust
+75439 89.99  # Darth Vader Bust
+75440 99.99  # AT-AT
+75441 129.99  # Venator-Class Attack Cruiser
+75442 429.99  # The Mandalorian's N-1 Starfighter
+75443 29.99  # Grogu's Homestead
+75444 79.99  # AT-RT Attack
+75445 119.99  # Anzellan Starship
+75446 229.99  # Grogu (Mandalorian Apprentice)
+75447 249.99  # The Razor Crest
+75448 24.99  # Clone Shock Trooper Mech
+75449 29.99  # Siege of Mandalore Battle Pack
+75451 89.99  # Hutt Palace Sentry Droid Showdown
+75452 149.99  # BB-8 Astromech Droid
+75453 329.99  # Offworld Sandcrawler and Mudhorn
+75454 279.99  # Imperial Remnant AT-AT with INT-4
+75455 279.99  # Boba Fett
+75456 59.99  # Star Wars Advent Calendar 2026
+75457 1299.99  # Executor Super Star Destroyer
+75458 119.99  # Imperial Remnant AT-RT Driver Helmet
+75459 249.99  # Imperial Lambda-Class Shuttle
+75460 119.99  # New Republic X-Wing Starfighter
+75461 149.99  # Up-Scaled Darth Vader Minifigure
+75463 22.99  # Luke Skywalker's X-Wing Microfighter
+75464 39.99  # Anakin Skywalker's Jedi Starfighter
+75466 109.99  # Darth Vader 2 in 1 Wall Art
+75467 449.99  # A New Hope Movie Poster
+75470 59.99  # Mustafar Duel
+75476 44.99  # Endor Battle Pack
+75478 119.99  # Rebel Y-Wing Starfighter
+75480 119.99  # Duel on Bespin
+75482 149.99  # Up-Scaled Luke Skywalker Minifigure
+75495 119.99  # Stormtrooper (Concept Art) Helmet
+76347 99.99  # Avengers: Doomsday Quinjet
+76479 22.99  # Harry Meets Dobby
+76481 89.99  # Privet Drive
+76482 139.99  # Gryffindor Common Room
+76483 149.99  # First Year at Hogwarts Castle
+76487 149.99  # Hogwarts Express & Platform 9¾
+77084 139.99  # P-1000
+77088 29.99  # Guaco's Tacos
+77256 39.99  # Time Machine from Back to the Future
+77268 44.99  # Oracle Red Bull Racing RB22 F1 Race Car
+77270 44.99  # Mercedes-AMG PETRONAS W17 F1 Race Car
+77273 44.99  # Visa Cash App RB VCARB 03 F1 Race Car
+77280 44.99  # Lamborghini Fenomeno Super Sports Car
+80122 109.99  # Auspicious Pixiu Under Fortune Tree
+80123 149.99  # Spring Festival Voyage
