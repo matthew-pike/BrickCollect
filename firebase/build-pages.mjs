@@ -91,6 +91,8 @@ const lego = raw.sets.map(([n, name, year, tid, pieces]) => {
 });
 // q: how many of this minifigure come in the set (catalog's optional 5th item, {set index: count} when more than one).
 for (const [fn, name, , si, multi] of raw.figs) for (const i of si) if (lego[i]) lego[i].figs.push({ n: fn, name, q: (multi && multi[i]) || 1 });
+// Minifigures of brand new sets, typed in until Rebrickable lists them (the catalog's own list then takes over).
+const newFigs = JSON.parse(readFileSync(new URL('./data/new-figs.json', import.meta.url), 'utf8'));
 const figCount = figs => figs.reduce((t, f) => t + (f.q || 1), 0);
 
 const shared = new Map();   // n -> { ret, exit, bl, used, new, loc, pricedAt, priceSource, manualPrice, rrp, rrpSource, rrpAt, manualRrp }
@@ -345,14 +347,14 @@ for (const x of sets) {
   const num = shownNum(x), ret = retState(x), buy = buyHref(x);
   const blNum = (shared.get(x.n) || {}).bl || (x.brand === 'LEGO' ? (bl.sets[x.n] || x.n) : '');
   const statusTxt = !ret ? '' : ret.s === 'S' ? `Retiring soon${ret.exit ? `: LEGO plans to retire it by ${monthYear(ret.exit)}` : ''}` : ret.hand ? 'Retired' : `Retired (released ${RET_AGE}+ years ago)`;
-  const figs = x.figs;
+  const figs = x.figs, soon = figs.length ? [] : newFigs[x.n] || [];
   const facts = [
     ['Brand', x.brand === 'LEGO' ? 'LEGO' : `<a href="${esc(brandPath(x.brand))}">${esc(x.brand)}</a>`],
     ['Set number', esc(num)],
     x.year ? ['Released', String(x.year)] : null,
     x.pieces ? ['Pieces', fmt(x.pieces)] : null,
     ['Theme', `<a href="${esc(groupPath(x))}">${esc(x.theme)}</a>${x.sub ? ` › ${esc(x.sub)}` : ''}`],
-    figs.length ? ['Minifigures', `<a href="#minifigures">${figCount(figs)}</a>`] : null,
+    figs.length ? ['Minifigures', `<a href="#minifigures">${figCount(figs)}</a>`] : soon.length ? ['Minifigures', `<a href="#minifigures">${figCount(soon)}</a>`] : null,
     statusTxt ? ['Status', `<span class="pill${ret.s === 'S' ? ' soon' : ''}">${esc(statusTxt)}</span>`] : null,
   ].filter(Boolean);
   const app = `/collection?set=${encodeURIComponent(x.n)}`;
@@ -384,6 +386,9 @@ ${figs.length ? `<h2 id="minifigures">Minifigures in this set (${figCount(figs)}
 ${figTotal(figs)}
 <div class="figbar" id="figBar" data-set="${esc(x.n)}"><span id="figMsg" role="status">Got some of these? Tick New or Used.</span><span class="figalls" id="figAlls"><button type="button" class="btn" data-figall="new">Add all as new</button><button type="button" class="btn" data-figall="used">Add all as used</button></span></div>
 <div class="figs" id="figVals">${figs.map(f => `<div class="figc"><button type="button" class="fig" data-n="${esc(f.n)}"${f.q > 1 ? ` data-q="${f.q}"` : ''}${(shared.get(f.n) || {}).bl || bl.figs[f.n] ? ` data-bl="${esc((shared.get(f.n) || {}).bl || bl.figs[f.n])}"` : ''} data-zoom="${esc(figImg(f))}" data-cap="${esc(f.name)}" data-meta="${esc(bl.figs[f.n] || f.n)}" title="See a larger picture">${f.q > 1 ? `<span class="fq" title="${f.q} of this minifigure in the set">×${f.q}</span>` : ''}<img src="${esc(figImg(f))}" alt="" loading="lazy" width="160" height="160"><span class="cn">${esc(f.name)}</span><span class="cm">${esc(bl.figs[f.n] || f.n)}</span>${figVal(f)}</button><div class="figact"><span class="figset" hidden>With your set</span>${['new', 'used'].map(c => `<label class="tick"><input type="checkbox" data-figown="${esc(f.n)}" data-c="${c}" aria-label="I own ${esc(f.name)}, ${c}"> <span>${c === 'new' ? 'New' : 'Used'}</span></label>`).join('')}<button type="button" class="figstar" data-figwant="${esc(f.n)}" aria-pressed="false" title="Add to your Wanted list" aria-label="I want ${esc(f.name)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button></div></div>`).join('')}</div>` : ''}
+${soon.length ? `<h2 id="minifigures">Minifigures in this set (${figCount(soon)})</h2>
+<div class="figs newfigs">${soon.map(f => `<button type="button" class="fig" data-zoom="${esc(f.img)}" data-cap="${esc(f.name)}" title="See a larger picture">${f.q > 1 ? `<span class="fq" title="${f.q} of this minifigure in the set">×${f.q}</span>` : ''}<img src="${esc(f.img)}" alt="" loading="lazy" width="160" height="160"><span class="cn">${esc(f.name)}</span></button>`).join('')}</div>
+<p class="fine">This set is brand new, so its minifigures aren’t in the LEGO catalog yet. Once they are, you can add them one by one and see their prices. Pictures: the LEGO Group.</p>` : ''}
 <dialog class="dlg zoomdlg" id="zoomDlg" aria-label="Larger picture"><div class="dhead"><div><b id="zoomCap"></b><span id="zoomMeta" class="cm"></span></div><button type="button" class="icon-btn" data-close aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="zoombody"><img id="zoomImg" alt=""></div></dialog>
 ${AD('set')}
 ${versions.length ? `<section class="hsec" id="similar"><div class="hhead"><h2>Similar sets</h2></div>

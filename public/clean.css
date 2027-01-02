@@ -566,3 +566,9 @@ main:has(#acTabs) h1{position:relative;top:-9px}#pg.dash>.danger.box h2{color:#c
 .extra b{font-size:16px;font-weight:600}.extra span{color:var(--muted)}.extra .in{color:var(--accent)}
 .extra:hover .in{text-decoration:underline}
 @media(max-width:760px){.extras{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
+
+/* Set pages: minifigures of brand new sets */
+.newfigs{grid-template-columns:repeat(auto-fill,minmax(170px,210px))}.newfigs .fig{background:var(--panel)}.newfigs .fig img{width:100%;height:170px;object-fit:contain;background:#fff;border-radius:6px}.newfigs+.fine{margin-top:12px}
+@media (max-width:640px){.newfigs{grid-template-columns:1fr 1fr}.newfigs .fig img{height:140px}}
+/* Home carousel: 10px of space above and below the picture */
+.homestrip{margin-top:10px}@media (min-width:761px){.homestrip{margin-bottom:38px}.homestrip .hs-nav.hs-nav{top:calc(100% + 10px)}}@media (max-width:760px){.homestrip{margin-bottom:46px}.homestrip .hs-nav.hs-nav{top:calc(100% + 10px)}}
