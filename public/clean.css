@@ -592,3 +592,5 @@ select:not(.cur):not(.yrsel):not([multiple]){appearance:none!important;-webkit-a
 select.inp:not([multiple]),.bulk select{padding-left:12px}
 @media (min-width:641px){.phone-sort.phone-sort{padding-right:0}}
 .hs-post .hs-bg{display:none}
+/* Set pages: text runs the full width */
+.about-set,.about-set p,.newfigs+.fine{max-width:none}
