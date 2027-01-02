@@ -1,4 +1,6 @@
 {
   "indexes": [],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "iteminfo", "fieldPath": "items", "ttl": false, "indexes": [] }
+  ]
 }

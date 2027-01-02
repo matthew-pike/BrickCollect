@@ -29,6 +29,7 @@ jobs:
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" ./report.sh "Publish rules" npx firebase deploy --only firestore:rules --project brickcollect-app --non-interactive
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" ./report.sh "Publish indexes" npx firebase deploy --only firestore:indexes --project brickcollect-app --non-interactive || echo 'indexes not published'
           rm -f "$RUNNER_TEMP/sa.json"
           echo "::notice title=Rules::Rules tested and published"
 
