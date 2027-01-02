@@ -1,5 +1,167 @@
 [
  {
+  "slug": "lego-star-wars-50th-anniversary-minifigures-and-poster-tiles",
+  "date": "2027-01-02",
+  "kicker": "LEGO Star Wars",
+  "title": "Star Wars turns 50: the LEGO Minifigures and poster tiles to collect",
+  "intro": "Every LEGO Star Wars 50th anniversary set has a bonus inside: a concept art Minifigure or a movie poster tile. Here are the first seven, and which set each one comes in.",
+  "body": [
+   "Star Wars opened on 25 May 1977, so it turns 50 this May. LEGO is marking it with two things to collect. Each anniversary set has one or the other, never both.",
+   "The Minifigures show the heroes as they nearly were. They’re based on concept art by Ralph McQuarrie, the artist who helped shape the look of the first film.",
+   "The tiles are small movie posters, redrawn with LEGO characters. Each is one printed 6x8 tile on its own black stand, and the stands join together so you can build up a row. The A New Hope tile isn’t a copy of the big poster it comes with. It shows a different 1977 poster.",
+   "What does it cost to get them all? At Australian retail prices, the four Minifigure sets come to AU$449.96 and the three tile sets to AU$679.97. Mustafar Duel is the cheapest way to start, at AU$59.99.",
+   "Six of the sets are out now, and the big poster goes on general sale on 4 January. Two are already on back order: when we checked LEGO.com Australia on 2 January, Mustafar Duel and Duel on Bespin were shipping in 90 days.",
+   "There’s more to come. Brick Fanatics reports 10 concept art Minifigures across 2027, and New Elementary counts 11 poster tiles. That leaves six Minifigures and eight tiles, and LEGO hasn’t announced which sets they’ll be in.",
+   "All seven sets are in BrickCollect now. Tap the star to add one to your Wanted list, or tick New once it’s yours."
+  ],
+  "img": "/img/star-wars-50-minifigures-and-tiles.png",
+  "imgWide": true,
+  "imgAlt": "The seven collectibles: concept art Minifigures of Han Solo, Luke Skywalker, Darth Vader and Princess Leia, and poster tiles for The Empire Strikes Back, Rogue One and A New Hope.",
+  "cta": {
+   "text": "See all Star Wars sets",
+   "url": "/theme/star-wars"
+  },
+  "sets": [
+   {
+    "n": "75470-1",
+    "name": "Mustafar Duel",
+    "pieces": 372,
+    "out": "1 Jan 2027",
+    "price": "AU$59.99"
+   },
+   {
+    "n": "75478-1",
+    "name": "Rebel Y-Wing Starfighter",
+    "pieces": 676,
+    "out": "1 Jan 2027",
+    "price": "AU$119.99"
+   },
+   {
+    "n": "75480-1",
+    "name": "Duel on Bespin",
+    "pieces": 718,
+    "out": "1 Jan 2027",
+    "price": "AU$119.99"
+   },
+   {
+    "n": "75482-1",
+    "name": "Up-Scaled Luke Skywalker Minifigure",
+    "pieces": 981,
+    "out": "1 Jan 2027",
+    "price": "AU$149.99"
+   },
+   {
+    "n": "75466-1",
+    "name": "Darth Vader 2 in 1 Wall Art",
+    "pieces": 628,
+    "out": "1 Jan 2027",
+    "price": "AU$109.99"
+   },
+   {
+    "n": "75495-1",
+    "name": "Stormtrooper (Concept Art) Helmet",
+    "pieces": 832,
+    "out": "1 Jan 2027",
+    "price": "AU$119.99"
+   },
+   {
+    "n": "75467-1",
+    "name": "A New Hope Movie Poster",
+    "pieces": 3209,
+    "out": "4 Jan 2027",
+    "price": "AU$449.99"
+   }
+  ],
+  "tags": [
+   "Star Wars",
+   "LEGO",
+   "Minifigures",
+   "Star Wars 50th anniversary",
+   "2027 sets"
+  ],
+  "sources": [
+   {
+    "title": "LEGO",
+    "url": "https://www.lego.com/en-us/aboutus/news/2026/november/lego-star-wars-50th-anniversary-sets"
+   },
+   {
+    "title": "Brick Fanatics: Minifigures",
+    "url": "https://www.brickfanatics.com/lego-star-wars-50th-anniversary-minifigures-i-need"
+   },
+   {
+    "title": "Brick Fanatics: poster tiles",
+    "url": "https://www.brickfanatics.com/a-full-lego-star-wars-50th-anniversary-poster-tiles-series-is-on-the-way"
+   },
+   {
+    "title": "New Elementary",
+    "url": "https://www.newelementary.com/2026/11/75467-new-hope-movie-poster-from-lego.html"
+   },
+   {
+    "title": "Geek Planet",
+    "url": "https://www.geek-planet.com/en/uk/news/lego/star-wars/review-lego-star-wars-50-years-7-sets-2027"
+   }
+  ],
+  "gallery": [
+   {
+    "title": "The concept art Minifigures",
+    "items": [
+     {
+      "img": "/img/star-wars-50/han-solo.jpg",
+      "name": "Han Solo",
+      "text": "Blond hair, a purple cape and a lightsaber",
+      "n": "75470-1",
+      "set": "Mustafar Duel"
+     },
+     {
+      "img": "/img/star-wars-50/luke-skywalker.jpg",
+      "name": "Luke Skywalker",
+      "text": "Goggles, a breathing mask and a yellow lightsaber",
+      "n": "75478-1",
+      "set": "Rebel Y-Wing Starfighter"
+     },
+     {
+      "img": "/img/star-wars-50/darth-vader.jpg",
+      "name": "Darth Vader",
+      "text": "A different helmet and a torn cape",
+      "n": "75480-1",
+      "set": "Duel on Bespin"
+     },
+     {
+      "img": "/img/star-wars-50/princess-leia.jpg",
+      "name": "Princess Leia",
+      "text": "A white and blue suit, and no hair buns",
+      "n": "75482-1",
+      "set": "Up-Scaled Luke Skywalker"
+     }
+    ]
+   },
+   {
+    "title": "The poster tiles",
+    "items": [
+     {
+      "img": "/img/star-wars-50/empire-strikes-back-tile.jpg",
+      "name": "The Empire Strikes Back",
+      "n": "75466-1",
+      "set": "Darth Vader 2 in 1 Wall Art"
+     },
+     {
+      "img": "/img/star-wars-50/rogue-one-tile.jpg",
+      "name": "Rogue One",
+      "n": "75495-1",
+      "set": "Stormtrooper (Concept Art) Helmet"
+     },
+     {
+      "img": "/img/star-wars-50/a-new-hope-tile.jpg",
+      "name": "A New Hope",
+      "n": "75467-1",
+      "set": "A New Hope Movie Poster"
+     }
+    ]
+   }
+  ],
+  "credit": "Pictures: the LEGO Group, via Brick Fanatics."
+ },
+ {
   "slug": "star-wars-starfighter-lego-sets-rumoured-april-2027",
   "date": "2027-01-01",
   "kicker": "Rumour",
@@ -42,297 +204,297 @@
    }
   ]
  },
-  {
-    "slug": "movies-and-shows-in-chronological-order",
-    "date": "2026-12-31",
-    "kicker": "BrickCollect",
-    "title": "How to watch movies and shows in chronological order",
-    "intro": "Holidays are made for a big rewatch. Here is where each saga starts when you follow the story instead of the release dates, and where the sets fit in.",
-    "body": [
-      "Star Wars: skip past A New Hope and start with Young Jedi Adventures, about 230 years earlier. The nine Skywalker films then run from The Phantom Menace to The Rise of Skywalker, with Andor and Rogue One leading straight into A New Hope.",
-      "Marvel: begin in the 1940s with Captain America: The First Avenger, then jump to 1995 for Captain Marvel. Iron Man, the film that started it all, comes after both.",
-      "Harry Potter: the three Fantastic Beasts films come first, set from 1926 to 1932. Philosopher’s Stone picks up almost sixty years later, and HBO’s new series tells the same story again.",
-      "The Lord of the Rings: The Rings of Power opens in the Second Age. The War of the Rohirrim and the three Hobbit films follow, then Frodo sets out in The Fellowship of the Ring.",
-      "Indiana Jones: this is the one that catches people out. Temple of Doom was the second film made, but it’s set in 1935, a year before Raiders of the Lost Ark.",
-      "Tron: the animated Uprising came out after Legacy, but its story happens before it.",
-      "Which way is best? For a first watch, release order keeps the surprises, like the big one in The Empire Strikes Back. Chronological order is great for a rewatch.",
-      "Most of the guides below can switch between story order and release order. The Timeline shows which sets belong to each film or show and how many you own."
-    ],
-    "guides": true,
-    "cta": {
-      "text": "Open the Timeline",
-      "url": "/timeline"
-    },
-    "sets": [
-      {
-        "n": "75313-1",
-        "name": "AT-AT",
-        "pieces": 6785,
-        "out": "2021"
-      },
-      {
-        "n": "10316-1",
-        "name": "The Lord of the Rings: Rivendell",
-        "pieces": 6181,
-        "out": "2023"
-      },
-      {
-        "n": "76269-1",
-        "name": "Avengers Tower",
-        "pieces": 5202,
-        "out": "2023"
-      },
-      {
-        "n": "76419-1",
-        "name": "Hogwarts Castle and Grounds",
-        "pieces": 2660,
-        "out": "2023"
-      },
-      {
-        "n": "77015-1",
-        "name": "Temple of the Golden Idol",
-        "pieces": 1545,
-        "out": "2023"
-      },
-      {
-        "n": "76956-1",
-        "name": "T. rex Breakout",
-        "pieces": 1212,
-        "out": "2022"
-      },
-      {
-        "n": "10327-1",
-        "name": "Dune Atreides Royal Ornithopter",
-        "pieces": 1369,
-        "out": "2024"
-      },
-      {
-        "n": "21314-1",
-        "name": "TRON: Legacy",
-        "pieces": 230,
-        "out": "2018"
-      }
-    ],
-    "tags": [
-      "Timeline",
-      "Watch in order",
-      "Star Wars",
-      "Marvel",
-      "Harry Potter",
-      "Lord of the Rings"
-    ]
+ {
+  "slug": "movies-and-shows-in-chronological-order",
+  "date": "2026-12-31",
+  "kicker": "BrickCollect",
+  "title": "How to watch movies and shows in chronological order",
+  "intro": "Holidays are made for a big rewatch. Here is where each saga starts when you follow the story instead of the release dates, and where the sets fit in.",
+  "body": [
+   "Star Wars: skip past A New Hope and start with Young Jedi Adventures, about 230 years earlier. The nine Skywalker films then run from The Phantom Menace to The Rise of Skywalker, with Andor and Rogue One leading straight into A New Hope.",
+   "Marvel: begin in the 1940s with Captain America: The First Avenger, then jump to 1995 for Captain Marvel. Iron Man, the film that started it all, comes after both.",
+   "Harry Potter: the three Fantastic Beasts films come first, set from 1926 to 1932. Philosopher’s Stone picks up almost sixty years later, and HBO’s new series tells the same story again.",
+   "The Lord of the Rings: The Rings of Power opens in the Second Age. The War of the Rohirrim and the three Hobbit films follow, then Frodo sets out in The Fellowship of the Ring.",
+   "Indiana Jones: this is the one that catches people out. Temple of Doom was the second film made, but it’s set in 1935, a year before Raiders of the Lost Ark.",
+   "Tron: the animated Uprising came out after Legacy, but its story happens before it.",
+   "Which way is best? For a first watch, release order keeps the surprises, like the big one in The Empire Strikes Back. Chronological order is great for a rewatch.",
+   "Most of the guides below can switch between story order and release order. The Timeline shows which sets belong to each film or show and how many you own."
+  ],
+  "guides": true,
+  "cta": {
+   "text": "Open the Timeline",
+   "url": "/timeline"
   },
-  {
-    "slug": "new-on-the-timeline-tron-dune-harry-potter-series-doctor-doom",
-    "date": "2026-12-30",
-    "kicker": "BrickCollect",
-    "title": "New on the Timeline: Tron, Dune, the Harry Potter series and Doctor Doom",
-    "intro": "The BrickCollect Timeline puts sets in the order of the films and shows they come from. Tron and Dune now have their own tabs, and the new Harry Potter series and Avengers: Doomsday have joined theirs.",
-    "body": [
-      "Harry Potter: HBO’s new series started on Christmas Day, and LEGO’s first sets based on it come out on 1 January. Privet Drive, Gryffindor Common Room and Hogwarts Express & Platform 9¾ are already in BrickCollect, so you can add them to your Wanted list now.",
-      "Dune: four entries, from Dune: Prophecy to Dune: Part Three, which opened in December. The Atreides Royal Ornithopter sits with Part One, and the new Shai-Hulud sandworm, out on 1 January, sits with Part Two.",
-      "Marvel: Avengers: Doomsday is on the Timeline with its sets, including the Doctor Doom Bust, the Quinjet and the New Avengers Tower. A mech battle between Doctor Doom and Thor follows on 1 January.",
-      "Tron: all three films and Tron: Uprising. There’s one LEGO set so far, the TRON: Legacy light cycles from LEGO Ideas in 2018.",
-      "The Timeline has a new look too. Pick a film or show from the tabs along the top, then use Filters to see one brand, a year, or only the sets you still need."
-    ],
-    "cta": {
-      "text": "Open the Timeline",
-      "url": "/timeline"
-    },
-    "sets": [
-      {
-        "n": "11392-1",
-        "name": "Dune: Shai-Hulud - Sandworm of Arrakis",
-        "pieces": 1837,
-        "out": "1 Jan 2027"
-      },
-      {
-        "n": "76345-1",
-        "name": "Doctor Doom Bust",
-        "pieces": 379,
-        "out": "now"
-      },
-      {
-        "n": "76487-1",
-        "name": "Hogwarts Express & Platform 9¾",
-        "pieces": 771,
-        "out": "1 Jan 2027"
-      },
-      {
-        "n": "21314-1",
-        "name": "TRON: Legacy",
-        "pieces": 230,
-        "out": "2018"
-      },
-      {
-        "n": "76482-1",
-        "name": "Gryffindor Common Room",
-        "pieces": 738,
-        "out": "1 Jan 2027"
-      },
-      {
-        "n": "76481-1",
-        "name": "Privet Drive",
-        "pieces": 545,
-        "out": "1 Jan 2027"
-      },
-      {
-        "n": "76352-1",
-        "name": "Avengers: Doomsday New Avengers Tower",
-        "pieces": 954,
-        "out": "now"
-      },
-      {
-        "n": "76347-1",
-        "name": "Avengers: Doomsday Quinjet",
-        "pieces": 433,
-        "out": "now"
-      },
-      {
-        "n": "67003-1",
-        "name": "Mech Battle: Doctor Doom vs. Thor",
-        "pieces": 237,
-        "out": "1 Jan 2027"
-      },
-      {
-        "n": "10327-1",
-        "name": "Dune Atreides Royal Ornithopter",
-        "pieces": 1369,
-        "out": "2024"
-      }
-    ],
-    "tags": [
-      "BrickCollect",
-      "Timeline",
-      "Harry Potter",
-      "Dune",
-      "Marvel",
-      "Tron",
-      "2027 sets"
-    ],
-    "sources": [
-      {
-        "title": "Warner Bros. Discovery",
-        "url": "https://press.wbd.com/us/media-release/hbo-0/harry-potter/hbo-original-series-harry-potter-and-philosophers-stone-debut-around-world-christmas"
-      },
-      {
-        "title": "Blocks",
-        "url": "https://blocksmag.com/first-new-lego-harry-potter-hbo-series-sets-revealed/"
-      },
-      {
-        "title": "LEGO",
-        "url": "https://www.lego.com/en-us/product/dune-shai-hulud-sandworm-of-arrakis-11392"
-      },
-      {
-        "title": "Brick Fanatics",
-        "url": "https://www.brickfanatics.com/first-look-lego-avengers-doomsday-latverian-witch"
-      }
-    ]
+  "sets": [
+   {
+    "n": "75313-1",
+    "name": "AT-AT",
+    "pieces": 6785,
+    "out": "2021"
+   },
+   {
+    "n": "10316-1",
+    "name": "The Lord of the Rings: Rivendell",
+    "pieces": 6181,
+    "out": "2023"
+   },
+   {
+    "n": "76269-1",
+    "name": "Avengers Tower",
+    "pieces": 5202,
+    "out": "2023"
+   },
+   {
+    "n": "76419-1",
+    "name": "Hogwarts Castle and Grounds",
+    "pieces": 2660,
+    "out": "2023"
+   },
+   {
+    "n": "77015-1",
+    "name": "Temple of the Golden Idol",
+    "pieces": 1545,
+    "out": "2023"
+   },
+   {
+    "n": "76956-1",
+    "name": "T. rex Breakout",
+    "pieces": 1212,
+    "out": "2022"
+   },
+   {
+    "n": "10327-1",
+    "name": "Dune Atreides Royal Ornithopter",
+    "pieces": 1369,
+    "out": "2024"
+   },
+   {
+    "n": "21314-1",
+    "name": "TRON: Legacy",
+    "pieces": 230,
+    "out": "2018"
+   }
+  ],
+  "tags": [
+   "Timeline",
+   "Watch in order",
+   "Star Wars",
+   "Marvel",
+   "Harry Potter",
+   "Lord of the Rings"
+  ]
+ },
+ {
+  "slug": "new-on-the-timeline-tron-dune-harry-potter-series-doctor-doom",
+  "date": "2026-12-30",
+  "kicker": "BrickCollect",
+  "title": "New on the Timeline: Tron, Dune, the Harry Potter series and Doctor Doom",
+  "intro": "The BrickCollect Timeline puts sets in the order of the films and shows they come from. Tron and Dune now have their own tabs, and the new Harry Potter series and Avengers: Doomsday have joined theirs.",
+  "body": [
+   "Harry Potter: HBO’s new series started on Christmas Day, and LEGO’s first sets based on it come out on 1 January. Privet Drive, Gryffindor Common Room and Hogwarts Express & Platform 9¾ are already in BrickCollect, so you can add them to your Wanted list now.",
+   "Dune: four entries, from Dune: Prophecy to Dune: Part Three, which opened in December. The Atreides Royal Ornithopter sits with Part One, and the new Shai-Hulud sandworm, out on 1 January, sits with Part Two.",
+   "Marvel: Avengers: Doomsday is on the Timeline with its sets, including the Doctor Doom Bust, the Quinjet and the New Avengers Tower. A mech battle between Doctor Doom and Thor follows on 1 January.",
+   "Tron: all three films and Tron: Uprising. There’s one LEGO set so far, the TRON: Legacy light cycles from LEGO Ideas in 2018.",
+   "The Timeline has a new look too. Pick a film or show from the tabs along the top, then use Filters to see one brand, a year, or only the sets you still need."
+  ],
+  "cta": {
+   "text": "Open the Timeline",
+   "url": "/timeline"
   },
-  {
-    "slug": "brickcollect-on-youtube",
-    "date": "2026-12-06",
-    "kicker": "BrickCollect",
-    "title": "BrickCollect is now on YouTube",
-    "intro": "BrickCollect has its own YouTube channel. Subscribe at youtube.com/@BrickCollect to see the site in action and catch new features as they arrive.",
-    "body": [
-      "The channel shows how to get the most out of BrickCollect: ticking off the sets you own, building a Wanted list, seeing what your collection is worth and sharing or selling it.",
-      "It sits alongside @brickcollect.app on Instagram, so you can follow along wherever you watch. You’ll find a link to the channel in the footer of every page."
-    ],
-    "tags": [
-      "BrickCollect",
-      "YouTube"
-    ],
-    "cta": {
-      "text": "Watch BrickCollect on YouTube",
-      "url": "https://www.youtube.com/@BrickCollect"
-    },
-    "img": "/img/brickcollect-youtube-red.png",
-    "imgAlt": "BrickCollect: We’re on YouTube, @BrickCollect"
+  "sets": [
+   {
+    "n": "11392-1",
+    "name": "Dune: Shai-Hulud - Sandworm of Arrakis",
+    "pieces": 1837,
+    "out": "1 Jan 2027"
+   },
+   {
+    "n": "76345-1",
+    "name": "Doctor Doom Bust",
+    "pieces": 379,
+    "out": "now"
+   },
+   {
+    "n": "76487-1",
+    "name": "Hogwarts Express & Platform 9¾",
+    "pieces": 771,
+    "out": "1 Jan 2027"
+   },
+   {
+    "n": "21314-1",
+    "name": "TRON: Legacy",
+    "pieces": 230,
+    "out": "2018"
+   },
+   {
+    "n": "76482-1",
+    "name": "Gryffindor Common Room",
+    "pieces": 738,
+    "out": "1 Jan 2027"
+   },
+   {
+    "n": "76481-1",
+    "name": "Privet Drive",
+    "pieces": 545,
+    "out": "1 Jan 2027"
+   },
+   {
+    "n": "76352-1",
+    "name": "Avengers: Doomsday New Avengers Tower",
+    "pieces": 954,
+    "out": "now"
+   },
+   {
+    "n": "76347-1",
+    "name": "Avengers: Doomsday Quinjet",
+    "pieces": 433,
+    "out": "now"
+   },
+   {
+    "n": "67003-1",
+    "name": "Mech Battle: Doctor Doom vs. Thor",
+    "pieces": 237,
+    "out": "1 Jan 2027"
+   },
+   {
+    "n": "10327-1",
+    "name": "Dune Atreides Royal Ornithopter",
+    "pieces": 1369,
+    "out": "2024"
+   }
+  ],
+  "tags": [
+   "BrickCollect",
+   "Timeline",
+   "Harry Potter",
+   "Dune",
+   "Marvel",
+   "Tron",
+   "2027 sets"
+  ],
+  "sources": [
+   {
+    "title": "Warner Bros. Discovery",
+    "url": "https://press.wbd.com/us/media-release/hbo-0/harry-potter/hbo-original-series-harry-potter-and-philosophers-stone-debut-around-world-christmas"
+   },
+   {
+    "title": "Blocks",
+    "url": "https://blocksmag.com/first-new-lego-harry-potter-hbo-series-sets-revealed/"
+   },
+   {
+    "title": "LEGO",
+    "url": "https://www.lego.com/en-us/product/dune-shai-hulud-sandworm-of-arrakis-11392"
+   },
+   {
+    "title": "Brick Fanatics",
+    "url": "https://www.brickfanatics.com/first-look-lego-avengers-doomsday-latverian-witch"
+   }
+  ]
+ },
+ {
+  "slug": "brickcollect-on-youtube",
+  "date": "2026-12-06",
+  "kicker": "BrickCollect",
+  "title": "BrickCollect is now on YouTube",
+  "intro": "BrickCollect has its own YouTube channel. Subscribe at youtube.com/@BrickCollect to see the site in action and catch new features as they arrive.",
+  "body": [
+   "The channel shows how to get the most out of BrickCollect: ticking off the sets you own, building a Wanted list, seeing what your collection is worth and sharing or selling it.",
+   "It sits alongside @brickcollect.app on Instagram, so you can follow along wherever you watch. You’ll find a link to the channel in the footer of every page."
+  ],
+  "tags": [
+   "BrickCollect",
+   "YouTube"
+  ],
+  "cta": {
+   "text": "Watch BrickCollect on YouTube",
+   "url": "https://www.youtube.com/@BrickCollect"
   },
-  {
-    "slug": "lego-star-wars-50th-anniversary-january-2027",
-    "date": "2026-11-12",
-    "kicker": "LEGO Star Wars",
-    "title": "Seven new LEGO Star Wars sets for the 50th anniversary",
-    "intro": "LEGO has revealed the first sets for Star Wars' 50th anniversary in 2027. Six are out on 1 January and the biggest, a 3,209-piece movie poster, follows on 4 January.",
-    "body": [
-      "The wave mixes playsets with display pieces. The new Rebel Y-Wing Starfighter has an all-new cockpit and canopy, and two duel sets recreate famous fights: Luke and Vader in Cloud City, and Anakin and Obi-Wan on Mustafar.",
-      "For display shelves there's a buildable Luke Skywalker over 26 cm tall, a Stormtrooper helmet based on the original concept art, a 2 in 1 Darth Vader wall art set, and the A New Hope Movie Poster.",
-      "Four of the sets come with a new concept art minifigure, based on the earliest designs for the films: Luke in the Y-Wing, Darth Vader in Duel on Bespin, Han Solo in Mustafar Duel and Princess Leia with the Up-Scaled Luke. The sets also come in new boxes with a 50th anniversary logo.",
-      "Australian prices run from AU$59.99 for Mustafar Duel to AU$449.99 for the movie poster, with the Y-Wing, Duel on Bespin and the Stormtrooper helmet at AU$119.99 each. The sets show up in BrickCollect as soon as the catalog has them, so you can add them to your Wanted list."
-    ],
-    "sets": [
-      {
-        "n": "75478-1",
-        "name": "Rebel Y-Wing Starfighter",
-        "pieces": 676,
-        "out": "1 Jan 2027",
-        "price": "AU$119.99"
-      },
-      {
-        "n": "75480-1",
-        "name": "Duel on Bespin",
-        "pieces": 718,
-        "out": "1 Jan 2027",
-        "price": "AU$119.99"
-      },
-      {
-        "n": "75470-1",
-        "name": "Mustafar Duel",
-        "pieces": 372,
-        "out": "1 Jan 2027",
-        "price": "AU$59.99"
-      },
-      {
-        "n": "75482-1",
-        "name": "Up-Scaled Luke Skywalker Minifigure",
-        "pieces": 981,
-        "out": "1 Jan 2027",
-        "price": "AU$149.99"
-      },
-      {
-        "n": "75495-1",
-        "name": "Stormtrooper (Concept Art) Helmet",
-        "pieces": 832,
-        "out": "1 Jan 2027",
-        "price": "AU$119.99"
-      },
-      {
-        "n": "75466-1",
-        "name": "Darth Vader 2 in 1 Wall Art",
-        "pieces": 628,
-        "out": "1 Jan 2027",
-        "price": "AU$109.99"
-      },
-      {
-        "n": "75467-1",
-        "name": "A New Hope Movie Poster",
-        "pieces": 3209,
-        "out": "4 Jan 2027",
-        "price": "AU$449.99"
-      }
-    ],
-    "theme": "Star Wars",
-    "tags": [
-      "Star Wars",
-      "New sets",
-      "Star Wars 50th anniversary",
-      "2027 sets"
-    ],
-    "sources": [
-      {
-        "title": "Brick Fanatics",
-        "url": "https://www.brickfanatics.com/lego-star-wars-2027-50th-anniversary-sets-revealed"
-      },
-      {
-        "title": "Forbes",
-        "url": "https://www.forbes.com/sites/mattgardner1/2026/11/12/lego-star-wars-reveals-7-new-sets-for-50th-anniversary-in-2027/"
-      },
-      {
-        "title": "The Rambling Brick",
-        "url": "https://ramblingbrick.com/2026/11/13/star-wars-50th-anniversary-first-sets-revealed/"
-      }
-    ]
-  }
+  "img": "/img/brickcollect-youtube-red.png",
+  "imgAlt": "BrickCollect: We’re on YouTube, @BrickCollect"
+ },
+ {
+  "slug": "lego-star-wars-50th-anniversary-january-2027",
+  "date": "2026-11-12",
+  "kicker": "LEGO Star Wars",
+  "title": "Seven new LEGO Star Wars sets for the 50th anniversary",
+  "intro": "LEGO has revealed the first sets for Star Wars' 50th anniversary in 2027. Six are out on 1 January and the biggest, a 3,209-piece movie poster, follows on 4 January.",
+  "body": [
+   "The wave mixes playsets with display pieces. The new Rebel Y-Wing Starfighter has an all-new cockpit and canopy, and two duel sets recreate famous fights: Luke and Vader in Cloud City, and Anakin and Obi-Wan on Mustafar.",
+   "For display shelves there's a buildable Luke Skywalker over 26 cm tall, a Stormtrooper helmet based on the original concept art, a 2 in 1 Darth Vader wall art set, and the A New Hope Movie Poster.",
+   "Four of the sets come with a new concept art minifigure, based on the earliest designs for the films: Luke in the Y-Wing, Darth Vader in Duel on Bespin, Han Solo in Mustafar Duel and Princess Leia with the Up-Scaled Luke. The sets also come in new boxes with a 50th anniversary logo.",
+   "Australian prices run from AU$59.99 for Mustafar Duel to AU$449.99 for the movie poster, with the Y-Wing, Duel on Bespin and the Stormtrooper helmet at AU$119.99 each. The sets show up in BrickCollect as soon as the catalog has them, so you can add them to your Wanted list."
+  ],
+  "sets": [
+   {
+    "n": "75478-1",
+    "name": "Rebel Y-Wing Starfighter",
+    "pieces": 676,
+    "out": "1 Jan 2027",
+    "price": "AU$119.99"
+   },
+   {
+    "n": "75480-1",
+    "name": "Duel on Bespin",
+    "pieces": 718,
+    "out": "1 Jan 2027",
+    "price": "AU$119.99"
+   },
+   {
+    "n": "75470-1",
+    "name": "Mustafar Duel",
+    "pieces": 372,
+    "out": "1 Jan 2027",
+    "price": "AU$59.99"
+   },
+   {
+    "n": "75482-1",
+    "name": "Up-Scaled Luke Skywalker Minifigure",
+    "pieces": 981,
+    "out": "1 Jan 2027",
+    "price": "AU$149.99"
+   },
+   {
+    "n": "75495-1",
+    "name": "Stormtrooper (Concept Art) Helmet",
+    "pieces": 832,
+    "out": "1 Jan 2027",
+    "price": "AU$119.99"
+   },
+   {
+    "n": "75466-1",
+    "name": "Darth Vader 2 in 1 Wall Art",
+    "pieces": 628,
+    "out": "1 Jan 2027",
+    "price": "AU$109.99"
+   },
+   {
+    "n": "75467-1",
+    "name": "A New Hope Movie Poster",
+    "pieces": 3209,
+    "out": "4 Jan 2027",
+    "price": "AU$449.99"
+   }
+  ],
+  "theme": "Star Wars",
+  "tags": [
+   "Star Wars",
+   "New sets",
+   "Star Wars 50th anniversary",
+   "2027 sets"
+  ],
+  "sources": [
+   {
+    "title": "Brick Fanatics",
+    "url": "https://www.brickfanatics.com/lego-star-wars-2027-50th-anniversary-sets-revealed"
+   },
+   {
+    "title": "Forbes",
+    "url": "https://www.forbes.com/sites/mattgardner1/2026/11/12/lego-star-wars-reveals-7-new-sets-for-50th-anniversary-in-2027/"
+   },
+   {
+    "title": "The Rambling Brick",
+    "url": "https://ramblingbrick.com/2026/11/13/star-wars-50th-anniversary-first-sets-revealed/"
+   }
+  ]
+ }
 ]

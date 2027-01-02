@@ -558,3 +558,11 @@ img[src*="1_18740fff-da92"]{clip-path:polygon(49% 0,100% 0,100% 100%,0 100%,0 30
 main:has(#acTabs) h1{position:relative;top:-9px}#pg.dash>.danger.box h2{color:#c8283f}:root:not([data-theme=light]) #pg.dash>.danger.box h2{color:var(--red,#f0566a)}
 @media (min-width:641px){#pg .achead{margin-top:-44px}#pg .atabs{margin-top:-14px}}
 @media (max-width:640px){main:has(#acTabs) h1{top:-8px}#pg .achead{margin-top:-8px}#pg .achead .btn{top:-40px}#pg .atabs{margin-top:-4px}}
+
+/* Blog: a row of pictures with captions (news.json "gallery") */
+.extras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.extra{display:flex;flex-direction:column;gap:3px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+.extra img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:7px}
+.extra b{font-size:16px;font-weight:600}.extra span{color:var(--muted)}.extra .in{color:var(--accent)}
+.extra:hover .in{text-decoration:underline}
+@media(max-width:760px){.extras{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}

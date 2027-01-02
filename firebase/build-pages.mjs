@@ -682,10 +682,11 @@ if (UPDATES.length) {
     write(`.${a.path}.html`, shell({ path: a.path, title: `${a.title} | BrickCollect`, h1: esc(a.title), img: lead[0] === '/' ? `https://brickcollect.app${lead}` : lead, crumbs: [['Blog', '/blog'], [a.title, a.path]],
       desc: a.intro,
       body: `<article class="post-page"><p class="post-date">${esc(a.day)}${a.kicker ? ` · <span class="post-kicker">${esc(a.kicker)}</span>` : ''}</p><p class="post-lede">${ctaLink(a, esc(a.intro.replace(/\.$/, '')))}</p><div class="article-row">${articlePics(a)}<div class="article">${(a.body || []).map(p => `<p>${ctaLink(a, esc(p))}</p>`).join('')}${a.cta ? `<p><a class="btn primary" href="${esc(a.cta.url)}"${a.cta.url[0] === '/' ? '' : ' target="_blank" rel="noopener"'} data-cta="news">${esc(a.cta.text)}${a.cta.url[0] === '/' ? '' : ' ↗'}</a></p>` : ''}</div></div>
+${(a.gallery || []).map(g => `<section class="hsec"><div class="hhead"><h2>${esc(g.title)}</h2></div><div class="extras">${g.items.map(x => `<a class="extra" href="${esc(byNum.get(x.n) ? byNum.get(x.n).path : `/search?q=${x.n.replace(/-1$/, '')}`)}"><img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy" width="570" height="705"><b>${esc(x.name)}</b>${x.text ? `<span>${esc(x.text)}</span>` : ''}<span class="in">In ${esc(x.set)} (${esc(x.n.replace(/-1$/, ''))})</span></a>`).join('')}</div></section>`).join('\n')}
 ${a.guides ? `<section class="hsec"><div class="hhead"><h2>Watch in order</h2></div><ul class="guides">${TL.TIMELINES.map(f => `<li><a href="${tlPath(f)}"><b>${esc(f.name)}</b><span>Starts with ${esc(f.entries[0].t)}</span></a></li>`).join('')}</ul></section>` : ''}
 ${(a.sets || []).length ? `<section class="hsec"><div class="hhead"><h2>The sets</h2>${a.theme ? `<a href="${esc(themePath(a.theme))}">All LEGO ${esc(a.theme)} sets${ARR}</a>` : ''}</div><div class="cards">${a.sets.map(newsSet).join('')}</div></section>` : ''}
 ${tagList(a.tags)}
-${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(', ')}</p>` : ''}</article>` }));
+${(a.sources || []).length ? `<p class="fine post-src">Sources: ${a.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(', ')}${a.credit ? `<br>${esc(a.credit)}` : ''}</p>` : ''}</article>` }));
   }
   for (const u of UPDATES) {
     const groups = new Map(); for (const x of u.list) { const k = x.theme; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
