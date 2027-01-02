@@ -320,7 +320,7 @@ async function request(body, ip) {
   const sellerTo = process.env.GMAIL_APP_PASSWORD ? await sellerEmail(sid, shop, cfg) : '';
   if (sellerTo) {
     const text = [`New request from BrickCollect Market for ${storeName}.`, '', ...rows, '', ...sum, '', `From: ${buyer.name} <${buyer.email}>`, buyer.address ? `Postal address: ${buyer.address}` : '', buyer.message ? `Message: ${buyer.message}` : '', '',
-      'Reply to this email to answer the buyer. Confirm what’s available and the final postage, then send them a payment request.', '', `Your stall: https://brickcollect.app/sale/${sid}`].join('\n');
+      'Reply to this email to answer the buyer. Confirm what’s available and the final postage, then send them a payment request.', '', `Your stall: https://brickcollect.app/stall/${sid}`].join('\n');
     const html = t => `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#111">${t.split('\n').map(l => l ? htmlEsc(l) : '&nbsp;').join('<br>')}</div>`;
     try {
       await mail().sendMail({ from: `BrickCollect Market <${FROM}>`, to: sellerTo, replyTo: `${buyer.name} <${buyer.email}>`, subject: `BrickCollect Market request: ${rows.length === 1 ? `${lines[0].n} ${lines[0].nm}` : `${rows.length} items`} from ${buyer.name}`, text, html: html(text) });

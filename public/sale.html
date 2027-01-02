@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sale or trade list · BrickCollect</title>
+<title>Stall · BrickCollect</title>
 <meta name="description" content="Sets and minifigures a collector is selling or trading, shared from BrickCollect, the free collection tracker for LEGO and other brick brands.">
 <!-- Personal lists with contact details: kept out of search engines unless the seller turns on
      "Let Google and other search engines find my page" (idx); the script removes this then. -->
 <meta name="robots" content="noindex" id="robotsMeta">
 <meta property="og:site_name" content="BrickCollect">
-<meta property="og:title" content="Sale or trade list on BrickCollect">
+<meta property="og:title" content="A stall on BrickCollect">
 <meta property="og:description" content="Sets and minifigures a collector is selling or trading. LEGO and other brick brands.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://brickcollect.app/og-image.png?v=4">
@@ -204,10 +204,11 @@ footer.bot .grow{flex:1}
   // ?mine=1 (from /selling): show the owner bar, then tidy the address so a copied link doesn't carry it.
   // ?preview=1 inside My stall's "See what buyers see" window: filled from that page, nothing is fetched, sent or counted.
   const PREVIEW = (() => { try { return new URLSearchParams(location.search).has('preview') && parent !== window && parent.bcPreview || null; } catch { return null; } })();
-  if (PREVIEW) { document.documentElement.classList.add('preview'); document.addEventListener('click', e => { if (e.target.closest('a,[data-add],[data-ask],#mcHead,#report')) { e.preventDefault(); e.stopPropagation(); toast('This is a preview. Buttons work on your shared page'); } }, true); }
+  if (PREVIEW) { document.documentElement.classList.add('preview'); document.addEventListener('click', e => { if (e.target.closest('a,[data-add],[data-ask],#mcHead,#report')) { e.preventDefault(); e.stopPropagation(); toast('This is a preview. Buttons work on your real stall'); } }, true); }
+  if (/^\/sale\/./.test(location.pathname)) history.replaceState(null, '', location.pathname.replace('/sale/', '/stall/') + location.search + location.hash); // the old address: links already shared keep working
   const MINE = new URLSearchParams(location.search).has('mine');
   if (MINE) { const u = new URLSearchParams(location.search); u.delete('mine'); history.replaceState(null, '', location.pathname + (u.toString() ? `?${u}` : '')); }
-  const id = (location.pathname.match(/^\/sale\/([a-z0-9]{6,24})\/?$/) || [])[1] || new URLSearchParams(location.search).get('id') || '';
+  const id = (location.pathname.match(/^\/(?:stall|sale)\/([a-z0-9]{6,24})\/?$/) || [])[1] || new URLSearchParams(location.search).get('id') || '';
   let shop = null, brand = '', sort = 'brand';
   // Cards or List: ?view=list in the link wins, else this browser's last choice.
   let view = (() => { const v = new URLSearchParams(location.search).get('view'); if (['list', 'tile', 'cards'].includes(v)) return v; try { const v = localStorage.getItem('bc-sale-view'); return ['list', 'tile'].includes(v) ? v : 'cards'; } catch { return 'cards'; } })();

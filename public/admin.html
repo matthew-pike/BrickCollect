@@ -375,8 +375,8 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
       card('Active this week', fmt(T.active7), `${fmt(T.active30)} in the last 30 days`, 'members:active'),
       card('Sets tracked', fmt(T.sets), `${fmt(T.copies)} copies · about ${fmt(avg)} per collector`, 'top:sets'),
       card('Minifigures', fmt(T.figs), 'owned, across all members', 'top:figs'),
-      card('Wanted', fmt(T.wanted), `on ${fmt(T.wantUsers)} wanted list${T.wantUsers === 1 ? '' : 's'}`, 'top:wanted'),
-      card('For sale or trade', fmt(T.sale), `copies, from ${fmt(T.saleUsers)} member${T.saleUsers === 1 ? '' : 's'}`, 'members:sale'),
+      card('Wanted', fmt(T.wanted), `on ${fmt(T.wantUsers)} Wanted list${T.wantUsers === 1 ? '' : 's'}`, 'top:wanted'),
+      card('For sale', fmt(T.sale), `copies, from ${fmt(T.saleUsers)} member${T.saleUsers === 1 ? '' : 's'}`, 'members:sale'),
     ].join('');
   }
 
@@ -476,7 +476,7 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
     $('features').innerHTML = [
       row('Signed in with Google', fmt(M.google)), row('Signed in with an email link', fmt(M.email)),
       ...(M.apple ? [row('Signed in with Apple', fmt(M.apple))] : []), ...(M.other ? [row('Other sign-in', fmt(M.other))] : []),
-      row('Have a wanted list', fmt(T.wantUsers)), row('Use My tags', fmt(T.tagUsers)), row('Have a sale or trade list', fmt(T.saleUsers)),
+      row('Have a Wanted list', fmt(T.wantUsers)), row('Use My tags', fmt(T.tagUsers)), row('Have something for sale', fmt(T.saleUsers)),
       row('Super admin and admin accounts', fmt(T.owners)),
     ].join('');
   }

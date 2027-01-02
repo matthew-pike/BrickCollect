@@ -50,7 +50,7 @@
         ]
       },
       {
-        "source": "/@(collection|stall|wanted|reports|timeline|sets|about|bricklink-store)",
+        "source": "/@(collection|manage-stall|stall|wanted|reports|timeline|sets|about|bricklink-store)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -91,6 +91,10 @@
       }
     ],
     "rewrites": [
+      {
+        "source": "/stall/**",
+        "destination": "/sale.html"
+      },
       {
         "source": "/sale/**",
         "destination": "/sale.html"

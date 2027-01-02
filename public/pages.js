@@ -810,7 +810,7 @@
     setOwns.forEach(b => b.addEventListener('change', () => {
       const c = b.dataset.c, v = e0(setN), k = under(copies(v), c);
       if (b.checked) { run({ [setN]: setCopies(c, 1) }, 'set_ticked', 'set'); return; }
-      if (v.sale && under(v.sale, c)) { status(); $('setMsg').textContent = 'That one is on your sale or trade list. Take it off there first, in My collection.'; return; }
+      if (v.sale && under(v.sale, c)) { status(); $('setMsg').textContent = 'That one is for sale on your stall. Take it off in Manage stall first, in My collection.'; return; }
       if (k > 1 && !confirm(`Remove all ${k} ${c} copies from your collection?`)) { status(); return; }
       run({ [setN]: setCopies(c, 0) }, 'set_unticked', 'set');
     }));
@@ -818,7 +818,7 @@
     owns.forEach(b => b.addEventListener('change', () => {
       const n = b.dataset.figown, c = b.dataset.c, v = e0(n), k = under(copies(v), c);
       if (b.checked) { run({ [n]: setCopies(c, 1) }, 'set_ticked'); return; }
-      if (v.sale && under(v.sale, c)) { status(); say('That one is on your sale or trade list. Take it off there first, in My collection.'); return; }
+      if (v.sale && under(v.sale, c)) { status(); say('That one is for sale on your stall. Take it off in Manage stall first, in My collection.'); return; }
       if (k > 1 && !confirm(`Remove all ${k} ${c} copies from your collection?`)) { status(); return; }
       run({ [n]: setCopies(c, 0) }, 'set_unticked');
     }));

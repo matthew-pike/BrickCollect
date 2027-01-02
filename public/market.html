@@ -155,7 +155,7 @@ footer.bot .grow{flex:1 1 300px}
     <section class="hero">
     <h1>BrickCollect Market</h1>
     <p>Every BrickCollect stall with sets and minifigures for sale, in one place. Add what you’d like from a stall, see the postage, and send the seller your request. They’ll confirm and send you a PayPal payment request. Posted with Australia Post within Australia.</p>
-    <p class="sellnote">Selling? Choose what’s for sale on <a href="/stall">Manage stall</a>.</p>
+    <p class="sellnote">Selling? Choose what’s for sale on <a href="/manage-stall">Manage stall</a>.</p>
   </section>
   <!-- market:start -->
   <div class="tools mkhead nothing" id="tools">
@@ -177,12 +177,12 @@ footer.bot .grow{flex:1 1 300px}
       </div>
     <button class="btn primary" id="cartBtn" type="button">Cart <span class="n" id="cartN">0</span></button>
   </div>
-  <div class="mkstores" id="storesWrap" hidden><span class="lab">Stalls</span><span id="stores"></span><span class="muted" id="none2" hidden></span><div class="mkfilt"><select id="brandSel" aria-label="Brand"><option value="">All brands</option><!-- brands --></select><select id="condSel" aria-label="Condition"><option value="">New and used</option><option value="new">New</option><option value="used">Used</option></select></div><a class="sell" href="/stall">Sell on the Market</a></div>
+  <div class="mkstores" id="storesWrap" hidden><span class="lab">Stalls</span><span id="stores"></span><span class="muted" id="none2" hidden></span><div class="mkfilt"><select id="brandSel" aria-label="Brand"><option value="">All brands</option><!-- brands --></select><select id="condSel" aria-label="Condition"><option value="">New and used</option><option value="new">New</option><option value="used">Used</option></select></div><a class="sell" href="/manage-stall">Sell on the Market</a></div>
   <div class="state" id="state"><img src="/loader.svg?4" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></div>
   <div id="layout" hidden>
     <div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p>
   </div>
-  <p class="mknote">Add what you’d like to your cart and send the seller your request, then arrange payment with them. Postage uses Australia Post for buyers in Australia. Selling? Choose what’s for sale on <a href="/stall">Manage stall</a> and press Share to join the Market.</p>
+  <p class="mknote">Add what you’d like to your cart and send the seller your request, then arrange payment with them. Postage uses Australia Post for buyers in Australia. Selling? Choose what’s for sale on <a href="/manage-stall">Manage stall</a> and press Share to join the Market.</p>
   <div class="mc-scrim" id="mcScrim"></div>
   <aside class="mc-drawer" id="mcDrawer" aria-label="Cart"><h2>Your cart <button class="btn mini" type="button" id="mcClose">Close</button></h2><div id="mcBody"></div></aside>
   <!-- market:end -->
@@ -255,7 +255,7 @@ footer.bot .grow{flex:1 1 300px}
   function paintStores() {
     const here = data.sellers.filter(inCty).sort((a, b) => near(b) - near(a));
     $('none2').hidden = here.length > 0; $('none2').textContent = `No stalls in ${ctyName(cty)} yet. Pick another country, or open your own on Manage stall.`;
-    $('stores').innerHTML = here.map(s => `<a class="mkst" href="/sale/${esc(s.id)}">${esc(s.store || (s.name ? `${s.name}’s stall` : 'A collector’s stall'))} <b>${data.items.filter(x => x.s === s.id).length.toLocaleString()}</b>${s.reg ? ` <small>${esc(norm(s.reg))}</small>` : ''}${near(s) ? ' <small class="nearyou">Near you</small>' : ''}</a>`).join('')
+    $('stores').innerHTML = here.map(s => `<a class="mkst" href="/stall/${esc(s.id)}">${esc(s.store || (s.name ? `${s.name}’s stall` : 'A collector’s stall'))} <b>${data.items.filter(x => x.s === s.id).length.toLocaleString()}</b>${s.reg ? ` <small>${esc(norm(s.reg))}</small>` : ''}${near(s) ? ' <small class="nearyou">Near you</small>' : ''}</a>`).join('')
       + (store ? '<button type="button" class="linkbtn" data-allstores>Show all stalls</button>' : '');
   }
 
@@ -273,7 +273,7 @@ footer.bot .grow{flex:1 1 300px}
     const nS = new Set(rows.map(x => x.s)).size;
     $('count').innerHTML = `<b>${rows.length.toLocaleString()}</b> listing${rows.length === 1 ? '' : 's'} · <b>${nS}</b> stall${nS === 1 ? '' : 's'}`;
     $('none').hidden = rows.length > 0;
-    $('none').innerHTML = q ? 'Nothing matches. Try a different search.' : `No ${cond ? cond + ' ' : ''}${brand ? esc(brand) + ' ' : ''}sets for sale in ${esc(ctyName(cty))} yet. Got one to sell? <a href="/stall">Be the first to list one</a>.`;
+    $('none').innerHTML = q ? 'Nothing matches. Try a different search.' : `No ${cond ? cond + ' ' : ''}${brand ? esc(brand) + ' ' : ''}sets for sale in ${esc(ctyName(cty))} yet. Got one to sell? <a href="/manage-stall">Be the first to list one</a>.`;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     $('grid').className = view === 'cards' ? 'grid' : view === 'tile' ? 'list tiles' : 'list';
     const pic = x => x.im ? `<img src="${esc(x.im)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph">No picture</span>';
@@ -282,7 +282,7 @@ footer.bot .grow{flex:1 1 300px}
       const cc = x.c === 'new' ? 'new' : x.c === 'used-inc' ? 'inc' : '', s = sellerOf(x.s);
       return `<div class="lrow"><div class="lpic">${pic(x)}</div>
         <div class="linfo"><span class="mksub">${esc([x.b, x.n, x.y || ''].filter(Boolean).join(' · '))}</span><span class="name">${esc(x.nm)}</span>
-          <span class="line"><span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}${!store && s ? `<a class="from" href="/sale/${esc(x.s)}">${esc(s.store || (s.name ? s.name + '’s stall' : 'Visit stall'))}</a>` : ''}</span></div>
+          <span class="line"><span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}${!store && s ? `<a class="from" href="/stall/${esc(x.s)}">${esc(s.store || (s.name ? s.name + '’s stall' : 'Visit stall'))}</a>` : ''}</span></div>
         <div class="lprice"><span class="price">${esc(fmtIn(x.p, sellerOf(x.s)?.cur))}</span>${x.avail > 1 ? `<span class="q">× ${x.avail} available</span>` : ''}</div>${btn(x)}</div>`;
     }).join(''); } else
     $('grid').innerHTML = rows.map(x => {
@@ -295,7 +295,7 @@ footer.bot .grow{flex:1 1 300px}
           ${x.th || x.pc ? `<span class="th">${esc([x.th, x.pc ? `${Number(x.pc).toLocaleString()} pieces` : ''].filter(Boolean).join(' · '))}</span>` : ''}
           <span class="cond ${cc}">${esc(COND[x.c] || x.c)}</span>
           ${x.d ? `<span class="desc">${esc(x.d)}</span>` : ''}
-          ${!store && s ? `<a class="from" href="/sale/${esc(x.s)}">${esc(s.store || (s.name ? s.name + '’s stall' : 'Visit stall'))}</a>` : ''}
+          ${!store && s ? `<a class="from" href="/stall/${esc(x.s)}">${esc(s.store || (s.name ? s.name + '’s stall' : 'Visit stall'))}</a>` : ''}
           <div class="foot"><span><span class="price">${esc(fmtIn(x.p, sellerOf(x.s)?.cur))}</span>${x.avail > 1 ? `<br><span class="left">${x.avail} available</span>` : ''}</span>
             <button class="btn ${inCart ? '' : 'primary '}mini" type="button" data-add="${esc(lkey(x))}" ${inCart >= x.avail ? 'disabled' : ''}>${inCart ? `In cart (${inCart})` : 'Add to cart'}</button></div>
         </div></article>`;
