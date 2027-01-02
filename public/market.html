@@ -155,7 +155,7 @@ footer.bot .grow{flex:1 1 300px}
     <section class="hero">
     <h1>BrickCollect Market</h1>
     <p>Every BrickCollect stall with sets and minifigures for sale, in one place. Add what you’d like from a stall, see the postage, and send the seller your request. They’ll confirm and send you a PayPal payment request. Posted with Australia Post within Australia.</p>
-    <p class="sellnote">Selling? Choose what’s for sale on <a href="/stall">My stall</a>.</p>
+    <p class="sellnote">Selling? Choose what’s for sale on <a href="/stall">Manage stall</a>.</p>
   </section>
   <!-- market:start -->
   <div class="tools mkhead nothing" id="tools">
@@ -182,7 +182,7 @@ footer.bot .grow{flex:1 1 300px}
   <div id="layout" hidden>
     <div class="grid" id="grid"></div><p class="empty" id="none" hidden>Nothing matches. Try a different search.</p>
   </div>
-  <p class="mknote">Add what you’d like to your cart and send the seller your request, then arrange payment with them. Postage uses Australia Post for buyers in Australia. Selling? Choose what’s for sale on <a href="/stall">My stall</a> and press Share to join the Market.</p>
+  <p class="mknote">Add what you’d like to your cart and send the seller your request, then arrange payment with them. Postage uses Australia Post for buyers in Australia. Selling? Choose what’s for sale on <a href="/stall">Manage stall</a> and press Share to join the Market.</p>
   <div class="mc-scrim" id="mcScrim"></div>
   <aside class="mc-drawer" id="mcDrawer" aria-label="Cart"><h2>Your cart <button class="btn mini" type="button" id="mcClose">Close</button></h2><div id="mcBody"></div></aside>
   <!-- market:end -->
@@ -254,7 +254,7 @@ footer.bot .grow{flex:1 1 300px}
 
   function paintStores() {
     const here = data.sellers.filter(inCty).sort((a, b) => near(b) - near(a));
-    $('none2').hidden = here.length > 0; $('none2').textContent = `No stalls in ${ctyName(cty)} yet. Pick another country, or open your own on My stall.`;
+    $('none2').hidden = here.length > 0; $('none2').textContent = `No stalls in ${ctyName(cty)} yet. Pick another country, or open your own on Manage stall.`;
     $('stores').innerHTML = here.map(s => `<a class="mkst" href="/sale/${esc(s.id)}">${esc(s.store || (s.name ? `${s.name}’s stall` : 'A collector’s stall'))} <b>${data.items.filter(x => x.s === s.id).length.toLocaleString()}</b>${s.reg ? ` <small>${esc(norm(s.reg))}</small>` : ''}${near(s) ? ' <small class="nearyou">Near you</small>' : ''}</a>`).join('')
       + (store ? '<button type="button" class="linkbtn" data-allstores>Show all stalls</button>' : '');
   }
