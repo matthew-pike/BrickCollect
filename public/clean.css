@@ -596,3 +596,5 @@ select.inp:not([multiple]),.bulk select{padding-left:12px}
 .about-set,.about-set p,.newfigs+.fine{max-width:none}
 .hs-post .hs-pic:has(img[src$="-cutout.png"]){background:none}@media (min-width:761px){.hs-post .hs-pic:has(img[src$="-cutout.png"]){width:100px;height:112px}}
 @media (max-width:760px){.hs-post .hs-pic:has(img[src$="-cutout.png"]){height:88px;padding:0}}
+/* Set pages: Retired is plain text, Retiring soon is coral text */
+.sub>.pill{display:inline;padding:0;border:0;border-radius:0;background:none;color:var(--fg);font-size:inherit;font-weight:500;letter-spacing:0}.sub>.pill.soon{color:var(--coral)}
