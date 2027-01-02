@@ -870,8 +870,8 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
 <p class="row"><button class="btn primary" type="button" id="sSave">Save stall settings</button><a class="btn" id="sSetup" href="/manage-stall" hidden>Set up my stall</a><span class="smsg" id="sMsg" role="status"></span></p>
 <p class="sstop" id="sStopP" hidden><button class="linkbtn" type="button" id="sStop">Close my stall</button> <span class="fine">takes your stall page down; opening it again gives you a new link</span></p></section>
 <section class="box in priv" data-tab="privacy" hidden><h2>Your privacy</h2><ul><li>Your collection is private. Only you can see it.</li><li>Your stall shows only what you put up for sale, and only once you share it.</li><li>Your sign-in email is never shown on your stall or the Market. A seller only gets the email you type in when you send them a request.</li></ul><p class="row"><a class="btn" href="/privacy">Read the privacy policy</a><a class="btn" href="/collection#export">Export my collection</a></p></section>
-<details class="box in danger slim" id="delBoxA" data-tab="privacy" hidden><summary><h2>Delete your account</h2></summary><p>Removes your collection, your stall and your sign-in for good. Export first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
-<div class="delmore" id="delMore" inert><div><div class="delin"><p><b>Are you sure?</b> Your account and the collection saved to it are deleted straight away.</p><label class="keepbox"><input type="checkbox" id="delKeep" checked><span>Keep a copy of my collection in this browser</span></label><p class="row"><button class="btn" type="button" id="delCancel">Cancel</button><button class="btn warn" type="button" id="delGo">Delete permanently</button></p><p class="delmsg" id="delMsg" role="status"></p></div></div></div></details>`,
+<section class="box in danger" id="delBoxA" data-tab="privacy" hidden><h2>Delete your account</h2><p>Removes your collection, your stall and your sign-in for good. Export first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
+<div class="delmore" id="delMore" inert><div><div class="delin"><p><b>Are you sure?</b> Your account and the collection saved to it are deleted straight away.</p><label class="keepbox"><input type="checkbox" id="delKeep" checked><span>Keep a copy of my collection in this browser</span></label><p class="row"><button class="btn" type="button" id="delCancel">Cancel</button><button class="btn warn" type="button" id="delGo">Delete permanently</button></p><p class="delmsg" id="delMsg" role="status"></p></div></div></div></section>`,
   `  show('.in');
   // Tabs, as in Reports and Admin: the open one is kept in the address (/account#stall).
   const acTab = t => { t = ['overview', 'stall', 'privacy'].includes(t) ? t : 'overview'; $('pg').dataset.a = t; $('acTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.a === t))); };
@@ -963,7 +963,7 @@ userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
     }
   };
   // Back from the delete-confirmation email link (?del=1 → #delete): Delete already open.
-  if (location.hash === '#delete') { history.replaceState(null, '', location.pathname + location.search); $('delBoxA').open = true; openDel(true); }`, 'dash');
+  if (location.hash === '#delete') { history.replaceState(null, '', location.pathname + location.search); openDel(true); }`, 'dash');
 
 /* ---------- 404: unknown addresses get the site's page with a way back ---------- */
 // A wall of bricks with one missing (drawn here, brand colours).

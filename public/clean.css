@@ -619,3 +619,5 @@ body:not([data-rt=dashboard]) .rtabs .wg-edit{display:none!important}@media (max
 @media (max-width:640px){.tl-list .tl-strip .tl-card{grid-template-columns:minmax(0,1fr) auto}}
 /* LumiBricks slide: the photo sits on the bottom edge, so its glow runs off the banner */
 .hs-brand .hs-pic.boxed{align-self:flex-end}@media (max-width:760px){.hs-brand .hs-pic.boxed{width:84px;height:72px}}
+/* My account: Delete your account is always open */
+#pg.dash>.danger.box{margin-top:10px;padding-left:0!important;padding-right:0!important}#pg.dash>.danger.box h2{margin:0 0 4px}#pg.dash>.danger.box>p:not(.row){margin:0 0 12px}
