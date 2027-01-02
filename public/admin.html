@@ -203,6 +203,12 @@ tr.owner td{color:var(--muted)}
 .box.flat .mscroll{margin:0;padding:0}main{padding-bottom:0!important}#page{position:relative}@media (min-width:641px){.statusrow{margin-top:-36px;padding-left:96px;min-height:38px}}@media (max-width:640px){.sync{position:absolute;right:0;top:-40px;min-height:34px;padding:4px 12px;font-size:13px}}
 @media (max-width:900px){.cards{grid-template-columns:1fr 1fr}}@media (max-width:520px){.cards{gap:8px}.card{min-height:100px;padding:11px 12px}.card .v{font-size:22px}.atabs{gap:16px}.atabs button{font-size:13px}}
 a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:hover,a.card:focus-visible{border-color:var(--accent,#0a86b8)}
+/* Needs you, member filters, pictures in Most collected */
+.todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;min-height:32px;font-size:14px;color:var(--muted)}.todo:empty{display:none}.todo b{font-weight:500;color:var(--fg);margin-right:4px}.todo .ok{color:var(--good);font-weight:700}.todo .warn{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--panel))}
+.tabs3 button[aria-pressed="true"],:root[data-theme="light"] .tabs3 button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent);font-weight:500}.tabs3{max-width:100%;overflow-x:auto;scrollbar-width:none}.tabs3 button{white-space:nowrap;flex:none}.tabs3 .n{font-size:12px;opacity:.75;margin-left:2px}
+.sub b{font-weight:500;color:var(--fg)}
+.pics{display:grid;gap:0}.pics .hrow{grid-template-columns:minmax(0,44%) 1fr 44px;padding:7px 0;border-top:1px solid var(--tint-line,var(--line))}.pics .hrow:first-child{border-top:0}.pics .nm{display:flex;align-items:center;gap:12px;white-space:normal}.tpic{flex:none;width:56px;height:42px;border-radius:6px;background:#fff;display:grid;place-items:center;overflow:hidden}.tpic img{max-width:100%;max-height:100%;object-fit:contain}.tnm{min-width:0;font-size:14px}.tnm a{color:var(--fg);text-decoration:none}.tnm a:hover{color:var(--accent);text-decoration:underline}.hrow .tnm small{display:block;color:var(--muted);font-size:12.5px}
+@media (max-width:520px){.pics .hrow{grid-template-columns:minmax(0,1fr) 62px 34px}.tpic{width:46px;height:36px}}
 </style>
 </head>
 <body>
@@ -220,8 +226,9 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
       <button class="sync" id="sync" type="button" title="Work out these numbers now instead of waiting for 20 past the hour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Sync now</button>
     </div>
     <div class="atabs" id="aTabs" role="tablist" aria-label="Admin">
-      <button type="button" role="tab" data-a="dashboard" aria-selected="true">Dashboard</button><button type="button" role="tab" data-a="members" aria-selected="false">Members</button><button type="button" role="tab" data-a="top" aria-selected="false">Most collected</button><button type="button" role="tab" data-a="deals" aria-selected="false">Deals</button><button type="button" role="tab" data-a="used" aria-selected="false">Used prices<span id="usedCnt"></span></button><button type="button" role="tab" data-a="settings" aria-selected="false">Settings</button>
+      <button type="button" role="tab" data-a="dashboard" aria-selected="true">Dashboard</button><button type="button" role="tab" data-a="members" aria-selected="false">Members</button><button type="button" role="tab" data-a="top" aria-selected="false">Most collected</button><button type="button" role="tab" data-a="deals" aria-selected="false">Deals<span id="dealCnt"></span></button><button type="button" role="tab" data-a="used" aria-selected="false">Used prices<span id="usedCnt"></span></button><button type="button" role="tab" data-a="settings" aria-selected="false">Settings<span id="healthCnt"></span></button>
     </div>
+    <div class="todo" id="todo" data-tab="dashboard"></div>
     <div class="cards" id="cards" data-tab="dashboard"></div>
 
     <section class="box flat" id="dealBox" data-tab="deals" hidden>
@@ -234,7 +241,7 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
 
     <section class="box" data-tab="dashboard">
       <h2>New accounts</h2>
-      <p class="sub">Each day for the last 30 days (Sydney time)</p>
+      <p class="sub"><span id="perDayN"></span>Each day for the last 30 days (Sydney time)</p>
       <div class="chart" id="perDay"></div>
     </section>
 
@@ -256,18 +263,19 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
       </section>
     </div>
 
+    <section class="box flat" data-tab="members">
+      <h2>Members</h2>
+      <p class="sub">By member number, in sign-up order. No emails or names. Click a heading to sort.</p>
+      <div class="tabs3" id="memTabs" role="group" aria-label="Show"></div>
+      <div class="tblwrap mscroll"><table id="members"></table></div>
+      <button class="more" id="moreRows" type="button" hidden></button>
+      <p class="fine" id="olderNote" hidden></p>
+    </section>
+
     <section class="box" data-tab="members">
       <h2>Where members are</h2>
       <p class="sub">Members per country, from each device's time zone. Darker means more members. Hover or tap a country for its count.</p>
       <div class="wmap" id="wmap"></div>
-    </section>
-
-    <section class="box flat" data-tab="members">
-      <h2>Members</h2>
-      <p class="sub">Every account by member number. No emails or names: numbers are given in sign-up order and never change. Types: User, Admin, Super admin. Click a heading to sort.</p>
-      <div class="tblwrap mscroll"><table id="members"></table></div>
-      <button class="more" id="moreRows" type="button" hidden></button>
-      <p class="fine" id="olderNote" hidden></p>
     </section>
 
     <section class="box" data-tab="top">
@@ -350,7 +358,7 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
     for (const [n, name] of raw.figs) m.set(n, { name, theme: 'Minifigures', brand: 'LEGO' });
     try {
       const snap = await firebase.firestore().collection('catalog').get();
-      for (const d of snap.docs) { const v = d.data() || {}; for (const [n, it] of Object.entries(v.items || {})) m.set(n, { name: it.name || n, theme: it.theme || v.brand || d.id, brand: v.brand || d.id }); }
+      for (const d of snap.docs) { const v = d.data() || {}; for (const [n, it] of Object.entries(v.items || {})) m.set(n, { name: it.name || n, theme: it.theme || v.brand || d.id, brand: v.brand || d.id, img: it.img || '' }); }
     } catch (e) { console.warn('catalog', e); }
     return m;
   }
@@ -358,16 +366,17 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
   /* ---------- cards ---------- */
   function paintCards() {
     const T = U.totals || {};
-    const card = (k, v, s, to) => `<${to ? `a href="#${to}"` : 'div'} class="card"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</${to ? 'a' : 'div'}>`; // to: the tab it opens
-    const avg = T.collectors ? Math.round(T.sets / T.collectors) : 0;
+    const card = (k, v, s, to) => `<${to ? `a href="#${to.split(':')[0]}" data-go="${to}"` : 'div'} class="card"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</${to ? 'a' : 'div'}>`; // to: the tab it opens
+    const avg = T.collectors ? Math.round(T.sets / T.collectors) : 0, days = Object.entries(U.perDay || {}).sort((a, b) => a[0].localeCompare(b[0])).map(e => e[1]), prev = days.slice(-14, -7).reduce((t, v) => t + v, 0), idle = Math.max(0, (T.accounts || 0) - (T.collectors || 0));
+    $('perDayN').innerHTML = `<b>${fmt(days.reduce((t, v) => t + v, 0))} new</b> · `;
     $('cards').innerHTML = [
-      card('Accounts', fmt(T.accounts), `<b>+${fmt(T.new7)}</b> this week · +${fmt(T.new1)} today`, 'members'),
-      card('Collectors', fmt(T.collectors), 'accounts with something ticked'),
-      card('Active this week', fmt(T.active7), `${fmt(T.active30)} in the last 30 days`),
-      card('Sets tracked', fmt(T.sets), `${fmt(T.copies)} copies · about ${fmt(avg)} per collector`),
-      card('Minifigures', fmt(T.figs), 'owned, across all members'),
-      card('Wanted', fmt(T.wanted), `on ${fmt(T.wantUsers)} wanted list${T.wantUsers === 1 ? '' : 's'}`),
-      card('For sale or trade', fmt(T.sale), `copies, from ${fmt(T.saleUsers)} member${T.saleUsers === 1 ? '' : 's'}`),
+      card('Accounts', fmt(T.accounts), `<b>+${fmt(T.new7)}</b> this week, ${fmt(prev)} the week before · +${fmt(T.new1)} today`, 'members:all'),
+      card('Collectors', fmt(T.collectors), idle ? `<b>${fmt(idle)}</b> haven’t added anything yet` : 'everyone has added something', 'members:idle'),
+      card('Active this week', fmt(T.active7), `${fmt(T.active30)} in the last 30 days`, 'members:active'),
+      card('Sets tracked', fmt(T.sets), `${fmt(T.copies)} copies · about ${fmt(avg)} per collector`, 'top:sets'),
+      card('Minifigures', fmt(T.figs), 'owned, across all members', 'top:figs'),
+      card('Wanted', fmt(T.wanted), `on ${fmt(T.wantUsers)} wanted list${T.wantUsers === 1 ? '' : 's'}`, 'top:wanted'),
+      card('For sale or trade', fmt(T.sale), `copies, from ${fmt(T.saleUsers)} member${T.saleUsers === 1 ? '' : 's'}`, 'members:sale'),
     ].join('');
   }
 
@@ -480,8 +489,14 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
   const METHOD = { google: 'Google', email: 'Email link', apple: 'Apple', other: 'Other' };
   const TYPE = { super: 'Super admin', admin: 'Admin', user: 'User' };
   const typeOf = r => r.y || (r.o ? 'super' : 'user'); // rows saved before types existed
+  let memF = 'all';
+  const MEMF = { all: ['All', () => true], new: ['New this week', r => Date.now() - r.j < 7 * DAY], active: ['Active this week', r => Date.now() - r.a < 7 * DAY], idle: ['Nothing added', r => !r.s && !r.f && !r.w], sale: ['Selling', r => r.x > 0], quiet: ['Quiet 30 days', r => !(Date.now() - r.a < 30 * DAY)] };
   function paintMembers() {
-    const rows = [...(U.rows || [])].map(r => ({ ...r, y: typeOf(r) })).sort((a, b) => {
+    const every = U.rows || [];
+    $('memTabs').innerHTML = Object.entries(MEMF).map(([k, [l, f]]) => `<button type="button" data-f="${k}" aria-pressed="${k === memF}">${l} <span class="n">${fmt(every.filter(f).length)}</span></button>`).join('');
+    { const on = $('memTabs').querySelector('[aria-pressed=true]'); $('memTabs').scrollLeft = on.offsetLeft - $('memTabs').offsetLeft - 20; }
+    $('memTabs').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { memF = b.dataset.f; rowLimit = 50; paintMembers(); } };
+    const rows = every.filter(MEMF[memF][1]).map(r => ({ ...r, y: typeOf(r) })).sort((a, b) => {
       const x = a[sortKey] ?? -1, y = b[sortKey] ?? -1;
       return (typeof x === 'string' ? String(x).localeCompare(String(y)) : x - y) * sortDir || b.m - a.m;
     });
@@ -495,7 +510,7 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
         + num(r.s) + num(r.c) + num(r.f) + num(r.w) + num(r.x) + num(r.t)
         + `<td class="l">${esc(METHOD[r.p] || r.p || '—')}</td><td class="l">${esc(r.r || '—')}</td><td class="l" title="${esc(r.k || '')}">${esc(CNAME(r.k) || '—')}</td></tr>`;
     }).join('');
-    $('members').innerHTML = head + `<tbody>${body || `<tr><td colspan="${COLS.length}" class="l">No accounts yet.</td></tr>`}</tbody>`;
+    $('members').innerHTML = head + `<tbody>${body || `<tr><td colspan="${COLS.length}" class="l">${memF === 'all' ? 'No accounts yet.' : 'No one here right now.'}</td></tr>`}</tbody>`;
     $('members').querySelectorAll('th').forEach(th => th.onclick = () => {
       const k = th.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['p', 'r', 'y', 'k'].includes(k) ? 1 : -1; }
       paintMembers();
@@ -515,8 +530,9 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
     // The saved counts come back in no set order, so sort them here: highest first, then by set number.
     const most = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], undefined, { numeric: true }));
     const owned = most(U.owned), wanted = most(U.wantedBy);
-    const label = n => { const x = names.get(n); const num = n.replace(/-1$/, '').replace(':', ' '); return { label: x ? `${num} ${x.name}` : num, html: `${esc(num)} <small>${esc(x?.name || '')}</small>` }; };
-    let list;
+    const label = n => { const x = names.get(n), num = n.replace(/-1$/, '').replace(':', ' '), img = x?.img || x?.pic || (x?.brand === 'LEGO' ? `https://cdn.rebrickable.com/media/sets/${encodeURIComponent(n.toLowerCase())}.jpg` : ''), set = x?.brand === 'LEGO' && !n.startsWith('fig-');
+      return { label: x ? `${num} ${x.name}` : num, html: `<span class="tpic">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}</span><span class="tnm">${set ? `<a href="/set/${esc(n)}">${esc(x.name)}</a>` : esc(x?.name || num)}<small>${esc(num)}</small></span>` }; };
+    let list; $('top').classList.toggle('pics', topMode !== 'themes');
     if (topMode === 'themes') {
       // Collectors per theme: count each member once per theme they own something in (sets only).
       // admin/usage keeps counts per item, so this adds up items; it's "sets owned in the theme" across members.
@@ -534,11 +550,23 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
   const TABS = ['dashboard', 'members', 'top', 'deals', 'used', 'settings'];
   const openTab = t => { const p = $('page'); t = TABS.includes(t) ? t : 'dashboard'; p.dataset.a = t; $('aTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.a === t))); if (U && t === 'dashboard') paintPerDay(); };
   $('aTabs').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; history.replaceState(null, '', b.dataset.a === 'dashboard' ? location.pathname : `#${b.dataset.a}`); openTab(b.dataset.a); };
-  // The Accounts card opens Members, from the top of the page (a plain #members link would jump down to its table).
-  $('cards').addEventListener('click', e => { const a = e.target.closest('a.card'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); $('aTabs').querySelector(`[data-a=${a.hash.slice(1)}]`).click(); scrollTo(0, 0); });
+  // Cards and the Needs you line open a tab from its top, with the matching filter: data-go="members:idle", "top:sets", "deals".
+  const goTo = to => { const [t, f] = to.split(':'); if (t === 'members' && f) { memF = f; rowLimit = 50; [sortKey, sortDir] = { active: ['a', -1], sale: ['x', -1] }[f] || ['m', -1]; paintMembers(); } if (t === 'top' && f) { topMode = f; paintTop(); } $('aTabs').querySelector(`[data-a=${t}]`).click(); scrollTo(0, 0); if (t === 'members') paintMembers(); };
+  $('page').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); goTo(a.dataset.go); });
   window.addEventListener('hashchange', () => openTab(location.hash.slice(1))); openTab(location.hash.slice(1));
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (U) paintPerDay(); }, 150); });
   document.querySelectorAll('[data-top]').forEach(b => b.onclick = () => { topMode = b.dataset.top; paintTop(); });
+
+  /* ---------- Needs you: deals to approve, used prices to check, jobs that look stuck. null = can't see or still loading ---------- */
+  const todo = { deals: null, used: null, health: null };
+  function paintTodo() {
+    const d = todo.deals, u = todo.used, h = todo.health, L = [];
+    if (d) L.push(['deals', `${fmt(d)} deal${d === 1 ? '' : 's'} to approve`]);
+    if (u) L.push(['used', `${fmt(u)} used price${u === 1 ? '' : 's'} to check`]);
+    if (h?.length) L.push(['settings', `${h[0]} need${/s$/.test(h[0]) ? '' : 's'} a look${h.length > 1 ? ` (+${h.length - 1} more)` : ''}`, 1]);
+    $('dealCnt').textContent = d ? ` (${d})` : ''; $('healthCnt').textContent = h?.length ? ` (${h.length})` : '';
+    $('todo').innerHTML = L.length ? `<b>Needs you</b>${L.map(([t, l, w]) => `<button type="button" class="dbtn${w ? ' warn' : ''}" data-go="${t}">${esc(l)}</button>`).join('')}` : h ? '<span class="ok">✓</span> All caught up. Nothing needs you right now.' : '';
+  }
 
   /* ---------- site health ---------- */
   function paintHealth() {
@@ -547,6 +575,9 @@ a.card{color:inherit;text-decoration:none;transition:border-color .15s}a.card:ho
     const pct = sw.total && sw.cursor != null ? ` (${Math.min(100, Math.round(sw.cursor / sw.total * 100))}%)` : '';
     const sweepState = !sw.on ? 'switched off' : (sw.loops || 0) >= 1 ? 'top-ups (every set priced once)' : `round ${sw.round ?? 1}: ${fmt(sw.cursor)}${sw.total ? ` of ${fmt(sw.total)}` : ''} sets${pct}`;
     const stale = (v, hours) => { const t = toMs(v); return !t || Date.now() - t > hours * 36e5; };
+    const bad = []; // rows in red, for the Needs you line
+    { const W = [['Usage numbers', stale(U.at, 2)], ['Price sweep', !sw.on], ['Price sweep', sw.on && stale(sw.updatedAt, 3)], ['Saved prices', stale(H.pricesAt, 14)], ['Exchange rates', stale(H.ratesAt, 30)], ['Price jobs', !H.jobsLive]]; for (const [k, w] of W) if (w) bad.push(k); }
+    todo.health = bad; paintTodo();
     $('health').innerHTML = [
       row('Usage numbers', ago(U.at), stale(U.at, 2)),
       row('Price sweep', sweepState, !sw.on),
@@ -731,7 +762,7 @@ ${editing ? dealForm(d) : `<ul>${(d.sets || []).map(s => setLine(s, ccOf(d))).jo
   const usedCall = async (route, body) => { const r = await fetch(`/api/market/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await window.BC.user.token()}` }, body: JSON.stringify(body || {}) }), o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.message || `HTTP ${r.status}`); return o; };
   function paintUsed() {
     const A = v => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(v), rows = usedD[usedTab], n = usedD.check.length;
-    $('usedCnt').textContent = n ? ` (${n})` : '';
+    $('usedCnt').textContent = n ? ` (${n})` : ''; todo.used = n; paintTodo();
     $('usedTabs').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.t === usedTab)); });
     $('usedList').innerHTML = rows.length ? rows.map(r => `<div class="deal" data-key="${esc(r.key)}"><h3>${esc(r.nm)} <span class="fine">${esc(r.n.replace(':', ' '))}</span></h3>
 <p><b>${A(r.p)}</b>${r.cur !== 'AUD' ? ` (${esc(r.cur)} ${esc(r.raw)})` : ''} · ${r.kind === 'sold' ? 'Sold' : 'Bought'} · ${esc(new Date(`${r.m}-15`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }))}${r.ok ? '' : ' · incomplete, doesn’t count'}</p>
@@ -787,7 +818,7 @@ ${editing ? dealForm(d) : `<ul>${(d.sets || []).map(s => setLine(s, ccOf(d))).jo
       } catch (err) { say('Couldn’t do that: ' + (err.message || err.code || 'unknown error')); }
       finally { busy(false); }
     };
-    BC.fs.doc('meta/deals').onSnapshot(s => { deals = (s.exists && s.data().deals) || {}; if (!dealEdit) paintDeals(); else { const t = dealRows(); $('dealTabs').querySelectorAll('button').forEach(b => { const n = t[b.dataset.t].length; b.textContent = { draft: 'To approve', live: 'Live', done: 'Ended or skipped' }[b.dataset.t] + (n ? ` (${n})` : ''); }); } }, e => { $('dealList').innerHTML = `<p class="fine warnc">Couldn’t load the deals: ${esc(e.message || e.code)}</p>`; });
+    BC.fs.doc('meta/deals').onSnapshot(s => { deals = (s.exists && s.data().deals) || {}; todo.deals = dealRows().draft.length; paintTodo(); if (!dealEdit) paintDeals(); else { const t = dealRows(); $('dealTabs').querySelectorAll('button').forEach(b => { const n = t[b.dataset.t].length; b.textContent = { draft: 'To approve', live: 'Live', done: 'Ended or skipped' }[b.dataset.t] + (n ? ` (${n})` : ''); }); } }, e => { $('dealList').innerHTML = `<p class="fine warnc">Couldn’t load the deals: ${esc(e.message || e.code)}</p>`; });
   }
 
   /* ---------- start: super admins, and anyone given "Open the Admin page" ---------- */

@@ -807,22 +807,13 @@ userPage('/selling', 'My stall · BrickCollect', 'My stall', 'My stall',
 userPage('/orders', 'Orders · BrickCollect', 'Orders', [['BrickCollect Market', '/market'], ['My stall', '/stall'], ['Orders', '/orders']],
   `<style>
 #pg.prose{max-width:none}
-.otop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.otbl-w{overflow-x:auto}
-.otbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:980px}
-.otbl-w{border:1px solid var(--line);border-radius:10px}
-.otbl th,.otbl td{text-align:left;vertical-align:top;padding:8px;border:1px solid var(--line)}
-.otbl tr > :first-child{border-left:0}.otbl tr > :last-child{border-right:0}.otbl thead tr:first-child th{border-top:0}.otbl tbody tr:last-child td{border-bottom:0}
-.otbl thead th{background:var(--panel-2)}
-.otbl thead th{position:sticky;top:0;z-index:1}
-.osort{background:none;border:0;padding:0;font:inherit;font-weight:500;color:var(--fg);cursor:pointer;white-space:nowrap}
-.oth{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.ofun{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1px solid transparent;border-radius:6px;background:none;color:var(--faint);cursor:pointer;padding:0}
-.ofun:hover{color:var(--accent);border-color:var(--line-2)}.ofun.on{color:var(--accent-ink);background:var(--accent)}.ofun.on svg path{fill:currentColor}
-.opop{position:absolute;z-index:50;width:240px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px}
-.opop label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
-.opop .inp{width:100%;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);color:var(--fg);padding:6px 8px;font:inherit;font-size:13px;height:34px;box-sizing:border-box}
-.opop-b{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+/* The same table as My collection: grey heading row, lines between rows only */
+.otop{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:12px}.otop .ow{margin:0 0 0 auto;font-size:13px}
+.otbl{width:100%;border-collapse:collapse;font-size:14px}
+.otbl th,.otbl td{text-align:left;vertical-align:top;padding:12px 10px;border:0;border-bottom:1px solid var(--line)}
+.otbl thead th{padding:11px 10px;background:color-mix(in srgb,var(--fg) 6%,var(--panel));white-space:nowrap}.otbl th.o-items{width:26%}
+.osort{background:none;border:0;padding:0;font:inherit;font-size:11.5px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);cursor:pointer}.osort:hover,[aria-sort] .osort{color:var(--fg)}.osort i{font-style:normal;font-size:9px;margin-left:5px;color:var(--accent)}
+.otbl.none thead{display:none}.otbl.none td{border:0;text-align:center;padding:40px 10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .otbl .inp{width:100%;min-width:90px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--fg);padding:6px 8px;font:inherit;font-size:13px;height:34px;box-sizing:border-box}
 .otbl ul{margin:0;padding-left:16px}
 .ow{display:block;color:var(--muted);font-size:12px;margin-top:2px}
@@ -832,7 +823,7 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', [['BrickCollect Market',
 .btn.mini{padding:4px 10px;font-size:12.5px;text-align:center}
 .st-declined{opacity:.75}
 .oempty{color:var(--muted);padding:16px 8px}
-.otbl select.inp,.opop select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238693ae' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.otbl select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238693ae' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .odlg{width:min(640px,94vw);background:var(--panel)}
 .ovhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}.ovhead h2{margin:0 0 2px;font-size:19px}
 .ovbody{padding:6px 20px 4px;overflow:auto}.ovbody section{padding:12px 0;border-bottom:1px solid var(--line)}.ovbody section:last-child{border-bottom:0}
@@ -845,7 +836,7 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', [['BrickCollect Market',
 @media (max-width:520px){.ovf{grid-template-columns:1fr}.ovsp{display:none}}
 </style>
 <section class="box out" hidden><h2>Sign in to see your orders</h2><p>Requests from buyers on your stall and BrickCollect Market show up here, with a status you can update as you go.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
-<section class="box list" hidden><div class="otop"><p>Requests from buyers. Click a heading to sort, use its funnel to filter, and change the status as the order goes along. <b>Email</b> writes a message that fits each step.</p><span class="ow" id="oCount"></span></div>
+<section class="box list" hidden><div class="otop"><div class="seg" id="oShow" role="group" aria-label="Show"></div><input class="inp" id="oFind" type="search" placeholder="Find" aria-label="Find in your orders by buyer, set or tracking number" autocomplete="off"><span class="ow" id="oCount"></span></div>
 <div class="otbl-w"><table class="otbl"><thead id="oHead"></thead><tbody id="oBody"><tr><td colspan="8" class="oempty" style="text-align:center"><img src="/loader.svg?4" width="56" height="56" alt="Loading" style="display:block;margin:0 auto 10px"></td></tr></tbody></table></div></section>`,
   `  window.BCuid = uid; show('.list');
   const sc = document.createElement('script'); sc.src = '/orders.js'; document.body.append(sc);
@@ -855,18 +846,24 @@ userPage('/orders', 'Orders · BrickCollect', 'Orders', [['BrickCollect Market',
 
 userPage('/account', 'My account · BrickCollect', 'My account', 'My account',
   `<section class="box out" hidden><h2>Sign in to your account</h2><p>Save your collection to a free account and see it on your phone and computer.</p><p><a class="btn primary" href="/collection#signin">Sign in</a></p></section>
-<section class="box in me" hidden><div class="me-row"><span class="me-av" id="aAv" aria-hidden="true">?</span><div class="me-who"><h2>My details</h2><p class="me-mail" id="aEmail">—</p><p class="me-meta"><span>Member since <b id="aSince">—</b></span><span>Signed in with <b id="aHow">—</b></span><span id="aRoleK" hidden><b id="aRole"></b></span></p></div><button class="btn" type="button" id="aOut">Sign out</button></div></section>
-<section class="box in coll" hidden><h2>My collection</h2><div class="stats"><a class="stat" href="/collection"><div class="k">Sets</div><div class="v" id="aSets">—</div></a><a class="stat" href="/collection"><div class="k">Minifigures</div><div class="v" id="aFigs">—</div></a><a class="stat" href="/wanted"><div class="k">Wanted</div><div class="v" id="aWant">—</div></a><a class="stat" href="/stall#sale"><div class="k">For sale or trade</div><div class="v" id="aSale">—</div></a></div><p class="row"><a class="btn primary" href="/collection">Open My collection</a><a class="btn" href="/wanted">Wanted list</a><a class="btn" href="/collection#export">Export</a></p></section>
-<section class="box in store" hidden><h2>My stall</h2><p id="aShare">—</p><p class="row"><a class="btn primary" href="/stall">Open My stall</a><button class="btn" type="button" id="sCopy" hidden>Copy link</button><a class="btn" href="/market">Market</a></p></section>
-<section class="box in sset" hidden><h2>Stall settings</h2><p class="fine" id="sNote">What buyers see on your stall page and in BrickCollect Market.</p>
+<div class="atabs" id="acTabs" role="tablist" aria-label="My account" hidden><button type="button" role="tab" data-a="overview" aria-selected="true">Overview</button><button type="button" role="tab" data-a="stall" aria-selected="false">My stall</button><button type="button" role="tab" data-a="privacy" aria-selected="false">Privacy</button></div>
+<section class="box in me" data-tab="overview" hidden><div class="me-row"><span class="me-av" id="aAv" aria-hidden="true">?</span><div class="me-who"><h2>My details</h2><p class="me-mail" id="aEmail">—</p><p class="me-meta"><span>Member since <b id="aSince">—</b></span><span>Signed in with <b id="aHow">—</b></span><span id="aRoleK" hidden><b id="aRole"></b></span></p></div><button class="btn" type="button" id="aOut">Sign out</button></div></section>
+<section class="box in coll" data-tab="overview" hidden><h2>My collection</h2><div class="stats"><a class="stat" href="/collection"><div class="k">Sets</div><div class="v" id="aSets">—</div></a><a class="stat" href="/collection"><div class="k">Minifigures</div><div class="v" id="aFigs">—</div></a><a class="stat" href="/wanted"><div class="k">Wanted</div><div class="v" id="aWant">—</div></a><a class="stat" href="/stall#sale"><div class="k">For sale or trade</div><div class="v" id="aSale">—</div></a></div><p class="row"><a class="btn primary" href="/collection">Open My collection</a><a class="btn" href="/wanted">Wanted list</a><a class="btn" href="/collection#export">Export</a></p></section>
+<section class="box in store" data-tab="stall" hidden><h2>My stall</h2><p id="aShare">—</p><p class="row"><a class="btn primary" href="/stall">Open My stall</a><button class="btn" type="button" id="sCopy" hidden>Copy link</button><a class="btn" href="/market">Market</a></p></section>
+<section class="box in sset" data-tab="stall" hidden><h2>Stall settings</h2><p class="fine" id="sNote">What buyers see on your stall page and in BrickCollect Market.</p>
 <div class="sgrid"><label>Stall name<input class="inp" id="sStore" maxlength="50" placeholder="Optional, e.g. The Art of Bricks"></label><label>Name to show<input class="inp" id="sName" maxlength="40" placeholder="Optional, e.g. Matt"></label><label>Where you are<input class="inp" id="sPlace" maxlength="60" placeholder="e.g. Sydney, Australia"></label><label>Country<select class="inp" id="sCty"></select></label><label>State or region<input class="inp" id="sReg" maxlength="40" list="sRegList" placeholder="Optional, e.g. NSW"></label><datalist id="sRegList"><option value="NSW"><option value="VIC"><option value="QLD"><option value="WA"><option value="SA"><option value="TAS"><option value="ACT"><option value="NT"></datalist><label>Instagram<input class="inp" id="sIg" maxlength="31" placeholder="@yourname" autocapitalize="off" spellcheck="false"></label><label class="wide">Other way to reach you<input class="inp" id="sContact" maxlength="200" placeholder="e.g. a Facebook profile link, or an email you’re happy to show"></label></div>
 <div class="stog"><label class="tog"><input type="checkbox" id="sMk"><span><b>List my stall on BrickCollect Market</b><small>Buyers browsing the Market see your stall and the items you’ve marked for sale.</small></span></label><label class="tog"><input type="checkbox" id="sFind"><span><b>Let collectors who want these sets find my list</b><small>Collectors with your sets on their Wanted list see “for sale” beside them, with a link to your page.</small></span></label><label class="tog"><input type="checkbox" id="sIdx"><span><b>Let Google and other search engines find my page</b><small>Off unless you turn it on.</small></span></label></div>
 <p class="fine">Everything above is shown on your stall page. Your email address and private notes never are.</p>
 <p class="row"><button class="btn primary" type="button" id="sSave">Save stall settings</button><a class="btn" id="sSetup" href="/stall" hidden>Set up my stall</a><span class="smsg" id="sMsg" role="status"></span></p>
 <p class="sstop" id="sStopP" hidden><button class="linkbtn" type="button" id="sStop">Close my stall</button> <span class="fine">takes your stall page down; opening it again gives you a new link</span></p></section>
-<details class="box in danger slim" id="delBoxA" hidden><summary><h2>Delete your account</h2></summary><p>Removes your collection, your stall and your sign-in for good. Export first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
+<section class="box in priv" data-tab="privacy" hidden><h2>Your privacy</h2><ul><li>Your collection is private. Only you can see it.</li><li>Your stall shows only what you put up for sale, and only once you share it.</li><li>Your email address is never shown to anyone else.</li></ul><p class="row"><a class="btn" href="/privacy">Read the privacy policy</a><a class="btn" href="/collection#export">Export my collection</a></p></section>
+<details class="box in danger slim" id="delBoxA" data-tab="privacy" hidden><summary><h2>Delete your account</h2></summary><p>Removes your collection, your stall and your sign-in for good. Export first if you might want it later.</p><p class="row"><a class="btn" href="/collection#export">Export first</a><button class="btn warn" type="button" id="delStart" aria-expanded="false" aria-controls="delMore">Delete my account</button></p>
 <div class="delmore" id="delMore" inert><div><div class="delin"><p><b>Are you sure?</b> Your account and the collection saved to it are deleted straight away.</p><label class="keepbox"><input type="checkbox" id="delKeep" checked><span>Keep a copy of my collection in this browser</span></label><p class="row"><button class="btn" type="button" id="delCancel">Cancel</button><button class="btn warn" type="button" id="delGo">Delete permanently</button></p><p class="delmsg" id="delMsg" role="status"></p></div></div></div></details>`,
   `  show('.in');
+  // Tabs, as in Reports and Admin: the open one is kept in the address (/account#stall).
+  const acTab = t => { t = ['overview', 'stall', 'privacy'].includes(t) ? t : 'overview'; $('pg').dataset.a = t; $('acTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.a === t))); };
+  $('acTabs').hidden = false; $('acTabs').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; history.replaceState(null, '', location.pathname + (b.dataset.a === 'overview' ? '' : '#' + b.dataset.a)); acTab(b.dataset.a); };
+  addEventListener('hashchange', () => acTab(location.hash.slice(1))); acTab(location.hash === '#delete' ? 'privacy' : location.hash.slice(1));
   const fmt = n => Number(n || 0).toLocaleString();
   const u = window.firebase && firebase.auth().currentUser;
   const mail = (u && u.email) || (await BC.user.email()) || '';
