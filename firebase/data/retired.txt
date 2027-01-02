@@ -741,3 +741,6 @@
 77055  # Able Sisters' Clothing Shop
 77057  # Creative Houses: Seasons of Fun
 77092  # Great Deku Tree 2-in-1
+
+# Retired, confirmed on its LEGO.com Australia page
+75192  # Millennium Falcon (2 Jan 2027)
