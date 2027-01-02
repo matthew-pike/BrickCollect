@@ -1,2 +1,743 @@
 # Sets LEGO has retired that the 5-year rule doesn't catch yet (marked retired, overriding retiring soon). One set number per line.
 75393  # TIE Fighter & X-Wing Mash-up (Matt, 16 Nov 2026)
+75362  # Ahsoka Tano's T-6 Jedi Shuttle (Matt, 2 Jan 2027)
+
+# Left in 2024 (Brick Fanatics July and December 2024 lists; not on LEGO.com Australia, 2 Jan 2027)
+10314  # Dried Flower Centerpiece
+10320  # Eldorado Fortress
+10321  # Corvette
+10785  # Bakey with Cakey Fun
+10786  # Gabby & MerCat's Ship & Spa
+10787  # Kitty Fairy's Garden Party
+10791  # Team Spidey's Mobile Headquarters
+10792  # Drill Spinner Vehicle
+10793  # Spidey vs. Green Goblin
+11027  # Creative Neon Fun
+11028  # Creative Pastel Fun
+11029  # Creative Party Box
+11030  # Lots of Bricks
+11032  # Creative Color Fun
+11033  # Creative Fantasy Universe
+21240  # The Swamp Adventure
+21241  # The Bee Cottage
+21242  # The End Arena
+21243  # The Frozen Peaks
+21244  # The Sword Outpost
+21245  # The Panda Haven
+21246  # The Deep Dark Battle
+21247  # The Axolotl House
+21248  # The Pumpkin Farm
+21249  # The Crafting Box 4.0
+21250  # The Iron Golem Fortress
+21253  # The Animal Sanctuary
+21257  # The Devourer Showdown
+21338  # A-Frame Cabin
+21339  # BTS Dynamite
+21340  # Tales of the Space Age
+31133  # White Rabbit
+31135  # Vintage Motorcycle
+31138  # Beach Camper Van
+31141  # Main Street
+31143  # Birdhouse
+31144  # Exotic Pink Parrot
+31209  # The Amazing Spider-Man
+31210  # Modern Art
+31211  # Macaw Parrots
+40613  # Mini Disney Palace of Agrabah
+40615  # Tusken Raider
+40616  # Harry Potter & Cho Chang
+40617  # Draco Malfoy & Cedric Diggory
+40618  # Kingsley Shacklebolt & Nymphadora Tonks
+40619  # EVE & WALL•E
+40620  # Cruella & Maleficent
+40621  # Moana & Merida
+40627  # Sonic the Hedgehog
+40628  # Miles "Tails" Prower
+40630  # Frodo & Gollum
+40631  # Gandalf the Grey and Balrog
+40632  # Aragorn and Arwen
+40634  # Icons of Play
+40639  # Bird's Nest
+40640  # Nutcracker
+40641  # Birthday Cake
+40642  # Gingerbread Ornaments
+40643  # Jade Rabbit
+40644  # Pinata
+40651  # Australia Postcard
+40657  # Dream Village
+40672  # Sonic the Hedgehog: Knuckles & Shadow
+40673  # Spring Festival Mickey Mouse
+40676  # The Phantom Menace
+40677  # Prisoner of Azkaban Figures
+40714  # Carousel Ride
+40715  # Alien Pack
+40716  # Alien Planet Habitat
+40751  # Legolas & Gimli
+40753  # Mirabel Madrigal
+41724  # Paisley's House
+41725  # Beach Buggy Fun
+41727  # Dog Rescue Center
+41728  # Heartlake Downtown Diner
+41730  # Autumn's House
+41731  # Heartlake International School
+41734  # Sea Rescue Boat
+41735  # Mobile Tiny House
+41736  # Sea Rescue Center
+41737  # Beach Amusement Park
+41738  # Dog Rescue Bike
+41739  # Liann's Room
+41740  # Aliya's Room
+41744  # Sports Centre
+41745  # Autumn's Horse Stable
+41746  # Horse Training
+41747  # Heartlake City Community Kitchen
+41749  # Newsroom Van
+41752  # Sea Rescue Plane
+41753  # Pancake Shop
+41754  # Leo's Room
+41755  # Nova's Room
+41756  # Holiday Ski Slope and Café
+41757  # Botanical Garden
+41759  # Heartlake City Bus
+41760  # Igloo Holiday Adventure
+42147  # Dump Truck
+42148  # Snow Groomer
+42149  # Monster Jam Dragon
+42150  # Monster Jam Monster Mutt Dalmatian
+42152  # Firefighter Aircraft
+42153  # NASCAR Next Gen Chevrolet Camaro ZL1
+42155  # The Batman - Batcycle
+42157  # John Deere 948L-II Skidder
+42162  # Bugatti Bolide Agile Blue
+42601  # Hamster Playground
+42602  # Space Research Rover
+42605  # Mars Space Base and Rocket
+42607  # Autumn's Baby Cow Shed
+42608  # Tiny Accessories Store
+42609  # Electric Car and Charger
+42612  # Cat Playground Adventure
+42613  # Heartlake City Hospital Ambulance
+42615  # Pet Adoption Day
+42616  # Heartlake City Music Talent Show
+42617  # Farm Animal Sanctuary
+42619  # Pop Star Tour Bus
+42632  # Farm Animal Vet Clinic
+42633  # Hot Dog Food Truck
+42636  # Heartlake City Preschool
+42637  # Friends Advent Calendar 2024
+43210  # Moana's Wayfinding Boat
+43211  # Aurora's Castle
+43212  # Disney Celebration Train
+43213  # Little Mermaid Story Book
+43214  # Twirling Rapunzel
+43215  # The Enchanted Treehouse
+43216  # Princess Enchanted Journey
+43218  # Anna and Elsa's Magical Carousel
+43219  # Disney Princess Creative Castles​
+43220  # Peter Pan & Wendy's Storybook Adventure
+43221  # 100 Years of Disney Animation Icons
+43223  # Asha in the City of Rosas
+43224  # King Magnifico's Castle
+43225  # The Little Mermaid Royal Clamshell
+43226  # Disney Duos
+43227  # Villain Icons
+43229  # Ariel's Treasure Chest
+43231  # Asha's Cottage
+43232  # Peter Pan & Wendy's Flight over London
+43233  # Belle's Storytime Horse Carriage
+43234  # Elsa's Frozen Treats
+43239  # Mirabel's Photo Frame and Jewelry Box
+43241  # Rapunzel's Tower and the Snuggly Duckling Tavern
+43253  # Disney Advent Calendar 2024
+60362  # Car Wash
+60363  # Ice Cream Shop
+60364  # Street Skate Park
+60365  # Apartment Building
+60366  # Ski and Climbing Center
+60370  # Police Station Chase
+60372  # Police Training Academy
+60375  # Fire Station and Fire Truck
+60376  # Arctic Explorer Snowmobile
+60377  # Explorer Diving Boat
+60378  # Arctic Explorer Truck and Mobile Lab
+60379  # Deep-Sea Explorer Submarine
+60380  # Downtown
+60383  # Electric Sports Car
+60384  # Penguin Slushy Van
+60386  # Recycling Truck
+60387  # 4x4 Off-Roader Adventures
+60388  # Gaming Tournament Truck
+60389  # Custom Car Garage
+60392  # Police Bike Car Chase
+60395  # Combo Race Pack
+60396  # Modified Race Cars
+60397  # Monster Truck Race
+60398  # Family House and Electric Car
+60399  # Green Race Car
+60403  # Emergency Ambulance and Snowboarder
+60405  # Emergency Rescue Helicopter
+60410  # Fire Rescue Motorcycle
+60417  # Police Speedboat and Crooks' Hideout
+60424  # Jungle Explorer ATV
+60425  # Jungle Explorer Water Plane
+60428  # Space Construction Mech
+60432  # Command Rover and Crane Loader
+60436  # City Advent Calendar 2024
+60438  # Sailboat
+60441  # Space Explorers Pack
+71047  # Dwarf Barbarian
+71419  # Peach's Garden Balloon Ride Expansion Set
+71420  # Rambi the Rhino Expansion Set
+71421  # Dixie Kong's Jungle Jam Expansion Set
+71422  # Picnic at Mario's House Expansion Set
+71423  # Dry Bowser Castle Battle Expansion Set
+71424  # Donkey Kong's Tree House
+71425  # Diddy Kong's Mine Cart Ride Expansion Set
+71427  # Larry's and Morton’s Airships Expansion Set
+71428  # Yoshis' Egg-cellent Forest Expansion Set
+71429  # Nabbit at Toad's Shop
+71430  # Penguin Family Snow Adventure Expansion Set
+71432  # Dorrie's Sunken Shipwreck Adventure Expansion Set
+71453  # Izzie and Bunchu the Bunny
+71454  # Mateo and Z-Blob the Robot
+71455  # Grimkeeper the Cage Monster
+71456  # Mrs. Castillo's Turtle Van
+71457  # Pegasus Flying Horse
+71458  # Crocodile Car
+71459  # Stable Of Dream Creatures
+71460  # Mr. Oz's Space Bus
+71461  # Fantastical Tree House
+71469  # Nightmare Shark Ship
+71471  # Mateo's Off-Road Car
+71472  # Izzie's Narwhal Hot-Air Balloon
+71475  # Mr. Oz's Space Car
+71476  # Zoey and Zian the Cat-Owl
+71477  # The Sandman's Tower
+71782  # Cole's Earth Dragon EVO
+71783  # Kai's Mech Rider EVO
+71784  # Jay's Lightning Jet EVO
+71785  # Jay's Titan Mech
+71786  # Zane's Ice Dragon Creature
+71787  # Creative Ninja Brick Box
+71788  # Lloyd's Ninja Street Bike
+71789  # Kai and Ras's Car and Bike Battle
+71790  # Imperium Dragon Hunter Hound
+71791  # Zane’s Dragon Power Spinjitzu Race Car
+71792  # Sora's Transforming Mech Bike Racer
+71793  # Heatwave Transforming Lava Dragon
+71794  # Lloyd and Arin's Ninja Team Mechs
+71795  # Temple of the Dragon Energy Cores
+71796  # Elemental Dragon vs. The Empress Mech
+71797  # Destiny’s Bounty - Race Against Time
+71798  # Nya and Arin's Baby Dragon Battle
+71800  # Nya's Water Dragon EVO
+71801  # Kai's Rising Dragon Strike
+71802  # Nya's Rising Dragon Strike
+71803  # Arin's Rising Dragon Strike
+71817  # Lloyd's Elemental Power Mech
+75344  # Boba Fett's Starship Microfighter
+75346  # Pirate Snub Fighter
+75348  # Mandalorian Fang Fighter vs. TIE Interceptor
+75350  # Clone Commander Cody Helmet
+75351  # Princess Leia (Boushh) Helmet
+75352  # Emperor's Throne Room Diorama
+75353  # Endor Speeder Chase Diorama
+75358  # Tenoo Jedi Temple
+75359  # 332nd Ahsoka's Clone Trooper Battle Pack
+75360  # Yoda's Jedi Starfighter
+75361  # Spider Tank
+75363  # The Mandalorian N-1 Starfighter Microfighter
+75364  # New Republic E-Wing vs. Shin Hati’s Starfighter
+75365  # Yavin 4 Rebel Base
+75368  # Darth Vader Mech
+75369  # Boba Fett Mech
+75370  # Stormtrooper Mech
+75371  # Chewbacca
+75575  # Ilu Discovery
+75576  # Skimwing Adventure
+75579  # Payakan the Tulkun & Crabsuit
+76224  # Batmobile: Batman vs. The Joker Chase
+76232  # The Hoopty
+76241  # Hulk Mech Armor
+76243  # Rocket Mech Armor
+76244  # Miles Morales vs. Morbius
+76245  # Ghost Rider Mech & Bike
+76247  # The Hulkbuster: The Battle of Wakanda
+76248  # The Avengers Quinjet
+76249  # Venomized Groot
+76250  # Wolverine's Adamantium Claws
+76251  # Star-Lord's Helmet
+76252  # Batcave Shadowbox
+76254  # Baby Rocket's Ship
+76256  # Ant-Man Construction Figure
+76257  # Wolverine Construction Figure
+76258  # Captain America Construction Figure
+76259  # Batman Construction Figure
+76260  # Black Widow & Captain America Motorcycles
+76262  # Captain America's Shield
+76263  # Iron Man Hulkbuster vs. Thanos
+76264  # Batmobile Pursuit: Batman vs. The Joker
+76265  # Batwing: Batman vs. The Joker
+76266  # Endgame Final Battle
+76272  # The Batcave with Batman, Batgirl and The Joker
+76275  # Motorcycle Chase: Spider-Man vs. Doc Ock
+76293  # Spider-Man Advent Calendar 2024
+76413  # Hogwarts: Room of Requirement
+76414  # Expecto Patronum
+76415  # The Battle of Hogwarts
+76416  # Quidditch Trunk
+76420  # Triwizard Tournament: The Black Lake
+76422  # Diagon Alley Weasleys' Wizard Wheezes
+76432  # Forbidden Forest: Magical Creatures
+76438  # Harry Potter Advent Calendar 2024
+76914  # Ferrari 812 Competizione
+76915  # Pagani Utopia
+76916  # Porsche 963
+76918  # McLaren Solus GT & McLaren F1 LM
+76957  # Velociraptor Escape
+76958  # Dilophosaurus Ambush
+76959  # Triceratops Research
+76960  # Brachiosaurus Discovery
+76961  # Visitor Center: T. rex & Raptor Attack
+76990  # Sonic's Speed Sphere Challenge
+76991  # Tails' Workshop and Tornado Plane
+76992  # Amy's Animal Rescue Island
+76994  # Sonic's Green Hill Zone Loop Challenge
+77012  # Fighter Plane Chase
+77013  # Escape from the Lost Tomb
+77015  # Temple of the Golden Idol
+80040  # Monkie Kid's Combi Mech
+80041  # Mei's Dragon Jet
+80043  # Yellow Tusk Elephant
+80044  # Monkie Kid's Team Hideout
+80045  # Monkey King Ultra Mech
+80046  # Monkie Kid's Cloud Airship
+80047  # Mei's Guardian Dragon
+80048  # The Mighty Azure Lion
+80049  # Dragon of the East Palace
+80050  # Creative Vehicles
+80053  # Mei's Dragon Mech
+80112  # Auspicious Dragon
+80113  # Family Reunion Celebration
+
+# Left in 2025 (Brick Fanatics June and December 2025 lists)
+10312  # Jazz Club
+10317  # Land Rover Classic Defender 90
+10325  # Alpine Lodge
+10332  # Medieval Town Square
+10339  # Santa's Post Office
+10355  # Blacktron Renegade
+10391  # Over the Moon with Pharrell Williams
+10789  # Spider-Man's Car and Doc Ock
+10794  # Team Spidey Web Spinner Headquarters
+10795  # Crafting with Baby Box
+10796  # Gabby's Kitty Care Ear
+10797  # Gabby's Party Room
+11034  # Creative Pets
+11035  # Creative Houses
+11037  # Creative Space Planets
+11038  # Vibrant Creative Brick Box
+11042  # Creative Happy Box
+11199  # Team Spidey Dino Crawler Rescue
+21251  # Steve's Desert Expedition
+21252  # The Armoury
+21254  # The Turtle Beach House
+21255  # The Nether Portal Ambush
+21256  # The Frog House
+21259  # The Pirate Ship Voyage
+21260  # The Cherry Blossom Garden
+21261  # The Wolf Stronghold
+21262  # The Windmill Farm
+21263  # The Badlands Mineshaft
+21264  # The Ender Dragon and End Ship
+21265  # The Crafting Table
+21280  # Minecraft Advent Calendar 2025
+21281  # Baby Pig's Birthday Celebration
+21341  # Hocus Pocus
+21342  # The Insect Collection
+21343  # Viking Village
+21344  # The Orient Express Train
+21346  # Family Tree
+21347  # Red London Telephone Box
+31137  # Adorable Dogs
+31139  # Cozy House
+31142  # Space Roller Coaster
+31145  # Red Dragon
+31153  # Modern House
+31154  # Forest Animals: Red Fox
+31155  # Hamster Wheel
+31156  # Tropical Ukulele
+31158  # Sea Animals
+40648  # Money Tree
+40650  # Land Rover Classic Defender
+40668  # Captain America & Red Hulk Figures
+40669  # Iron Man MK5 Figure
+40670  # Iron Spider-Man
+40671  # Potted Groot
+40675  # Commander Cody
+40678  # Festival Calendar
+40709  # Spring Animal Playground ​ ​
+40711  # Hedgehog Picnic Date
+40720  # Mini Disney Sleeping Beauty Castle
+40721  # Halloween Barn
+40744  # Christmas Ornament Selection
+40746  # Santa's Delivery Truck
+40747  # Daffodils
+40748  # Batman 8in1 Figure
+40750  # Wednesday & Enid
+40755  # Imperial Dropship vs. Rebel Scout Speeder
+40792  # Dumbo
+40793  # Tom & Jerry Figures
+40794  # Elphaba & Glinda Figures
+40796  # Revenge of the Sith Heroes & Villains
+40798  # Red Panda Mei
+40799  # Monkey D. Luffy Figure
+40800  # Buggy the Clown Figure
+40821  # Love Bears
+41748  # Heartlake City Community Center
+41838  # Travel Moments
+41839  # Message Board
+42146  # Liebherr Crawler Crane LR 13000
+42156  # Peugeot 9X8 Le Mans Hybrid Hypercar
+42159  # Yamaha MT-10 SP
+42163  # Heavy-Duty Bulldozer
+42165  # Mercedes-AMG F1 W14 Pull-Back
+42166  # NEOM McLaren Extreme E Race Car
+42168  # John Deere 9700 Forage Harvester
+42169  # NEOM McLaren Formula E Race Car
+42174  # Emirates Team New Zealand AC75 Yacht
+42178  # Surface Space Loader
+42180  # Mars Crew Exploration Rover
+42181  # VTOL Heavy Cargo Spaceship LT81
+42182  # NASA Apollo Lunar Roving Vehicle - LRV
+42184  # Koenigsegg Jesko Absolut White Hypercar
+42196  # Lamborghini Huracán Tecnica Orange
+42603  # Stargazing Camping Vehicle
+42604  # Heartlake City Shopping Mall
+42606  # Mobile Bakery Food Cart
+42610  # Karaoke Music Party
+42614  # Vintage Fashion Store
+42618  # Heartlake City Café
+42620  # Olly's and Paisley's Family Homes
+42621  # Heartlake City Hospital
+42622  # Adventure Camp Archery Range
+42623  # Beach Water Scooter
+42624  # Adventure Camp Cozy Cabins
+42625  # Beach Smoothie Stand
+42626  # Adventure Camp Water Sports
+42630  # Heartlake City Water Park
+42631  # Adventure Camp Tree House
+42634  # Horse and Pony Trailer
+42635  # Dog-Grooming Car
+42638  # Castle Bed and Breakfast
+42639  # Andrea's Modern Mansion
+42640  # Guinea Pig Playground
+42641  # Surfing Dogs and Scooter Adventure
+42643  # Cotton Candy Stand and Scooter
+42645  # Aliya's Baby Sister's Playroom
+42646  # Autumn’s Room
+42651  # Horse and Pet Vet Clinic
+42655  # Restaurant and Cooking School
+42656  # Heartlake City Airport and Airplane
+42662  # Hair Salon and Accessories Store
+42668  # Friends Advent Calendar 2025
+42669  # Beekeepers' House and Flower Garden
+42672  # Creative Beach and Travel Suitcase
+43222  # Disney Castle
+43230  # Walt Disney Tribute Camera
+43235  # Ariel's Music Stage
+43237  # Isabela's Flowerpot
+43238  # Elsa's Frozen Castle
+43240  # Maleficent’s Dragon Form
+43242  # Snow White and the Seven Dwarfs' Cottage
+43245  # The Magical Madrigal House
+43246  # Princess Market Adventure
+43248  # Inside Out 2 Mood Cubes
+43251  # Antonio's Animal Sanctuary
+43252  # Moana's Flowerpot
+43254  # Ariel's Crystal Cavern
+43256  # Anna's Sleigh Adventure
+43259  # Twirling Ariel
+43261  # Encanto Mini House
+43273  # Disney Frozen Advent Calendar 2025
+43275  # Cinderella's Castle & Horse Carriage
+43276  # Snow White's Jewelry Box
+60369  # Mobile Police Dog Training
+60373  # Fire Rescue Boat
+60374  # Fire Command Truck
+60391  # Construction Trucks and Wrecking Ball Crane
+60401  # Construction Steamroller
+60406  # Race Car and Car Carrier Truck
+60408  # Car Transporter Truck with Sports Cars
+60409  # Yellow Mobile Construction Crane
+60412  # 4x4 Fire Engine with Rescue Boat
+60413  # Fire Rescue Plane
+60418  # Police Mobile Crime Lab Truck
+60420  # Yellow Construction Excavator
+60421  # Robot World Roller-Coaster Park
+60422  # Seaside Harbor with Cargo Ship
+60426  # Jungle Explorer Off-Road Truck
+60429  # Spaceship and Asteroid Discovery
+60431  # Space Explorer Rover and Alien Life
+60433  # Modular Space Station
+60434  # Space Base and Rocket Launchpad
+60435  # Tow Truck and Sports Car Repair
+60437  # Jungle Explorer Helicopter at Base Camp
+60439  # Space Science Lab
+60444  # F1 Garage & Mercedes-AMG & Alpine Cars
+60446  # Modular Galactic Spaceship
+60448  # Red Sports Car
+60449  # Off-Road Police Car Chase
+60450  # Yellow Construction Wheel Loader
+60452  # Donut Truck
+60453  # Lifeguard Beach Rescue Truck
+60458  # Pizza vs. Fire Truck Race Car Pack
+60459  # Airplane vs. Hospital Bed Race Car Pack
+60460  # No Limits: Race Car Ramp Track
+60461  # Red Farm Tractor with Trailer & Sheep
+60472  # Scrapyard with Cars
+60474  # F1 Grid with VCARB & Sauber Race Cars
+60475  # City Advent Calendar 2025
+71050  # Miles Morales / Spider-Man
+71431  # Bowser's Muscle Car Expansion Set
+71433  # Goombas' Playground
+71434  # Soda Jungle Maker Set
+71435  # Battle with Roy at Peach's Castle
+71436  # King Boo's Haunted Mansion
+71437  # The Bowser Express Train
+71478  # The Never Witch's Midnight Raven
+71479  # Zoey's Cat Motorcycle
+71480  # Logan the Mighty Panda
+71481  # Izzie's Dream Animals
+71483  # The Never Witch's Nightmare Creatures
+71484  # Cooper's C-Rex Robot Dinosaur
+71485  # Mateo and Z-Blob the Knight Battle Mech
+71486  # Castle Nocturnia
+71487  # Z-Blob's Robot and Vehicle Adventures
+71488  # Bunchu's Creative Animal Adventures
+71489  # Cooper's Gaming Controller Jet
+71490  # Izzie and Bunchurro the Gaming Bunny
+71491  # Mateo and the Z-Blob Action Race Car
+71497  # Cooper's Tiger Mech & Zero's Hot Rod Car
+71799  # NINJAGO City Markets
+71804  # Arin's Battle Mech
+71805  # Jay's Mech Battle Pack
+71806  # Cole's Earth Mech
+71807  # Sora's Tech Mech
+71808  # Kai's Elemental Fire Mech
+71809  # Egalt the Master Dragon
+71810  # Young Dragon Riyu
+71811  # Arin's Ninja Off-Road Buggy Car
+71812  # Kai's Ninja Climber Mech
+71813  # Wolf Mask Shadow Dojo
+71815  # Kai's Source Dragon Battle
+71816  # Zane's Ice Motorcycle
+71818  # Tournament Battle Arena
+71819  # Dragon Stone Shrine
+71820  # Ninja Team Combo Vehicle
+71821  # Cole’s Titan Dragon Mech
+71822  # Source Dragon of Motion
+71823  # Kai's Dragon Spinjitzu Spinner
+71824  # Sora's Dragon Spinjitzu Spinner
+71833  # Ras and Arin's Super Storm Jet
+71841  # Dragonian Storm Village
+72033  # Mario Kart – Donkey Kong & DK Jumbo
+75354  # Coruscant Guard Gunship
+75355  # X-Wing Starfighter
+75357  # Ghost & Phantom II
+75374  # The Onyx Cinder
+75376  # Tantive IV
+75377  # Invisible Hand
+75378  # BARC Speeder Escape
+75380  # Mos Espa Podrace
+75381  # Droideka
+75383  # Darth Maul's Sith Infiltrator
+75384  # The Crimson Firehawk
+75385  # Ahsoka Tano's Duel on Peridea
+75386  # Paz Vizsla and Moff Gideon Battle
+75387  # Boarding the Tantive IV
+75390  # Luke Skywalker X-Wing Mech
+75392  # Creative Play Droid Builder
+75396  # Desert Skiff & Sarlacc Pit
+75580  # Minions and Banana Car
+75581  # Minions' Music Party Bus
+75582  # Brick-Built Gru and Minions
+75583  # Minions and Gru's Family Mansion
+75681  # Glinda, Elphaba & Nessarose at Shiz Uni
+75683  # Glinda & Elphaba's Dormitory
+76261  # Spider-Man Final Battle
+76270  # Batman Mech Armor
+76271  # Batman: The Animated Series Gotham City
+76273  # Batman Construction Figure and the Bat-Pod Bike
+76274  # Batman with the Batmobile vs Harley Quinn and Mr. Freeze
+76276  # Venom Mech Armor vs. Miles Morales
+76277  # War Machine Mech Armor
+76278  # Rocket's Warbird vs. Ronan
+76279  # Spider-Man Race Car & Venom Green Goblin
+76280  # Spider-Man vs. Sandman: Final Battle
+76281  # X-Men X-Jet
+76282  # Rocket & Baby Groot
+76284  # Green Goblin Construction Figure
+76285  # Spider-Man's Mask
+76286  # The Milano Spaceship
+76287  # Iron Man with Bike and The Hulk
+76288  # Iron Man & Iron Legion vs. Hydra Soldier
+76289  # Thor vs. Surtur Construction Figure
+76290  # The Avengers vs. The Leviathan
+76291  # The Avengers Assemble: Age of Ultron
+76292  # Captain America vs. Red Hulk Battle
+76295  # The Avengers Helicarrier
+76296  # New Captain America Construction Figure
+76298  # Iron Spider-Man Construction Figure
+76301  # Batman & Batmobile vs. Mr. Freeze
+76302  # Superman Mech vs. Lex Luthor
+76307  # Iron Man Mech vs. Ultron
+76310  # Iron Man Car & Black Panther vs. Red Hulk
+76421  # Dobby the House-Elf
+76423  # Hogwarts Express & Hogsmeade Station
+76426  # Hogwarts Castle Boathouse
+76427  # Buckbeak
+76428  # Hagrid's Hut: An Unexpected Visit
+76430  # Hogwarts Castle Owlery
+76431  # Hogwarts Castle: Potions Class
+76433  # Mandrake
+76434  # Aragog in the Forbidden Forest
+76439  # Ollivanders & Madam Malkin’s Robes
+76440  # Triwizard Tournament: The Arrival
+76441  # Hogwarts Castle: Dueling Club
+76456  # Harry Potter Advent Calendar 2025
+76780  # Wednesday Addams Figure
+76781  # Wednesday & Enid's Dorm Room
+76919  # 2023 McLaren Formula 1 Car
+76920  # Ford Mustang Dark Horse Sports Car
+76921  # Audi S1 e-tron quattro Race Car
+76922  # BMW M4 GT3 & BMW M Hybrid V8 Race Cars
+76923  # Lamborghini Lambo V12 Vision GT Super Car
+76925  # Aston Martin Vantage Safety Car & AMR23
+76935  # NASCAR Next Gen Chevrolet Camaro ZL1
+76962  # Baby Bumpy: Ankylosaurus
+76963  # Baby Dinosaur Rescue Center
+76964  # Dinosaur Fossils: T. rex Skull
+76965  # Dinosaur Missions: Stegosaurus Discovery
+76966  # Dinosaur Missions: Allosaurus Transport Truck
+76995  # Shadow's Escape
+76996  # Knuckles' Guardian Mech
+76997  # Tails' Adventure Boat
+76998  # Knuckles and the Master Emerald Shrine
+76999  # Super Sonic vs. Egg Drillster
+77000  # Shadow the Hedgehog
+77046  # Julian's Birthday Party
+77047  # Bunnie's Outdoor Activities
+77048  # Kapp'n's Island Boat Tour
+77049  # Isabelle's House Visit
+77050  # Nook's Cranny & Rosie's House
+77051  # Fly with Dodo Airlines
+77052  # K.K.'s Concert at the Plaza
+77070  # Durrr Burger
+77072  # Peely Bone
+77247  # KICK Sauber F1 Team C44 Race Car
+80116  # Trotting Lantern
+80117  # Good Fortune
+
+# Left in July 2026 (Brick Fanatics July 2026 list; spot-checked as "Retired product" on LEGO.com)
+10323  # PAC-MAN Arcade
+10327  # Dune Atreides Royal Ornithopter
+10331  # Kingfisher Bird
+10334  # Retro Radio
+10338  # Bumblebee
+10359  # Fountain Garden
+10362  # French Café
+11043  # Cool Creative Box
+11204  # Mermaid Gabby's Aquarium Adventure
+11205  # Sweet Treat Mountain & Kitty Garden
+21271  # The Trial Chamber
+21348  # Dungeons & Dragons: Red Dragon's Tale
+21350  # Jaws
+21352  # Magic of Disney
+31149  # Flowers in Watering Can
+31150  # Wild Safari Animals
+31151  # T. rex
+31152  # Space Astronaut
+31157  # Exotic Peacock
+31160  # Aircraft: Race Plane
+31162  # Cute Bunny
+31164  # Space Robot
+31208  # Hokusai - The Great Wave
+31213  # Mona Lisa
+31217  # Tiger
+40647  # Lotus Flowers
+42158  # NASA Mars Rover Perseverance
+42160  # Audi RS Q e-tron
+42161  # Lamborghini Huracán Tecnica
+42164  # Off-Road Race Buggy
+42167  # Mack LR Electric Garbage Truck
+42211  # Lunar Outpost Moon Rover Space Vehicle
+42642  # Friendship Movie Night
+42647  # Paisley's Room
+42653  # Music Store & Apartment
+42654  # Pony Ranch & Stable
+42658  # Unicorn & Flamingo Pool Party
+42670  # Heartlake City Apartments and Stores
+43243  # Simba the Lion King Cub
+43244  # Elsa's Ice Palace
+43247  # Young Simba the Lion King
+43266  # Cinderella's Dress
+43274  # Minnie's Pet Hotel
+60368  # Arctic Explorer Ship
+60462  # Helicopter, Fire Truck & Submarine Remix
+60467  # Heavy-Duty Recovery Tow Truck with Crane
+60473  # The City Tower
+71426  # Piranha Plant
+71438  # Super Mario World: Mario & Yoshi
+71439  # Adventures with Interactive LEGO Mario
+71494  # Zoey's Time Owl
+71495  # Mateo vs. Cyber Brain Mech
+71832  # Thunderfang Dragon of Chaos
+71842  # Rontu the Master Dragon
+71843  # Rogue's Mech Dragon Rider
+71844  # Ninja Combat Vehicle
+71845  # Lloyd’s Jet Mech
+71848  # The Temple Bounty
+72031  # Mario Kart - Yoshi Bike
+72032  # Mario Kart - Standard Kart
+72034  # Mario Kart – Baby Mario vs. Baby Luigi
+72035  # Mario Kart – Toad's Garage
+72036  # Mario Kart - Baby Peach & Grand Prix Set
+72038  # Mario Kart – Wario & King Boo
+72039  # Mario Kart – Bowser's Castle
+72040  # Captain Toad's Camp
+72042  # Prince Florian & Castle Bowser
+72044  # Mario Kart – Piranha Plant Power-Up Pursuit
+75345  # 501st Clone Troopers Battle Pack
+75347  # TIE Bomber
+75349  # Captain Rex Helmet
+75356  # Executor Super Star Destroyer
+75388  # Jedi Bob's Starfighter
+75391  # Captain Rex Y-Wing Microfighter
+75401  # Ahsoka's Jedi Interceptor
+75404  # Acclamator-Class Assault Ship
+75405  # Home One Starcruiser
+75638  # Battle at Arlong Park
+75682  # Elphaba & Glinda Figures
+76297  # Dancing Groot
+76311  # Miles Morales vs. the Spot
+76312  # The Hulk Truck vs. Thanos
+76328  # Batman: The Classic TV Series Batmobile
+76417  # Gringotts Wizarding Bank – Collectors' Edition
+76425  # Hedwig at 4 Privet Drive
+76429  # Talking Sorting Hat
+76435  # Hogwarts Castle: The Great Hall
+76443  # Hagrid & Harry's Motorcycle Ride
+76448  # Fawkes: Dumbledore's Phoenix
+76453  # Malfoy Manor
+76785  # Thing's Apartment
+76917  # 2 Fast 2 Furious Nissan Skyline GT-R (R34)
+76934  # Ferrari F40 Supercar
+76967  # Little Eatie: T. rex
+76970  # Baby Dinosaur Dolores: Aquilops
+76973  # Raptor & Titanosaurus Tracking Mission
+77003  # Super Shadow vs. Biolizard
+77054  # Leif's Caravan & Garden Shop
+77055  # Able Sisters' Clothing Shop
+77057  # Creative Houses: Seasons of Fun
+77092  # Great Deku Tree 2-in-1
