@@ -594,3 +594,5 @@ select.inp:not([multiple]),.bulk select{padding-left:12px}
 .hs-post .hs-bg{display:none}
 /* Set pages: text runs the full width */
 .about-set,.about-set p,.newfigs+.fine{max-width:none}
+.hs-post .hs-pic:has(img[src$="-cutout.png"]){background:none}@media (min-width:761px){.hs-post .hs-pic:has(img[src$="-cutout.png"]){width:100px;height:112px}}
+@media (max-width:760px){.hs-post .hs-pic:has(img[src$="-cutout.png"]){height:88px;padding:0}}
