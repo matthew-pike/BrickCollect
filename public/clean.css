@@ -587,3 +587,7 @@ main:has(.zoompic,.slides) .zoombody{min-height:0}main:has(.zoompic,.slides) .zo
 .side .facts{gap:0;margin-top:22px;padding:0;border-top:1px solid var(--line)!important}.side .facts dt,.side .facts dd{padding:9px 0;border-bottom:1px solid var(--line)}.side .facts dt{padding-right:28px}.side .facts a,.side .track a:not(.btn){text-decoration:none}.side .facts a:hover,.side .track a:not(.btn):hover{text-decoration:underline}
 @media (max-width:640px){.side .pv{padding:10px 12px}.side .pv .pn{font-size:20px}}
 .side .pvals{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}@media (max-width:640px){.side .pv .pn{font-size:18px}}
+/* Dropdowns: one arrow, with space around it, everywhere */
+select:not(.cur):not(.yrsel):not([multiple]){appearance:none!important;-webkit-appearance:none!important;padding-right:38px!important;cursor:pointer;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238693ae' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 12px!important}
+select.inp:not([multiple]),.bulk select{padding-left:12px}
+@media (min-width:641px){.phone-sort.phone-sort{padding-right:0}}
