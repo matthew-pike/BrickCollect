@@ -547,3 +547,14 @@ img[src*="1_18740fff-da92"]{clip-path:polygon(49% 0,100% 0,100% 100%,0 100%,0 30
 #pg.dash :is(.me,.danger.slim){padding-left:0!important;padding-right:0!important}
 .otop .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent);font-weight:500}.otbl td ul{list-style:none;padding:0;margin:0}.otbl ul li{margin:0 0 4px}.otbl .onum .ow{font-weight:400}
 @media (min-width:761px) and (max-width:1180px){.otbl tbody tr[data-id]{grid-template-columns:repeat(4,1fr)}.otbl tr[data-id] .oitm{grid-column:span 2}.otbl tr[data-id] td:has([data-note]){grid-column:span 2}.otbl tr[data-id] .oacts{grid-column:auto;justify-self:end;align-self:end}}
+/* My account looks like Admin: email and Sign out on the title line, tabs, then tinted cards */
+#pg.dash{position:relative;gap:12px;margin-top:0}#pg .achead{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:38px}#pg .achead[hidden]{display:none}#pg .achead .me-mail{flex:1;min-width:0;margin:0;font-size:13px;font-weight:400;color:var(--fg)}#pg .atabs{margin:0 0 4px}
+#pg.dash>.box:not(.out):not(#pgWait):not(.coll):not(.danger){padding:16px 18px!important;border:1px solid var(--tint-line,var(--line))!important;border-radius:12px!important;background:var(--tint,var(--panel))!important}#pg.dash>.box{margin:0}
+#pg.dash>.box h2{font-size:16px;font-weight:500;margin:0 0 6px;text-transform:none;letter-spacing:0;color:var(--fg)}#pg.dash>.coll{padding:0!important}
+#pg.dash .stats{display:grid;gap:12px;margin:0}#pg.dash .stat{min-height:112px;padding:14px 16px!important;border:1px solid var(--tint-line,var(--line))!important;border-radius:12px;background:var(--tint,var(--panel))}#pg.dash a.stat:hover{border-color:var(--accent)!important}#pg.dash .stat .k{font-size:13px;font-weight:500;color:var(--muted)}#pg.dash .stat .v{font-size:26px;font-weight:500;line-height:1.2;margin-top:2px}#pg.dash .stat .s{font-size:13px;color:var(--muted);margin-top:2px}
+#pg.dash .tog,#pg.dash .sgrid .inp{background:var(--panel)}
+@media (min-width:641px){#pg .achead{margin-top:-46px;padding-left:150px}}
+@media (max-width:640px){#pg .achead{min-height:0}#pg .achead .btn{position:absolute;right:0;top:-44px;min-height:34px!important;padding:4px 12px!important;font-size:13px!important}#pg.dash .stats,#pg.dash{gap:8px}#pg.dash .stat{min-height:100px;padding:11px 12px!important}#pg.dash .stat .v{font-size:22px}}
+main:has(#acTabs) h1{position:relative;top:-9px}#pg.dash>.danger.box h2{color:#c8283f}:root:not([data-theme=light]) #pg.dash>.danger.box h2{color:var(--red,#f0566a)}
+@media (min-width:641px){#pg .achead{margin-top:-44px}#pg .atabs{margin-top:-14px}}
+@media (max-width:640px){main:has(#acTabs) h1{top:-8px}#pg .achead{margin-top:-8px}#pg .achead .btn{top:-40px}#pg .atabs{margin-top:-4px}}
