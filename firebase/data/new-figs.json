@@ -1,85 +1,91 @@
 {
- "75463-1": [
-  {
-   "name": "Luke Skywalker",
-   "img": "/img/new-figs/75463-luke-skywalker.jpg"
-  }
- ],
- "75464-1": [
-  {
-   "name": "Anakin Skywalker",
-   "img": "/img/new-figs/75464-anakin-skywalker.jpg"
-  },
-  {
-   "name": "R2-D2",
-   "img": "/img/new-figs/75464-r2-d2.jpg"
-  }
- ],
- "75470-1": [
-  {
-   "name": "Obi-Wan Kenobi",
-   "img": "/img/new-figs/75470-obi-wan-kenobi.jpg"
-  },
-  {
-   "name": "Anakin Skywalker",
-   "img": "/img/new-figs/75470-anakin-skywalker.jpg"
-  },
-  {
-   "name": "Han Solo (Concept Art)",
-   "img": "/img/star-wars-50/han-solo.jpg"
-  }
- ],
- "75476-1": [
-  {
-   "name": "Rebel Commando",
-   "img": "/img/new-figs/75476-rebel-commando.jpg",
-   "q": 2
-  },
-  {
-   "name": "Scout Trooper",
-   "img": "/img/new-figs/75476-scout-trooper.jpg"
-  },
-  {
-   "name": "Stormtrooper",
-   "img": "/img/new-figs/75476-stormtrooper.jpg"
-  }
- ],
- "75478-1": [
-  {
-   "name": "Dutch Vander",
-   "img": "/img/new-figs/75478-dutch-vander.jpg"
-  },
-  {
-   "name": "Mon Mothma",
-   "img": "/img/new-figs/75478-mon-mothma.jpg"
-  },
-  {
-   "name": "R2-BHD",
-   "img": "/img/new-figs/75478-r2-bhd.jpg"
-  },
-  {
-   "name": "Luke Skywalker (Concept Art)",
-   "img": "/img/star-wars-50/luke-skywalker.jpg"
-  }
- ],
- "75480-1": [
-  {
-   "name": "Luke Skywalker",
-   "img": "/img/new-figs/75480-luke-skywalker.jpg"
-  },
-  {
-   "name": "Darth Vader",
-   "img": "/img/new-figs/75480-darth-vader.jpg"
-  },
-  {
-   "name": "Darth Vader (Concept Art)",
-   "img": "/img/star-wars-50/darth-vader.jpg"
-  }
- ],
- "75482-1": [
-  {
-   "name": "Princess Leia (Concept Art)",
-   "img": "/img/star-wars-50/princess-leia.jpg"
-  }
- ]
+  "75463-1": [
+    {
+      "name": "Luke Skywalker",
+      "img": "/img/new-figs/75463-luke-skywalker.jpg"
+    }
+  ],
+  "75464-1": [
+    {
+      "name": "Anakin Skywalker",
+      "img": "/img/new-figs/75464-anakin-skywalker.jpg"
+    },
+    {
+      "name": "R2-D2",
+      "img": "/img/new-figs/75464-r2-d2.jpg"
+    }
+  ],
+  "75470-1": [
+    {
+      "name": "Obi-Wan Kenobi",
+      "img": "/img/new-figs/75470-obi-wan-kenobi.jpg"
+    },
+    {
+      "name": "Anakin Skywalker",
+      "img": "/img/new-figs/75470-anakin-skywalker.jpg"
+    },
+    {
+      "name": "Han Solo (Concept Art)",
+      "img": "/img/star-wars-50/han-solo.jpg"
+    }
+  ],
+  "75476-1": [
+    {
+      "name": "Rebel Commando",
+      "img": "/img/new-figs/75476-rebel-commando.jpg",
+      "q": 2
+    },
+    {
+      "name": "Scout Trooper",
+      "img": "/img/new-figs/75476-scout-trooper.jpg"
+    },
+    {
+      "name": "Stormtrooper",
+      "img": "/img/new-figs/75476-stormtrooper.jpg"
+    }
+  ],
+  "75478-1": [
+    {
+      "name": "Dutch Vander",
+      "img": "/img/new-figs/75478-dutch-vander.jpg"
+    },
+    {
+      "name": "Mon Mothma",
+      "img": "/img/new-figs/75478-mon-mothma.jpg"
+    },
+    {
+      "name": "R2-BHD",
+      "img": "/img/new-figs/75478-r2-bhd.jpg"
+    },
+    {
+      "name": "Luke Skywalker (Concept Art)",
+      "img": "/img/star-wars-50/luke-skywalker.jpg"
+    }
+  ],
+  "75480-1": [
+    {
+      "name": "Luke Skywalker",
+      "img": "/img/new-figs/75480-luke-skywalker.jpg"
+    },
+    {
+      "name": "Darth Vader",
+      "img": "/img/new-figs/75480-darth-vader.jpg"
+    },
+    {
+      "name": "Darth Vader (Concept Art)",
+      "img": "/img/star-wars-50/darth-vader.jpg"
+    }
+  ],
+  "75482-1": [
+    {
+      "name": "Princess Leia (Concept Art)",
+      "img": "/img/star-wars-50/princess-leia.jpg"
+    }
+  ],
+  "11392-1": [
+    {
+      "name": "Paul Atreides",
+      "img": "/img/new-figs/11392-paul-atreides.jpg"
+    }
+  ]
 }
