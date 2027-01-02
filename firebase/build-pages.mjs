@@ -357,7 +357,7 @@ for (const x of sets) {
     x.pieces ? ['Pieces', fmt(x.pieces)] : null,
     ['Theme', `<a href="${esc(groupPath(x))}">${esc(x.theme)}</a>${x.sub ? ` › ${esc(x.sub)}` : ''}`],
     figs.length ? ['Minifigures', `<a href="#minifigures">${figCount(figs)}</a>`] : soon.length ? ['Minifigures', `<a href="#minifigures">${figCount(soon)}</a>`] : null,
-    statusTxt ? ['Status', `<span class="pill${ret.s === 'S' ? ' soon' : ''}">${esc(statusTxt)}</span>`] : null,
+    statusTxt ? ['Status', esc(statusTxt)] : null,
   ].filter(Boolean);
   const app = `/collection?set=${encodeURIComponent(x.n)}`;
   const versions = similarSets(x);
