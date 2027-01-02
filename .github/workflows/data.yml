@@ -1,11 +1,11 @@
 # Owner data changes from files in firebase/data (the retiring-soon and retired lists, the RRPs from saved LEGO.com pages,
 # and the deals found by the deal scan).
-# Runs when one of those files changes on preview or main, or by hand (Actions → Data → Run workflow).
+# Runs when one of those files changes on main, or by hand (Actions → Data → Run workflow).
 # Every day at 00:17 Sydney (13:17 UTC; schedules run from main only) the deals job alone runs, to end deals past their date.
 name: Data
 on:
   push:
-    branches: [main, preview]
+    branches: [main]
     paths: ['firebase/data/**', 'firebase/mark-retiring.mjs', 'firebase/set-rrp.mjs', 'firebase/load-deals.mjs']
   schedule:
     - cron: '17 13 * * *'

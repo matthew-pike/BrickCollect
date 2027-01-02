@@ -639,7 +639,7 @@
       const say = (t, bad) => { msg.hidden = false; msg.textContent = t; msg.classList.toggle('err', !!bad); };
       btn.addEventListener('click', async () => {
         if (btn.disabled) return;
-        btn.disabled = true; btn.textContent = 'Syncing…'; msg.hidden = true;
+        btn.disabled = true; btn.classList.add('syncing'); btn.innerHTML = '<img src="/loader.svg?4" width="20" height="20" alt="">Syncing…'; msg.hidden = true;
         try {
           const BC = await loadFB(); await BC.ready;
           if (!BC.user || !(await BC.user.email())) { say('Sign in with your admin account to sync prices.', true); return; }
@@ -661,7 +661,7 @@
           say(t);
           track('set_page_sync', { set: n, figs: figOk });
         } catch (e) { say((e && e.message) || 'Sync didn’t work. Please try again.', true); }
-        finally { btn.disabled = false; btn.textContent = 'Sync prices'; }
+        finally { btn.disabled = false; btn.classList.remove('syncing'); btn.textContent = 'Sync prices'; }
       });
     }
     if (sel) sel.addEventListener('change', () => { (sel.value !== 'AUD' ? loadRates() : Promise.resolve()).then(paintPrice); });

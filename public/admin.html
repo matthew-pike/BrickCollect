@@ -49,7 +49,6 @@ main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
 .sync:hover:not(:disabled){filter:brightness(1.1)}
 .sync:disabled{opacity:.6;cursor:default}
 .sync svg{width:14px;height:14px}
-.sync.busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;margin:0;color:var(--fg)}.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 22%,transparent)}
 .msg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--muted);margin-top:30px}
@@ -844,15 +843,15 @@ ${editing ? dealForm(d) : `<ul>${(d.sets || []).map(s => setLine(s, ccOf(d))).jo
     // Sync now: works out the numbers straight away (/api/refresh-usage). The page updates itself when admin/usage changes.
     $('sync').onclick = async () => {
       const b = $('sync'), m = $('syncMsg');
-      b.disabled = true; b.classList.add('busy'); m.className = 'fine'; m.textContent = 'Syncing… (up to a minute)';
+      const was = b.innerHTML; b.disabled = true; b.classList.add('syncing'); b.innerHTML = '<img src="/loader.svg?4" width="20" height="20" alt="">Syncing…'; m.className = 'fine'; m.textContent = 'Up to a minute';
       try {
         const res = await fetch('/api/refresh-usage', { method: 'POST', headers: { Authorization: `Bearer ${await BC.user.token()}` } });
         const out = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(out.message || `HTTP ${res.status}`);
         m.textContent = out.skipped ? 'Already up to date.' : 'Synced.';
-        setTimeout(() => { if (m.textContent !== 'Syncing… (up to a minute)') m.textContent = ''; }, 4000);
+        setTimeout(() => { if (m.textContent !== 'Up to a minute') m.textContent = ''; }, 4000);
       } catch (e) { m.className = 'fine warnc'; m.textContent = 'Couldn’t sync: ' + (e.message || 'unknown error'); }
-      finally { b.disabled = false; b.classList.remove('busy'); }
+      finally { b.disabled = false; b.classList.remove('syncing'); b.innerHTML = was; }
     };
     // Keep "x min ago" fresh while the page is open.
     setInterval(() => { if (U) $('status').textContent = statusText(); }, 60000);

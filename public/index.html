@@ -1164,7 +1164,7 @@ body:not(.reportpage):not(.wantpage) .stats,body:not(.reportpage) #insbox,body:n
       <button class="btn" id="importBtn" title="Add sets from Rebrickable, Brickset, BrickLink, a spreadsheet or a BrickCollect export">Import</button>
       <div class="menuwrap"><button class="btn" id="exportMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="exportMenu">Export <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="menu" id="exportMenu" role="menu" hidden><button role="menuitem" id="exportBtn">My collection<small>Everything you own, with condition, copies and value</small></button><button role="menuitem" id="exportWantBtn">Wanted list<small>Starred items with prices and where to buy</small></button><button role="menuitem" id="exportSaleBtn">For sale<small>Copies you’re letting go, with value and your price</small></button><button role="menuitem" id="exportSoldBtn">Sold list<small>What you’ve sold or traded, with the price and date</small></button><button role="menuitem" id="exportBlBtn">BrickLink store upload<small>What you have for sale, ready to upload to your BrickLink store</small></button><button role="menuitem" id="exportCardBtn">Share your collection<small>A picture of your totals for Instagram, Facebook or anywhere</small></button><button role="menuitem" id="exportShareBtn">Share your stall<small>A link anyone can open to see what you’re selling or trading, any brand</small></button></div></div>
-      <button class="btn primary" id="syncBtn" title="Fetch the latest BrickLink prices for what's in view (site owner only; everyone else's prices refresh twice a day).">Sync Prices</button>
+      <button class="btn primary" id="syncBtn" title="Fetch the latest BrickLink prices for what's in view (site owner only; everyone else's prices refresh twice a day).">Sync prices</button>
     </div>
     <form class="focusbar" id="bulkbar" hidden autocomplete="off">
       <b id="bulkLabel">Set for the sets in view</b>
@@ -2926,6 +2926,7 @@ function render() {
   const ed = $('edit-price'); if (ed) { ed.focus(); ed.select(); }
   $('syncBtn').hidden = !db || !can('sync') || (kind === 'sets' && !page.some(x => x.brand === 'LEGO'));
   $('syncBtn').disabled = syncing || !page.length;
+  if ($('syncBtn').classList.toggle('syncing', syncing) !== !!$('syncBtn').querySelector('img')) $('syncBtn').innerHTML = syncing ? '<img src="/loader.svg?4" width="20" height="20" alt="">Syncing…' : 'Sync prices';
   $('bulkBtn').hidden = !(can('subthemes') || can('items'));
   $('addBtn').hidden = !can('sets');
   $('bulkBtn').disabled = !isScoped || !rows.length;
