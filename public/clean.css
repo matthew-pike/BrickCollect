@@ -617,3 +617,5 @@ body:not([data-rt=dashboard]) .rtabs .wg-edit{display:none!important}@media (max
 .tl-list .tl-strip .tl-card:not(.on){background:none;border-color:var(--line)!important}.tl-list .tl-strip .tl-card:hover{background:var(--tint)}
 .tl-list .tl-strip .tl-card{grid-template-columns:120px minmax(0,1fr) 170px 130px 90px}.tl-list .tl-strip .tl-card .tl-era{align-self:center}
 @media (max-width:640px){.tl-list .tl-strip .tl-card{grid-template-columns:minmax(0,1fr) auto}}
+/* LumiBricks slide: the photo sits on the bottom edge, so its glow runs off the banner */
+.hs-brand .hs-pic.boxed{align-self:flex-end}@media (max-width:760px){.hs-brand .hs-pic.boxed{width:84px;height:72px}}
