@@ -508,17 +508,11 @@ const bt = (path, name, l, pic = tilePic(l)) => { const y = l.map(x => x.year).f
 const btList = (label, list) => `<div class="bts"><div class="bth" aria-hidden="true"><span></span><span>${label}</span><span>Sets</span><span>Years</span></div>${list.join('')}</div>`;
 // Slim banner for the core pages (All sets, Blog, Deals, What's new): title, one line and tags, with the studs.
 const slimHero = (h1, lead, tags) => `<section class="hero ab-hero slim-hero"><h1>${h1}</h1><p class="lead">${lead}</p><ul class="hl">${tags.map(t => `<li>${t}</li>`).join('')}</ul></section>\n`;
+// LEGO is a brand like the others: its card goes to the LEGO themes on Bricks. Same picture as on Home (the first popular set).
+const legoSets = sets.filter(x => x.brand === 'LEGO'), LEGO_PATH = '/sets#lego-themes';
 // The Filters panel with every brand and theme, on Bricks and Home.
-const brickPanel = filtPanel('Find a brand or theme', `<input class="filtfind" id="filtFind" type="search" placeholder="Find a brand or theme" aria-label="Find a brand or theme" autocomplete="off">${brands.size ? `<h3>Brands</h3>${[...brands].sort((a, b) => a[0].localeCompare(b[0])).map(([b, l]) => tagLink(brandPath(b), b, fmt(l.length))).join('')}` : ''}<h3>LEGO themes</h3>${[...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => tagLink(themePath(t), t, fmt(l.length))).join('')}`);
+const brickPanel = filtPanel('Find a brand or theme', `<input class="filtfind" id="filtFind" type="search" placeholder="Find a brand or theme" aria-label="Find a brand or theme" autocomplete="off"><h3>Brands</h3>${[['LEGO', legoSets], ...[...brands].sort((a, b) => a[0].localeCompare(b[0]))].map(([b, l]) => tagLink(b === 'LEGO' ? LEGO_PATH : brandPath(b), b, fmt(l.length))).join('')}<h3>LEGO themes</h3>${[...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => tagLink(themePath(t), t, fmt(l.length))).join('')}`);
 const brickTotals = `<p class="totals"><b>${brands.size + 1}</b> brand${brands.size ? 's' : ''} · <b>${legoThemes.size}</b> LEGO themes · <b>${fmt(sets.length)}</b> sets</p>`;
-write('./sets.html', shell({
-  path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
-  desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
-  h1: '', crumbs: [['Bricks', '/sets']],
-  body: `<div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${bricksView}${filtBtn()}</div>${brickPanel}
-${brands.size ? `<h2 id="brands">Brands</h2>${btList('Brand', [...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => bt(brandPath(b), b, l, cardPic(b, l) || tilePic(l))))}` : ''}
-<h2>LEGO themes</h2>${btList('Theme', [...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => bt(themePath(t), t, l)))}`,
-}));
 
 /* ---------- Brick updates (/updates): what the weekly catalog refresh added (public/updates.json) ---------- */
 const byNum = new Map(sets.map(x => [x.n, x]));
@@ -613,6 +607,16 @@ const popular = (() => {
   POPULAR.forEach(n => add(byN.get(n)));
   return out;
 })();
+// Bricks (/sets): every brand and LEGO theme. Here because LEGO's picture is the first popular set, as on Home.
+const legoPic = imgUrl(popular.find(x => x.brand === 'LEGO' && imgUrl(x)) || {}) || tilePic(legoSets);
+write('./sets.html', shell({
+  path: '/sets', title: 'All LEGO and brick sets by theme and brand | BrickCollect',
+  desc: `Browse ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''} by theme, with pieces, minifigures and retired status. Track your collection free.`,
+  h1: '', crumbs: [['Bricks', '/sets']],
+  body: `<div class="titlerow bricks-head"><h1>Bricks</h1>${brickTotals}${bricksView}${filtBtn()}</div>${brickPanel}
+<h2 id="brands">Brands</h2>${btList('Brand', [bt(LEGO_PATH, 'LEGO', legoSets, legoPic), ...[...brands].sort((a, b) => b[1].length - a[1].length).map(([b, l]) => bt(brandPath(b), b, l, cardPic(b, l) || tilePic(l)))])}
+<h2 id="lego-themes">LEGO themes</h2>${btList('Theme', [...legoThemes].sort((a, b) => a[0].localeCompare(b[0])).map(([t, l]) => bt(themePath(t), t, l)))}`,
+}));
 const thisYear = now.getFullYear();
 const retiring = sets.filter(x => (retState(x) || {}).s === 'S').sort((a, b) => (Date.parse((shared.get(a.n) || {}).exit || '9999') - Date.parse((shared.get(b.n) || {}).exit || '9999')) || (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
 const newest = sets.filter(x => x.brand === 'LEGO' && x.year >= thisYear).sort((a, b) => (b.pieces || 0) - (a.pieces || 0)).slice(0, 12);
@@ -635,7 +639,7 @@ const strip = (() => {
     // One brand in the spotlight (the slide after the news). Set to '' to take it down, or to another brand's name.
     brand: (b => { const l = b && brands.get(b), i = l && brandPic(b, l); return i ? { n: `Track your ${b} sets`, s: 'The new home for selling or trading your LumiBricks sets.', u: brandPath(b), i } : null; })('LumiBricks'),
     post: NEWS[0] ? { n: NEWS[0].title, s: NEWS[0].intro.split(/(?<=[.!?]) /)[0], u: NEWS[0].path, i: leadImg(NEWS[0]), d: NEWS[0].date } : null };
-  return `<section class="homestrip" id="homeStrip" aria-roledescription="carousel" aria-label="What’s on at BrickCollect"><div class="hs-track"><a class="hs on hs-news" href="/whats-new" data-cta="strip_news"><span class="hs-in"><span class="hs-v" aria-hidden="true">1.0</span><span class="hs-t"><b>BrickCollect is out of beta</b><span>Thank you to everyone who tried it early.</span></span><span class="hs-go">See what’s new</span></span></a></div><div class="hs-nav" hidden><span class="hs-dots"></span><button type="button" data-hs="-1" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" data-hs="0" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M9 5v14M15 5v14"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button><button type="button" data-hs="1" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><script type="application/json" id="hsData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></section>`;
+  return `<section class="homestrip" id="homeStrip" aria-roledescription="carousel" aria-label="What’s on at BrickCollect"><div class="hs-track"><a class="hs on hs-news" href="/whats-new" data-cta="strip_news"><span class="hs-in"><span class="hs-v" aria-hidden="true">1.0</span><span class="hs-t"><b>BrickCollect is out of beta</b><span>Thank you to everyone who tried it early.</span></span><span class="hs-go">See what’s new</span></span></a></div><div class="hs-nav" hidden><button type="button" data-hs="-1" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span class="hs-dots"></span><button type="button" data-hs="1" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><i class="hs-sep" aria-hidden="true"></i><button type="button" data-hs="0" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M9 5v14M15 5v14"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div><script type="application/json" id="hsData">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></section>`;
 })();
 write('./index.html', shell({
   path: '/', head: REDIRECT,
@@ -643,7 +647,7 @@ write('./index.html', shell({
   desc: `Track your LEGO collection free: tick New or Used to add sets to your collection, see pieces, minifigures and what it's worth, keep a Wanted list and see what's retiring soon. ${fmt(sets.length)} sets from LEGO${brands.size ? `, ${[...brands.keys()].join(', ')}` : ''}.`,
   h1: '', crumbs: [],
   body: `<div class="titlerow bricks-head home-head"><h1>BrickCollect</h1><p class="home-tag">A home for <b>all</b> your bricks.</p>${brickTotals}${filtBtn()}</div>${brickPanel}
-<section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="/sets">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)}</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
+<section class="hsec"><div class="hhead"><h2>Brands</h2><a href="/sets#brands">All brands${ARR}</a></div><div class="ttiles brandrow">${(() => { const l = sets.filter(x => x.brand === 'LEGO'), pic = popular.find(x => x.brand === 'LEGO' && imgUrl(x)); return `<a class="ttile" href="${LEGO_PATH}">${pic ? `<img src="${esc(imgUrl(pic))}" alt="" loading="lazy" width="120" height="80">` : ''}<span class="cn">LEGO</span><span class="cm">${fmt(l.length)}</span></a>`; })()}${[...brands].sort((a, b) => b[1].length - a[1].length).map(brandTile).join('')}</div></section>
 ${section('Popular sets', `<a href="/sets" data-cta="more_popular">Find more sets${ARR}</a>`, popular)}
 ${dealsPeek('home')}
 ${section('Retiring soon', `<a href="/collection?ret=S" data-cta="more_retiring">All retiring soon${ARR}</a>`, retiring)}

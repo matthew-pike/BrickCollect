@@ -205,7 +205,7 @@
       h.querySelector('.hs-nav').addEventListener('click', ev => { const q = ev.target.closest('[data-hsgo]'); if (q) { const n = Number(q.dataset.hsgo); play(false); go(n, n < i ? -1 : 1); return; } const b = ev.target.closest('[data-hs]'); if (!b) return; const s = Number(b.dataset.hs); if (s) { play(false); go(i + s, s); } else play(!on); });
       h.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') over = true; }); h.addEventListener('pointerleave', () => { over = false; });
       let x0 = null; tr.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, { passive: true }); tr.addEventListener('touchend', ev => { const dx = ev.changedTouches[0].clientX - x0; if (x0 !== null && Math.abs(dx) > 40) { const s = dx < 0 ? 1 : -1; play(false); go(i + s, s); } x0 = null; });
-      setInterval(() => { if (on && !over && !document.hidden && !h.contains(document.activeElement)) go(i + 1); }, 7000);
+      setInterval(() => { if (on && !over && !document.hidden && !h.querySelector(':focus-visible')) go(i + 1); }, 7000);
     } catch {} }
 
   /* Bricks: List, Tiles or Pictures, remembered in this browser */
@@ -328,7 +328,7 @@
       t.onclick = () => open(true); b.onclick = $('filtX').onclick = () => open(false);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
       addEventListener('pageshow', () => open(false));
-      f.addEventListener('click', e => { if (e.target.closest('.jump a')) open(false); });
+      f.addEventListener('click', e => { if (e.target.closest('.jump a, a[href*="#"]')) open(false); });
       // Bricks: type to narrow the panel's list; a heading hides when nothing under it matches.
       const find = $('filtFind');
       if (find) find.oninput = () => {
