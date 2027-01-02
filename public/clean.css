@@ -609,3 +609,11 @@ button.syncing.syncing.syncing,#syncBtn.syncing.syncing{display:inline-flex;alig
 @media (pointer:coarse){.wg-tools button{width:36px;height:36px}}
 .wg-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body:not([data-rt=dashboard]) .rtabs .wg-edit{display:none!important}@media (max-width:640px){.wgs.edit .wg.wg{padding-top:48px}.wg-tools{left:8px;justify-content:space-between}.wg-tools button{width:32px;height:32px}}
+/* Timeline: white cards, dates as plain text (cyan when there are sets), one light panel for the film you picked */
+.tl-strip .tl-card:not(.on){background:var(--panel);border-color:var(--line)!important}.tl-strip .tl-card:not(.on):hover{border-color:var(--accent)!important}
+.tl-strip .tl-card.on{background:var(--tint);box-shadow:none}
+.tl-strip .tl-card .tl-era,.tl-strip .tl-card.none .tl-era{padding:0;border-radius:0;background:none;box-shadow:none;color:var(--accent);font-size:12.5px;letter-spacing:0;text-transform:none}.tl-strip .tl-card.none .tl-era{color:var(--muted)}
+.tl-card b{font-size:14.5px}.tl-card .tl-kind,.tl-card .tl-count{font-size:12.5px}.tl-detail p{max-width:none;font-size:14px}.tl-detail .tl-kind,.tl-dstats span{font-size:12.5px}
+.tl-list .tl-strip .tl-card:not(.on){background:none;border-color:var(--line)!important}.tl-list .tl-strip .tl-card:hover{background:var(--tint)}
+.tl-list .tl-strip .tl-card{grid-template-columns:120px minmax(0,1fr) 170px 130px 90px}.tl-list .tl-strip .tl-card .tl-era{align-self:center}
+@media (max-width:640px){.tl-list .tl-strip .tl-card{grid-template-columns:minmax(0,1fr) auto}}
