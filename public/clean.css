@@ -570,8 +570,8 @@ main:has(#acTabs) h1{position:relative;top:-9px}#pg.dash>.danger.box h2{color:#c
 /* Set pages: minifigures of brand new sets */
 .newfigs{grid-template-columns:repeat(auto-fill,minmax(170px,210px))}.newfigs .fig{background:var(--panel)}.newfigs .fig img{width:100%;height:170px;object-fit:contain;background:#fff;border-radius:6px}.newfigs+.fine{margin-top:12px}
 @media (max-width:640px){.newfigs{grid-template-columns:1fr 1fr}.newfigs .fig img{height:140px}}
-/* Home carousel: 10px of space above and below the picture */
-.homestrip{margin-top:10px}@media (min-width:761px){.homestrip{margin-bottom:38px}.homestrip .hs-nav.hs-nav{top:calc(100% + 10px)}}@media (max-width:760px){.homestrip{margin-bottom:46px}.homestrip .hs-nav.hs-nav{top:calc(100% + 10px)}}
+/* Home carousel: 20px taller */
+.homestrip{--hs:100px}@media (min-width:761px){.homestrip{--hs:120px}.hs-pic{width:140px;height:100px}}
 
 /* Blog: click the main picture for a larger one */
 .zoompic{all:unset;display:block;width:100%;height:100%;cursor:zoom-in}.zoompic:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}.slide img[data-zoom]{cursor:zoom-in}
@@ -591,3 +591,4 @@ main:has(.zoompic,.slides) .zoombody{min-height:0}main:has(.zoompic,.slides) .zo
 select:not(.cur):not(.yrsel):not([multiple]){appearance:none!important;-webkit-appearance:none!important;padding-right:38px!important;cursor:pointer;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238693ae' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 12px!important}
 select.inp:not([multiple]),.bulk select{padding-left:12px}
 @media (min-width:641px){.phone-sort.phone-sort{padding-right:0}}
+.hs-post .hs-bg{display:none}
